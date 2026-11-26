@@ -656,10 +656,11 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-brush-handle:active::after{transform:scaleX(1.12);background:var(--action)}
 .pulse-activity-chart-card .pulse-brush-handle:active::after{background:color-mix(in srgb,var(--pulse-chart-assessment,#5b9fd6) 55%,var(--ink))}
 .pulse-brush-track.is-dragging .pulse-brush-handle::after{box-shadow:0 0 0 2px var(--surface),0 3px 8px var(--shadow-color)}
-.pulse-brush-presets.segmented{flex-shrink:0;align-self:stretch;box-sizing:border-box;min-height:var(--pulse-range-control-h);padding:4px;align-items:stretch}
-.pulse-brush-presets.segmented button{min-height:calc(var(--pulse-range-control-h) - 8px);padding:0 12px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font-weight:500;cursor:pointer}
+.pulse-brush-presets.segmented{flex-shrink:0;align-self:stretch;box-sizing:border-box;min-height:var(--pulse-range-control-h);padding:0;align-items:stretch;background:transparent;gap:2px}
+.pulse-brush-presets.segmented button{min-height:var(--pulse-range-control-h);padding:0 12px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font-weight:500;cursor:pointer;border-radius:8px}
+.pulse-brush-presets.segmented button.active{background:var(--soft);box-shadow:none;font-weight:600}
 .pulse-brush-presets.segmented button:not(.active){color:color-mix(in srgb,var(--ink) 72%,var(--muted))}
-.pulse-brush-presets.segmented button:hover:not(.active){background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--ink)}
+.pulse-brush-presets.segmented button:hover:not(.active){background:color-mix(in srgb,var(--soft) 70%,transparent);color:var(--ink)}
 .pulse-operations--trail{--pulse-trail-cols:minmax(0,1fr) 7.75rem 10.75rem}
 .pulse-operations--trail.pulse-operations--with-radar{--pulse-trail-cols:3.25rem minmax(0,1fr) 7.75rem 10.75rem}
 .pulse-col-radar,.pulse-activity-radar{justify-self:center}

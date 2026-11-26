@@ -633,15 +633,6 @@ function pulseChartBucketEndMs(key, mode, windowEnd) {
   return Math.min(next - 1, windowEnd);
 }
 
-function pulseKpiMembersStepValues(roster, window, mode) {
-  const keys = pulseChartBucketKeys(window, mode);
-  return keys.map(key => pulseRosterCountAt(roster, pulseChartBucketEndMs(key, mode, window.end)));
-}
-
-function pulseKpiActivityLineValues(activityAll, window, mode) {
-  return pulseActivityChartSeries(activityAll, window, mode).buckets.map(bucket => bucket.total);
-}
-
 function pulseKpiMiniChartScale(values, {step = false} = {}) {
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -1832,7 +1823,10 @@ function pulseMetricLabel(id) {
 
 function pulseKpiShowsSelected(ui, id) {
   const screen = pulseKpiScreenForId(id);
-  return screen ? (ui.pulseScreen || 'hub') === screen : false;
+  if (!screen) return false;
+  const current = ui.pulseScreen || 'hub';
+  if (current === 'hub') return id === 'totalActivity';
+  return current === screen;
 }
 
 function pulseKpiDetailLabel(id) {
@@ -1855,38 +1849,21 @@ function pulseKpiButtonAriaLabel(kpi) {
   return `${label}, ${display}.${deltaPart}${perfPart} View ${detail}.`;
 }
 
-function pulseKpiStripCardBody(kpi, model) {
+function pulseKpiStripCardBody(kpi) {
   if (kpi.id === 'medianForceChange') return pulseKpiMedianForceCompactBody(kpi);
   const display = kpi.displayValue ?? kpi.value;
-  const main = `<span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}${icon('chevron', 'icon-sm pulse-kpi-strip-go')}</span>
+  return `<span class="pulse-kpi-strip-main"><span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}${icon('chevron', 'icon-sm pulse-kpi-strip-go')}</span>
     <span class="team-overview-kpi-value tabular">${escapeHTML(String(display))}</span>
-    ${kpi.deltaLabel ? `<p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>` : ''}`;
-  let chart = '';
-  if (model?.window && model?.ui) {
-    if (kpi.id === 'totalActivity') {
-      chart = pulseKpiMiniChartMarkup(pulseKpiActivityLineValues(model.activityAll, model.window, model.ui.activityChartBucket));
-    } else if (kpi.id === 'membersTotal') {
-      chart = pulseKpiMiniChartMarkup(pulseKpiMembersStepValues(model.roster, model.window, model.ui.activityChartBucket), {step: true});
-    }
-  }
-  if (!chart) {
-    return `<span class="pulse-kpi-strip-main">${main}</span>`;
-  }
-  return `<span class="pulse-kpi-strip-compact">
-    <span class="pulse-kpi-strip-main">${main}</span>
-    <span class="pulse-kpi-strip-compact-right">
-      <span class="pulse-kpi-strip-visual">${chart}</span>
-    </span>
-  </span>`;
+    ${kpi.deltaLabel ? `<p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>` : ''}</span>`;
 }
 
-function pulseKpiStrip(kpis, ui, model) {
+function pulseKpiStrip(kpis, ui) {
   return `<div class="pulse-kpi-strip" aria-label="Summary for this stretch">${kpis.map(kpi => {
     const selected = pulseKpiShowsSelected(ui, kpi.id);
-    const compact = (kpi.id === 'medianForceChange' && kpi.performance?.total) || kpi.id === 'totalActivity' || kpi.id === 'membersTotal';
+    const compact = kpi.id === 'medianForceChange' && kpi.performance?.total;
     const cardClass = `team-overview-kpi pulse-kpi-strip-card pulse-kpi-strip-button${selected ? ' is-selected' : ''}${compact ? ' pulse-kpi-strip-button--compact' : ''}`;
     return `<button type="button" class="${cardClass}" data-action="pulse-kpi" data-value="${kpi.id}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseKpiButtonAriaLabel(kpi))}">
-      ${pulseKpiStripCardBody(kpi, model)}
+      ${pulseKpiStripCardBody(kpi)}
     </button>`;
   }).join('')}</div>`;
 }
@@ -2382,7 +2359,7 @@ function pulsePage() {
     <div class="settings-hub-pane pulse-layout" aria-label="Pulse">
       ${pulseHead(model)}
       <div class="pulse-hub-card">
-        ${pulseKpiStrip(model.kpis, model.ui, model)}
+        ${pulseKpiStrip(model.kpis, model.ui)}
         ${pulseActivityChartCard(model)}
         ${pulseHubBottomRow(model)}
       </div>

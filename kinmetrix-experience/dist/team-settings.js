@@ -17,7 +17,7 @@ const TEAM_WAIVER_POLICIES = [
 ];
 const SETTINGS_RAIL_SECTIONS = [
   {id: 'station', label: 'Station', description: 'Team and station preferences for this clinic.'},
-  {id: 'onboarding', label: 'Onboarding', description: 'Fields collected for a new person.'},
+  {id: 'onboarding', label: 'User setup', description: 'Fields collected for a new person.'},
   {id: 'waiver', label: 'Waiver', description: 'Policy and on-file signatures for this team.'}
 ];
 
@@ -671,26 +671,10 @@ function teamHubCardsMarkup() {
   </header>
   <div class="team-hub-sections team-hub-sections--deck">
     <div class="team-hub-policy-ribbon" aria-label="Team policy">${SETTINGS_RAIL_SECTIONS.map(teamHubPolicyChip).join('')}</div>
-    <section class="team-hub-section" aria-labelledby="team-hub-libraries-title">
-      <h2 id="team-hub-libraries-title" class="team-hub-section-title">Libraries</h2>
+    <section class="team-hub-section" aria-label="Assessments, sessions, and programs">
       <div class="team-hub-library-deck">${TEMPLATE_LIBRARIES.map(teamHubLibraryTile).join('')}</div>
     </section>
   </div>`;
-}
-
-function teamHubPathKicker(cardId, activeItem, assessmentEditor = false) {
-  if (!cardId || !activeItem) return '';
-  const dot = '<span aria-hidden="true">·</span>';
-  if (isTeamHubLibraryId(cardId)) {
-    if (cardId === 'assessments' && assessmentEditor) {
-      return `<p class="team-hub-path">Team ${dot} Libraries ${dot} ${escapeHTML(activeItem.label)}</p>`;
-    }
-    return `<p class="team-hub-path">Team ${dot} Libraries</p>`;
-  }
-  if (TEAM_HUB_POLICY_IDS.has(cardId)) {
-    return `<p class="team-hub-path">Team ${dot} ${escapeHTML(activeItem.label)}</p>`;
-  }
-  return '';
 }
 
 function teamHubDetailHead(activeItem, cardId) {
@@ -725,14 +709,12 @@ function teamHubDetailHead(activeItem, cardId) {
   const backAction = assessmentEditor ? 'assessment-back-chooser' : 'team-hub-back';
   const backLabel = assessmentEditor && cardId === 'assessments' ? 'Assessments' : assessmentEditor ? activeItem.label : 'Team';
   const backAria = assessmentEditor && cardId === 'assessments' ? 'Back to assessments' : assessmentEditor ? `Back to ${activeItem.label}` : 'Back to team hub';
-  const pathKicker = teamHubPathKicker(cardId, activeItem, assessmentEditor);
   return `<header class="settings-pane-head team-hub-detail-head">
     <div class="team-hub-detail-head-bar">
       ${backNavButton(backLabel, backAction, `aria-label="${backAria}"`)}
       ${action ? `<div class="settings-pane-head-actions">${action}</div>` : ''}
     </div>
     <div class="settings-pane-head-text">
-      ${pathKicker}
       <h1>${escapeHTML(title)}</h1>
       ${desc}
     </div>
@@ -1004,7 +986,7 @@ const teamSettingsActions = {
     const selected = new Set($$('input[name="onboarding-field"]:checked').map(input => input.value));
     const team = teamSettings();
     TEAM_ONBOARDING_FIELDS.forEach(field => { team.onboarding[field.id] = selected.has(field.id); });
-    toast('Onboarding preferences saved.');
+    toast('User setup preferences saved.');
   },
   'save-assessment-workspace': () => {
     if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'assessments') return;

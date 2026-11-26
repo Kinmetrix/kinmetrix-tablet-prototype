@@ -250,6 +250,7 @@
 .templates-layered-shell main.device-workspace .settings-pane-head{margin-bottom:14px;flex-shrink:0}
 .templates-layered-shell main.people-finder .settings-hub-pane.is-finder-idle{
  justify-content:center;
+ padding-bottom:20vh;
 }
 .templates-layered-shell main.people-finder .finder-heading{
  margin-bottom:28px;text-align:center;
@@ -260,9 +261,14 @@
 .templates-layered-shell main.people-finder .finder-brand{
  display:flex;justify-content:center;margin:0;
 }
-.templates-layered-shell main.people-finder .finder-brand .full-brand{
- display:block;width:min(240px,78%);height:auto;margin:0;
- filter:none;
+.templates-layered-shell main.people-finder .finder-team-mark{
+ display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.templates-layered-shell main.people-finder .finder-team-logo{
+ display:block;width:56px;height:56px;object-fit:contain;
+}
+.templates-layered-shell main.people-finder .finder-team-name{
+ font-size:22px;font-weight:620;letter-spacing:-.02em;line-height:1.2;color:var(--ink);
 }
 .templates-layered-shell main.people-finder .finder-heading-pending{
  text-align:center;
