@@ -20,6 +20,8 @@ Kinmetrix **clinic shared iPad** prototype (landscape station UI). Not a persona
 6. `prototype/docs/placeholders.md` — stubs that are not shipping truth  
 7. `prototype/docs/screen-inventory.md` — frozen `screens.json` / how to add routes  
 
+Experience visual system: before changing UI in `kinmetrix-experience/`, read `kinmetrix-experience/DESIGN.md`. New screens use that shadcn kit only. Do not add Apple-style grouped lists, blue Back tints, or a new control style.  
+
 ## Propose a feature or screen update
 
 - Explore via `yarn dev` and the journeys above.  
