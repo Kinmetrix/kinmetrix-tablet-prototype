@@ -249,33 +249,18 @@
 }
 
 .thub-d2-tile--assessments {
-  border-color: rgba(26, 77, 143, 0.22);
-  background: linear-gradient(165deg, rgba(232, 241, 252, 0.92), var(--surface) 55%);
+  border-color: var(--km-assessment-border);
+  background: linear-gradient(165deg, var(--km-assessment-fill), var(--surface) 55%);
 }
 
 .thub-d2-tile--sessions {
-  border-color: rgba(36, 90, 55, 0.22);
-  background: linear-gradient(165deg, rgba(231, 244, 236, 0.92), var(--surface) 55%);
+  border-color: var(--km-session-border);
+  background: linear-gradient(165deg, var(--km-session-fill), var(--surface) 55%);
 }
 
 .thub-d2-tile--programs {
-  border-color: rgba(92, 61, 22, 0.22);
-  background: linear-gradient(165deg, rgba(248, 239, 217, 0.92), var(--surface) 55%);
-}
-
-:root[data-theme="dark"] .thub-d2-tile--assessments {
-  border-color: rgba(158, 199, 245, 0.28);
-  background: linear-gradient(165deg, rgba(52, 98, 155, 0.38), var(--surface) 58%);
-}
-
-:root[data-theme="dark"] .thub-d2-tile--sessions {
-  border-color: rgba(143, 208, 168, 0.28);
-  background: linear-gradient(165deg, rgba(48, 118, 76, 0.38), var(--surface) 58%);
-}
-
-:root[data-theme="dark"] .thub-d2-tile--programs {
-  border-color: rgba(232, 201, 138, 0.26);
-  background: linear-gradient(165deg, rgba(120, 88, 36, 0.36), var(--surface) 58%);
+  border-color: var(--km-program-border);
+  background: linear-gradient(165deg, var(--km-program-fill), var(--surface) 55%);
 }
 
 .thub-d2-tile h3 {

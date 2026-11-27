@@ -24,7 +24,7 @@ function memberHasSessionData(personId=state.personId){
  return state.history.some(record=>record.personId===personId);
 }
 function memberWorkspaceView(){
- const p=person(),continuing=activeProgram(),backLabel=state.memberOrigin==='roster'?'Back to roster':state.memberOrigin==='pulse'?'Back to Pulse':state.memberOrigin==='programs'||state.memberOrigin==='team'?'Back to team':'Find another person';
+ const p=person(),continuing=activeProgram(),backLabel=state.memberOrigin==='roster'?'Back to roster':state.memberOrigin==='pulse'?'Back to Pulse':state.memberOrigin==='programs'||state.memberOrigin==='team'||state.memberOrigin==='settings'?'Back to settings':'Find another person';
  const backParent=state.memberOrigin==='roster'?'Roster':state.memberOrigin==='pulse'?'Pulse':state.memberOrigin==='programs'||state.memberOrigin==='team'?'Team':'Find';
  if((state.tab==='history'||state.tab==='programs')&&!memberHasSessionData())state.tab='overview';
  const waiverNext=waiverBlocksCurrent();

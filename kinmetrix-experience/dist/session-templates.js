@@ -119,76 +119,204 @@ function defaultSessionTemplateEditorDraft() {
   };
 }
 
-function captureSessionTemplateEditorDraft(prefix = 'stmpl', draft = {}) {
-  const type = $('#' + prefix + '-mode')?.value;
-  const isometric = type === 'strength';
+const SESSION_TEMPLATE_REP_OPTIONS = [1, 2, 3, 4, 5, 8, 10, 12];
+
+function ensureSessionTemplateOverlayDraft(o) {
+  const templates = clinicSessionTemplates();
+  const existing = o.id ? templates.find(t => t.id === o.id) : null;
+  if (o.editorDraft) return o.editorDraft;
+  if (!existing) return defaultSessionTemplateEditorDraft();
+  const step = existing.steps[0] || makeSessionTemplateStep();
   return {
-    ...draft,
-    name: $('#' + prefix + '-name')?.value ?? draft.name ?? '',
-    description: $('#' + prefix + '-description')?.value ?? draft.description ?? '',
-    is_active: $('#' + prefix + '-active')?.checked ?? draft.is_active !== false,
+    name: existing.name,
+    description: existing.description || '',
+    is_active: existing.is_active,
     step: {
-      type: SESSION_STEP_MODES.includes(type) ? type : 'isokinetic',
-      target_weight_proportion: Number($('#' + prefix + '-weight')?.value ?? 100) / 100,
-      start_arc_angle: Number($('#' + prefix + '-tilt-start')?.value ?? 1),
-      final_arc_angle: Number($('#' + prefix + '-tilt-end')?.value ?? 30),
-      repetitions: isometric ? null : Number($('#' + prefix + '-reps')?.value ?? 3),
-      duration: isometric ? Number($('#' + prefix + '-duration')?.value ?? 6) : null
+      type: step.type,
+      target_weight_proportion: step.target_weight_proportion,
+      start_arc_angle: step.start_arc_angle,
+      final_arc_angle: step.final_arc_angle,
+      repetitions: step.repetitions,
+      duration: step.duration
     }
   };
 }
 
-function sessionTemplatePropertyFields(draft, prefix = 'stmpl') {
+function sessionTemplatePickerKey() {
+  return state.overlay?.type === 'session-template-editor' ? state.overlay.templatePicker ?? null : null;
+}
+
+function sessionTemplateValueFocus(key) {
+  return `#stmpl-${key}-button`;
+}
+
+function syncSessionTemplateStepDom(draft) {
   const step = draft.step || {};
-  const type = step.type || 'isokinetic';
+  const map = {
+    'tilt-start': step.start_arc_angle,
+    'tilt-end': step.final_arc_angle,
+    reps: step.repetitions ?? 3,
+    duration: step.duration ?? 6,
+    weight: Math.round((step.target_weight_proportion ?? 1) * 100)
+  };
+  for (const [key, value] of Object.entries(map)) {
+    const el = $(`#stmpl-${key}`);
+    if (el && value != null) el.value = value;
+  }
+  const mode = $('#stmpl-mode');
+  if (mode) mode.value = step.type || 'isokinetic';
+}
+
+function applySessionTemplateKeyValue(key, raw) {
+  const o = state.overlay;
+  if (o?.type !== 'session-template-editor') return false;
+  const draft = o.editorDraft || defaultSessionTemplateEditorDraft();
+  const step = draft.step || (draft.step = {});
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return false;
+  if (key === 'tilt-start') step.start_arc_angle = Math.max(0, Math.min(120, Math.round(n)));
+  else if (key === 'tilt-end') step.final_arc_angle = Math.max(1, Math.min(120, Math.round(n)));
+  else if (key === 'reps') step.repetitions = Math.max(1, Math.round(n));
+  else if (key === 'duration') step.duration = Math.max(2, Math.min(120, Math.round(n)));
+  else if (key === 'weight') step.target_weight_proportion = Math.max(0.1, Math.min(1.5, n / 100));
+  else return false;
+  o.editorDraft = draft;
+  syncSessionTemplateStepDom(draft);
+  return true;
+}
+
+function sessionTemplateNumericControl({id, key, label, current, unit = '', min, max, step = 1, values}) {
+  const open = sessionTemplatePickerKey() === key;
+  if (values) {
+    return protocolValueListPickerMarkup({
+      id, key, label, values, current, unit, isOpen: open,
+      toggleAction: 'session-template-value-toggle',
+      pickAction: 'session-template-value-pick'
+    });
+  }
+  const steps = setupValueSteps(min, max, step);
+  if (steps.length <= SETUP_VALUE_LIST_LIMIT) {
+    return protocolValueListPickerMarkup({
+      id, key, label, values: steps, current, unit, isOpen: open,
+      toggleAction: 'session-template-value-toggle',
+      pickAction: 'session-template-value-pick'
+    });
+  }
+  return protocolValueNumberSheetMarkup({
+    id, key, label, current, unit, min, max, step, isOpen: open,
+    toggleAction: 'session-template-value-toggle',
+    inputKeyAttr: 'data-session-template-value-key'
+  });
+}
+
+function sessionTemplateValueRow(label, extraClass, rowId, pickerHtml, hiddenId, hiddenValue) {
+  const cls = extraClass ? ` ${extraClass}` : '';
+  const idAttr = rowId ? ` id="${rowId}"` : '';
+  return `<div class="row${cls}"${idAttr}><span class="row-label">${escapeHTML(label)}</span>${pickerHtml}<input type="hidden" id="${hiddenId}" value="${hiddenValue}"></div>`;
+}
+
+function sessionTemplateDetailsMarkup(draft) {
+  const nameRow = `<div class="row session-template-name-row"><label class="row-label" for="stmpl-name">Name</label><input class="session-template-field-input" id="stmpl-name" type="text" required maxlength="80" autocomplete="off" placeholder="e.g. Game day primer" value="${escapeHTML(draft.name)}"></div>`;
+  const description = `<div class="protocol-template-description"><label class="row-label" for="stmpl-description">Description</label><textarea class="session-template-field-textarea" id="stmpl-description" rows="2" maxlength="240" placeholder="Optional">${escapeHTML(draft.description)}</textarea></div>`;
+  const enabled = `<div class="row"><label class="check-label session-template-enabled-row"><input id="stmpl-active" type="checkbox" ${draft.is_active ? 'checked' : ''}><span>Enabled</span></label></div>`;
+  return protocolGroupCard('Details', `${nameRow}${description}${enabled}`);
+}
+
+function sessionTemplateDefaultStepMarkup(draft, prefix = 'stmpl') {
+  const step = draft.step || {};
+  const type = SESSION_STEP_MODES.includes(step.type) ? step.type : 'isokinetic';
   const isometric = type === 'strength';
-  return `<fieldset class="session-template-properties"><legend>Default step</legend>
-    <label class="program-field program-field-mode">Mode
-      <select id="${prefix}-mode">${SESSION_STEP_MODES.map(key => `<option value="${key}" ${type === key ? 'selected' : ''}>${sessionModes[key].name}</option>`).join('')}</select>
-    </label>
-    <div class="program-structure-grid">
-      <label class="program-field session-template-metric">Start angle<span class="sr-only"> in degrees</span><div class="weight-input session-template-unit-input"><input id="${prefix}-tilt-start" type="number" min="0" max="120" value="${step.start_arc_angle ?? 1}" inputmode="numeric" aria-label="Start angle in degrees"><span>°</span></div></label>
-      <label class="program-field session-template-metric${isometric ? ' hidden' : ''}" id="${prefix}-tilt-end-wrap">End angle<span class="sr-only"> in degrees</span><div class="weight-input session-template-unit-input"><input id="${prefix}-tilt-end" type="number" min="1" max="120" value="${step.final_arc_angle ?? 30}" inputmode="numeric" aria-label="End angle in degrees"><span>°</span></div></label>
-      <label class="program-field${isometric ? ' hidden' : ''}" id="${prefix}-reps-wrap">Reps per direction<select id="${prefix}-reps" aria-label="Reps per direction">${[1, 2, 3, 4, 5, 8, 10, 12].map(n => `<option value="${n}" ${Number(step.repetitions) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="program-field session-template-metric${isometric ? '' : ' hidden'}" id="${prefix}-duration-wrap">Hold length<span class="sr-only"> in seconds</span><div class="weight-input session-template-unit-input"><input id="${prefix}-duration" type="number" min="2" max="120" value="${step.duration ?? 6}" inputmode="numeric" aria-label="Hold length in seconds"><span>s</span></div></label>
-      <label class="program-field session-template-metric">Target load<span class="sr-only"> percent of assessment</span><div class="weight-input session-template-unit-input"><input id="${prefix}-weight" type="number" min="10" max="150" step="5" value="${Math.round((step.target_weight_proportion ?? 1) * 100)}" inputmode="numeric" aria-label="Target load percent"><span>%</span></div></label>
-    </div>
-  </fieldset>`;
+  const weightPct = Math.round((step.target_weight_proportion ?? 1) * 100);
+  const modeRow = `<div class="row"><span class="row-label" id="${prefix}-mode-label">Mode</span><input type="hidden" id="${prefix}-mode" value="${type}"><div class="seg seg-row seg-2 segmented protocol-template-mode-seg" role="group" aria-labelledby="${prefix}-mode-label">${protocolSegThumb()}${SESSION_STEP_MODES.map(key => `<button type="button" class="${type === key ? 'active' : ''}" data-action="session-template-mode" data-value="${key}" aria-pressed="${type === key}">${escapeHTML(sessionModes[key].name)}</button>`).join('')}</div></div>`;
+  const startPicker = sessionTemplateNumericControl({
+    id: `${prefix}-tilt-start`, key: 'tilt-start', label: 'start angle in degrees',
+    current: step.start_arc_angle ?? 1, unit: '°', min: 0, max: 120, step: 1
+  });
+  const endPicker = sessionTemplateNumericControl({
+    id: `${prefix}-tilt-end`, key: 'tilt-end', label: 'end angle in degrees',
+    current: step.final_arc_angle ?? 30, unit: '°', min: 1, max: 120, step: 1
+  });
+  const repsPicker = sessionTemplateNumericControl({
+    id: `${prefix}-reps`, key: 'reps', label: 'reps per direction',
+    current: step.repetitions ?? 3, values: SESSION_TEMPLATE_REP_OPTIONS
+  });
+  const durationPicker = sessionTemplateNumericControl({
+    id: `${prefix}-duration`, key: 'duration', label: 'hold length in seconds',
+    current: step.duration ?? 6, unit: 's', min: 2, max: 120, step: 1
+  });
+  const weightPicker = sessionTemplateNumericControl({
+    id: `${prefix}-weight`, key: 'weight', label: 'target load percent of assessment',
+    current: weightPct, unit: '%', min: 10, max: 150, step: 5
+  });
+  const body = [
+    modeRow,
+    sessionTemplateValueRow('Start angle', '', '', startPicker, `${prefix}-tilt-start`, step.start_arc_angle ?? 1),
+    sessionTemplateValueRow('End angle', isometric ? 'hidden' : '', 'stmpl-tilt-end-wrap', endPicker, `${prefix}-tilt-end`, step.final_arc_angle ?? 30),
+    sessionTemplateValueRow('Reps per direction', isometric ? 'hidden' : '', 'stmpl-reps-wrap', repsPicker, `${prefix}-reps`, step.repetitions ?? 3),
+    sessionTemplateValueRow('Hold length', isometric ? '' : 'hidden', 'stmpl-duration-wrap', durationPicker, `${prefix}-duration`, step.duration ?? 6),
+    sessionTemplateValueRow('Target load', '', '', weightPicker, `${prefix}-weight`, weightPct)
+  ].join('');
+  return protocolGroupCard('Default step', body, {note: 'First step for new templates. Add more steps from the list after saving.'});
+}
+
+function sessionTemplatePropertyFields(draft) {
+  return sessionTemplateDefaultStepMarkup(draft);
+}
+
+function captureSessionTemplateEditorDraft(prefix = 'stmpl', draft = {}) {
+  const base = draft.step ? draft : {...draft, step: {...defaultSessionTemplateEditorDraft().step, ...draft?.step}};
+  const type = $('#' + prefix + '-mode')?.value || base.step?.type;
+  const isometric = type === 'strength';
+  return {
+    ...base,
+    name: $('#' + prefix + '-name')?.value ?? base.name ?? '',
+    description: $('#' + prefix + '-description')?.value ?? base.description ?? '',
+    is_active: $('#' + prefix + '-active')?.checked ?? base.is_active !== false,
+    step: {
+      type: SESSION_STEP_MODES.includes(type) ? type : 'isokinetic',
+      target_weight_proportion: Number($('#' + prefix + '-weight')?.value ?? Math.round((base.step?.target_weight_proportion ?? 1) * 100)) / 100,
+      start_arc_angle: Number($('#' + prefix + '-tilt-start')?.value ?? base.step?.start_arc_angle ?? 1),
+      final_arc_angle: Number($('#' + prefix + '-tilt-end')?.value ?? base.step?.final_arc_angle ?? 30),
+      repetitions: isometric ? null : Number($('#' + prefix + '-reps')?.value ?? base.step?.repetitions ?? 3),
+      duration: isometric ? Number($('#' + prefix + '-duration')?.value ?? base.step?.duration ?? 6) : null
+    }
+  };
+}
+
+function mergeSessionTemplateOverlayDraftFromDom() {
+  const o = state.overlay;
+  if (o?.type !== 'session-template-editor') return;
+  o.editorDraft = captureSessionTemplateEditorDraft('stmpl', o.editorDraft || defaultSessionTemplateEditorDraft());
 }
 
 function sessionTemplateEditorDialog(o) {
   const templates = clinicSessionTemplates();
   const existing = o.id ? templates.find(t => t.id === o.id) : null;
   const metaOnly = o.metaOnly === true;
-  let draft = o.editorDraft;
-  if (!draft && existing) {
-    const step = existing.steps[0] || makeSessionTemplateStep();
-    draft = {
-      name: existing.name,
-      description: existing.description || '',
-      is_active: existing.is_active,
-      step: {
-        type: step.type,
-        target_weight_proportion: step.target_weight_proportion,
-        start_arc_angle: step.start_arc_angle,
-        final_arc_angle: step.final_arc_angle,
-        repetitions: step.repetitions,
-        duration: step.duration
-      }
-    };
-  }
-  draft = { ...defaultSessionTemplateEditorDraft(), ...draft, step: { ...defaultSessionTemplateEditorDraft().step, ...draft?.step } };
-  const title = existing ? (metaOnly ? 'Edit session template' : 'Edit session template') : 'New session template';
+  const draft = {
+    ...defaultSessionTemplateEditorDraft(),
+    ...ensureSessionTemplateOverlayDraft(o),
+    step: {...defaultSessionTemplateEditorDraft().step, ...ensureSessionTemplateOverlayDraft(o).step}
+  };
+  if (state.overlay?.type === 'session-template-editor') state.overlay.editorDraft = draft;
+  const title = existing ? 'Edit session template' : 'New session template';
   const intro = `<p class="directory-dialog-intro">${existing ? 'Changes apply to future session plans and protocol intensity pickers.' : 'Name the template and set the default step. Add more steps from the list after saving.'}</p>`;
-  const properties = metaOnly ? '' : sessionTemplatePropertyFields(draft);
-  const form = `<form id="session-template-form" class="program-form session-template-form">
-    <label class="program-field program-field-name">Name<input id="stmpl-name" type="text" required maxlength="80" autocomplete="off" placeholder="e.g. Game day primer" value="${escapeHTML(draft.name)}"></label>
-    <label class="program-field">Description<textarea id="stmpl-description" rows="2" maxlength="240" placeholder="Optional">${escapeHTML(draft.description)}</textarea></label>
-    <label class="check-label session-template-enabled"><input id="stmpl-active" type="checkbox" ${draft.is_active ? 'checked' : ''}>Enabled</label>
-    ${properties}
-    <footer class="directory-dialog-footer">${button('Cancel', 'close-modal')}${button(existing ? 'Save changes' : 'Create template', 'save-session-template', 'primary', 'type="submit" form="session-template-form"')}</footer>
-  </form>`;
-  return `<div class="modal-backdrop"><section class="dialog directory-dialog session-template-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><h2 id="dialog-title">${title}</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header>${intro}${form}</section></div>`;
+  const stack = `<div class="protocol-session-stack protocol-editor-stack">${sessionTemplateDetailsMarkup(draft)}${metaOnly ? '' : sessionTemplatePropertyFields(draft)}</div>`;
+  const footer = `<footer class="directory-dialog-footer session-template-editor-footer">${button('Cancel', 'close-modal')}${button(existing ? 'Save changes' : 'Create template', 'save-session-template', 'primary', 'type="submit" form="session-template-form"')}</footer>`;
+  const form = `<form id="session-template-form" class="session-template-form">${stack}</form>`;
+  return `<div class="modal-backdrop"><section class="dialog directory-dialog session-template-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><h2 id="dialog-title">${title}</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header>${intro}${form}${footer}</section></div>`;
+}
+
+function placeSessionTemplateValuePopover() {
+  placeProtocolValuePopover(sessionTemplatePickerKey, sessionTemplateValueFocus);
+}
+
+function sessionTemplateEditorRender(focusSelector) {
+  mergeSessionTemplateOverlayDraftFromDom();
+  renderOverlay();
+  syncSessionTemplateModeFields();
+  placeSessionTemplateValuePopover();
+  if (focusSelector) $(focusSelector)?.focus({preventScroll: true});
 }
 
 function syncSessionTemplateModeFields() {
@@ -201,6 +329,7 @@ function syncSessionTemplateModeFields() {
 
 function saveSessionTemplateFromEditor() {
   if (state.actor !== 'coach' || state.overlay?.type !== 'session-template-editor') return;
+  mergeSessionTemplateOverlayDraftFromDom();
   const form = $('#session-template-form');
   const nameEl = $('#stmpl-name');
   nameEl?.setCustomValidity(nameEl.value.trim() ? '' : 'Enter a template name.');
@@ -328,8 +457,9 @@ function sessionTemplatesWorkspaceBody() {
 }
 
 function openSessionTemplateEditor(extra = {}) {
-  openModal('session-template-editor', { editorDraft: defaultSessionTemplateEditorDraft(), ...extra });
+  openModal('session-template-editor', {editorDraft: defaultSessionTemplateEditorDraft(), templatePicker: null, ...extra});
   syncSessionTemplateModeFields();
+  requestAnimationFrame(() => placeSessionTemplateValuePopover());
 }
 
 const sessionTemplateActions = {
@@ -398,6 +528,30 @@ const sessionTemplateActions = {
     toast('Template removed.');
     render();
   },
+  'session-template-mode': el => {
+    if (state.overlay?.type !== 'session-template-editor' || !SESSION_STEP_MODES.includes(el.dataset.value)) return;
+    mergeSessionTemplateOverlayDraftFromDom();
+    state.overlay.editorDraft.step.type = el.dataset.value;
+    state.overlay.templatePicker = null;
+    const mode = $('#stmpl-mode');
+    if (mode) mode.value = el.dataset.value;
+    sessionTemplateEditorRender(`#${el.id || 'stmpl-mode-label'}`);
+  },
+  'session-template-value-toggle': el => {
+    if (state.overlay?.type !== 'session-template-editor') return;
+    const key = el.dataset.key;
+    if (!key) return;
+    mergeSessionTemplateOverlayDraftFromDom();
+    state.overlay.templatePicker = sessionTemplatePickerKey() === key ? null : key;
+    sessionTemplateEditorRender(sessionTemplateValueFocus(key));
+  },
+  'session-template-value-pick': el => {
+    if (state.overlay?.type !== 'session-template-editor') return;
+    const key = el.dataset.key;
+    if (!key || !applySessionTemplateKeyValue(key, el.dataset.value)) return;
+    state.overlay.templatePicker = null;
+    sessionTemplateEditorRender(sessionTemplateValueFocus(key));
+  },
   'add-session-template-step': el => {
     if (state.actor !== 'coach') return;
     const template = clinicSessionTemplate(el.dataset.id);
@@ -419,8 +573,20 @@ const sessionTemplateActions = {
   }
 };
 
-document.addEventListener('change', event => {
-  if (event.target.id === 'stmpl-mode' && state.overlay?.type === 'session-template-editor') syncSessionTemplateModeFields();
+document.addEventListener('click', event => {
+  if (!sessionTemplatePickerKey()) return;
+  if (event.target.closest?.('.protocol-value-anchor,.protocol-value-popover,[data-action="session-template-value-toggle"],[data-action="session-template-value-pick"]')) return;
+  state.overlay.templatePicker = null;
+  sessionTemplateEditorRender();
+});
+
+document.addEventListener('input', event => {
+  const el = event.target;
+  const key = el.dataset?.sessionTemplateValueKey;
+  if (!key || state.overlay?.type !== 'session-template-editor') return;
+  if (!applySessionTemplateKeyValue(key, el.value)) return;
+  state.overlay.templatePicker = null;
+  sessionTemplateEditorRender(sessionTemplateValueFocus(key));
 });
 
 document.addEventListener('submit', event => {

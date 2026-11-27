@@ -166,6 +166,7 @@ Semantic shadcn pairs. Light values live on `:root`. Dark values override the sa
 ### Tertiary
 
 - **Charts** `chart-1` … `chart-5`: Pulse, reports, and radials. Do not use primary ink as a plot color.
+- **Analysis types** (`--km-assessment-*`, `--km-session-*`, `--km-program-*`): match KinmetrixApp `ANALYSIS_THEME_TOKEN` — cyan, aquamarine, grape. Use on template library cards and analysis chrome only.
 
 Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch(0.205 0 0)`, primary `oklch(0.922 0 0)`, borders `oklch(1 0 0 / 10%)`.
 

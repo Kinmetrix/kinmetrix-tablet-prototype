@@ -76,23 +76,29 @@ function setupValueDisplay(value,unit=''){
  if(/^[°%]/.test(u))return `${value}${u}`;
  return `${value} ${u}`;
 }
-function setupValuePickerMarkup({id,key,label,values,current,unit=''}){
- const open=setupValuePickerKey()===key;
+function protocolValueListPickerMarkup({id,key,label,values,current,unit='',isOpen,toggleAction,pickAction}){
+ const open=!!isOpen;
  const display=setupValueDisplay(current,unit);
  const options=open?values.map(value=>{
   const selected=Number(value)===Number(current);
   const mark=selected?icon('check','icon-sm'):'<span class="protocol-value-option-mark" aria-hidden="true"></span>';
-  return `<button type="button" class="protocol-value-option${selected?' is-selected':''}" data-action="setup-value-pick" data-key="${key}" data-value="${value}" role="option" aria-selected="${selected}"><span class="protocol-value-option-label">${escapeHTML(setupValueDisplay(value,unit))}</span>${mark}</button>`;
+  return `<button type="button" class="protocol-value-option${selected?' is-selected':''}" data-action="${pickAction}" data-key="${key}" data-value="${value}" role="option" aria-selected="${selected}"><span class="protocol-value-option-label">${escapeHTML(setupValueDisplay(value,unit))}</span>${mark}</button>`;
  }).join(''):'';
  const popover=open?`<div class="protocol-value-popover protocol-value-menu" id="${id}-popover" role="listbox" aria-label="${escapeHTML(label)}">${options}</div>`:'';
- return `<div class="protocol-value-anchor"><button type="button" class="protocol-mode-button protocol-value-button" id="${id}-button" data-action="setup-value-toggle" data-key="${key}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Change ${escapeHTML(label)}, currently ${escapeHTML(display)}"${open?` aria-controls="${id}-popover"`:''}><span class="protocol-mode-button-value">${escapeHTML(display)}</span>${icon('down','icon-sm')}</button>${popover}</div>`;
+ return `<div class="protocol-value-anchor"><button type="button" class="protocol-mode-button protocol-value-button" id="${id}-button" data-action="${toggleAction}" data-key="${key}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Change ${escapeHTML(label)}, currently ${escapeHTML(display)}"${open?` aria-controls="${id}-popover"`:''}><span class="protocol-mode-button-value">${escapeHTML(display)}</span>${icon('down','icon-sm')}</button>${popover}</div>`;
 }
-function setupNumberSheetMarkup({id,key,label,current,unit='',min,max,step}){
- const open=setupValuePickerKey()===key;
+function protocolValueNumberSheetMarkup({id,key,label,current,unit='',min,max,step,isOpen,toggleAction,inputKeyAttr='data-setup-value-key'}){
+ const open=!!isOpen;
  const display=setupValueDisplay(current,unit);
  const unitText=String(unit).trim();
- const sheet=open?`<div class="protocol-value-popover protocol-value-sheet" id="${id}-popover" role="dialog" aria-label="${escapeHTML(label)}"><label class="protocol-value-sheet-field"><span class="sr-only">${escapeHTML(label)}</span><input id="${id}-input" type="number" min="${min}" max="${max}" step="${step}" value="${current}" inputmode="decimal" data-setup-value-key="${key}"><span>${escapeHTML(unitText)}</span></label></div>`:'';
- return `<div class="protocol-value-anchor"><button type="button" class="protocol-mode-button protocol-value-button" id="${id}-button" data-action="setup-value-toggle" data-key="${key}" aria-haspopup="dialog" aria-expanded="${open}" aria-label="Change ${escapeHTML(label)}, currently ${escapeHTML(display)}"${open?` aria-controls="${id}-popover"`:''}><span class="protocol-mode-button-value">${escapeHTML(display)}</span>${icon('down','icon-sm')}</button>${sheet}</div>`;
+ const sheet=open?`<div class="protocol-value-popover protocol-value-sheet" id="${id}-popover" role="dialog" aria-label="${escapeHTML(label)}"><label class="protocol-value-sheet-field"><span class="sr-only">${escapeHTML(label)}</span><input id="${id}-input" type="number" min="${min}" max="${max}" step="${step}" value="${current}" inputmode="decimal" ${inputKeyAttr}="${key}"><span>${escapeHTML(unitText)}</span></label></div>`:'';
+ return `<div class="protocol-value-anchor"><button type="button" class="protocol-mode-button protocol-value-button" id="${id}-button" data-action="${toggleAction}" data-key="${key}" aria-haspopup="dialog" aria-expanded="${open}" aria-label="Change ${escapeHTML(label)}, currently ${escapeHTML(display)}"${open?` aria-controls="${id}-popover"`:''}><span class="protocol-mode-button-value">${escapeHTML(display)}</span>${icon('down','icon-sm')}</button>${sheet}</div>`;
+}
+function setupValuePickerMarkup({id,key,label,values,current,unit=''}){
+ return protocolValueListPickerMarkup({id,key,label,values,current,unit,isOpen:setupValuePickerKey()===key,toggleAction:'setup-value-toggle',pickAction:'setup-value-pick'});
+}
+function setupNumberSheetMarkup({id,key,label,current,unit='',min,max,step}){
+ return protocolValueNumberSheetMarkup({id,key,label,current,unit,min,max,step,isOpen:setupValuePickerKey()===key,toggleAction:'setup-value-toggle',inputKeyAttr:'data-setup-value-key'});
 }
 function setupNumericControl({id,key,label,current,unit='',min,max,step=1}){
  const values=setupValueSteps(min,max,step);
@@ -216,15 +222,15 @@ function setupValueFocus(key){
  if(key.startsWith('tilt:')){const parts=key.split(':');return `#tilt-${parts[1]}-${parts[2]}-button`;}
  return `#setup-${key}-button`;
 }
-function placeSetupValuePopover(){
+function placeProtocolValuePopover(resolveKey,resolveFocus){
  const layer=document.getElementById?.('setup-value-layer');
- const key=setupValuePickerKey();
+ const key=typeof resolveKey==='function'?resolveKey():resolveKey;
  if(!key){if(layer){layer.hidden=true;layer.replaceChildren();}return;}
  const pop=document.querySelector?.('.protocol-value-popover');
  if(!pop||!layer)return;
  layer.hidden=false;
  if(pop.parentElement!==layer)layer.appendChild(pop);
- const btn=document.querySelector?.(setupValueFocus(key));
+ const btn=document.querySelector?.(resolveFocus(key));
  if(!btn?.getBoundingClientRect)return;
  const gap=8,minW=240,r=btn.getBoundingClientRect();
  const width=Math.max(minW,Math.round(r.width));
@@ -244,6 +250,9 @@ function placeSetupValuePopover(){
  pop.style.left=`${Math.round(left)}px`;
  pop.style.setProperty('--origin',openUp?'bottom right':'top right');
  pop.querySelector('.protocol-value-option.is-selected')?.scrollIntoView({block:'nearest'});
+}
+function placeSetupValuePopover(){
+ placeProtocolValuePopover(setupValuePickerKey,setupValueFocus);
 }
 const setupActions={
  'tilt-step':el=>{
@@ -288,7 +297,10 @@ document.addEventListener('click',event=>{
  state.setup.valuePicker=null;
  render();
 });
-window.addEventListener('resize',()=>{if(state.setup?.valuePicker)placeSetupValuePopover();});
+window.addEventListener('resize',()=>{
+ if(state.setup?.valuePicker)placeSetupValuePopover();
+ else if(state.overlay?.type==='session-template-editor'&&state.overlay.templatePicker)placeSessionTemplateValuePopover?.();
+});
 document.addEventListener('change',event=>{
  const el=event.target;
  if(el.id==='setup-mode')changeSetupMode(el.value);

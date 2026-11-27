@@ -4,13 +4,12 @@ function visitDevice() {
     toast('End the active session before opening device settings.');
     return;
   }
+  if (state.actor === 'coach') {
+    visitTeamHub('device');
+    return;
+  }
   state.nav = 'device';
   state.overlay = null;
-  if (state.actor === 'coach') {
-    state.personId = null;
-    state.pendingSetup = null;
-    state.memberOrigin = 'find';
-  }
   render();
   window.scrollTo(0, 0);
 }
@@ -19,21 +18,11 @@ function deviceCalibrationHref() {
   return new URL('../prototype/device-calibration.html', document.baseURI).href;
 }
 
-function devicePage() {
+function devicePageBody() {
   const ready = state.deviceReady;
   const lastCalib = ready ? 'Last calibrated today' : 'Run calibration after the unit is ready';
   const linkLabel = ready ? 'Connected' : 'Not connected';
-  return `<main class="device-workspace templates-hub staff-single-pane" aria-label="Device">
-    <div class="settings-hub-pane device-page-pane">
-      <header class="settings-pane-head">
-        <div class="settings-pane-head-row">
-          <div class="settings-pane-head-text">
-            <h1>Device</h1>
-            <p class="settings-pane-desc">Status for the Kinmetrix unit paired with this shared iPad. Review connection, calibration, and troubleshooting before sessions.</p>
-          </div>
-        </div>
-      </header>
-      <div class="device-page-body">
+  return `<div class="device-page-body">
         <div class="device-page-stack">
           <section class="device-page-card" aria-labelledby="device-connection-title">
             <h2 id="device-connection-title">Connection</h2>
@@ -73,7 +62,21 @@ function devicePage() {
         <aside class="device-unit-card" aria-label="Paired unit">
           <img src="assets/renders/isokinetic-station-v1.png?v=labeled-1" width="585" height="1024" alt="Kinmetrix unit. 1 Arc. 2 Sensor pad. 3 Manual buttons. 4 Seat adjuster. 5 On/off switch. 6 Calibration kit, inside behind the seat leg. 7 iPad. 8 Emergency button." decoding="async">
         </aside>
-      </div>
+      </div>`;
+}
+
+function devicePage() {
+  return `<main class="device-workspace templates-hub staff-single-pane" aria-label="Device">
+    <div class="settings-hub-pane device-page-pane">
+      <header class="settings-pane-head">
+        <div class="settings-pane-head-row">
+          <div class="settings-pane-head-text">
+            <h1>Device</h1>
+            <p class="settings-pane-desc">Status for the Kinmetrix unit paired with this shared iPad. Review connection, calibration, and troubleshooting before sessions.</p>
+          </div>
+        </div>
+      </header>
+      ${devicePageBody()}
     </div>
   </main>`;
 }

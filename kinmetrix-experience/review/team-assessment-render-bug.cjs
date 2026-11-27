@@ -56,7 +56,7 @@ assert.equal(state.setup.reps, 4, 're-render does not reset draft setup from tea
 leaveTeamAssessmentEditor();
 state.teamHubCard = null;
 directoryUI().programs.library = null;
-assert.match(teamHubPage(), /<h1>Team<\\/h1>/, 'back opens team hub grid');
+assert.match(teamHubPage(), /<h1>Settings<\\/h1>/, 'back opens settings hub grid');
 assert.doesNotMatch(teamHubPage(), /team-hub-back/, 'hub grid has no detail back control');
 `, context);
 

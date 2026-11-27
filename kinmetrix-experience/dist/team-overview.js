@@ -448,7 +448,7 @@ function pulseActivityChartBindTooltip() {
   if (pulseActivityChartTooltipHooked) return;
   pulseActivityChartTooltipHooked = true;
   document.addEventListener('pointerover', event => {
-    if (state.nav !== 'pulse' || teamOverviewUI().pulseScreen !== 'hub') return;
+    if (state.nav !== 'pulse' || pulseSelectedScreen(teamOverviewUI()) !== 'activity') return;
     const bar = event.target.closest?.('.pulse-activity-chart-bar');
     if (!bar || bar.classList.contains('is-empty')) {
       if (!event.target.closest?.('.pulse-activity-chart-bar')) pulseActivityChartHideTooltip();
@@ -633,6 +633,15 @@ function pulseChartBucketEndMs(key, mode, windowEnd) {
   return Math.min(next - 1, windowEnd);
 }
 
+function pulseKpiMembersStepValues(roster, window, mode) {
+  const keys = pulseChartBucketKeys(window, mode);
+  return keys.map(key => pulseRosterCountAt(roster, pulseChartBucketEndMs(key, mode, window.end)));
+}
+
+function pulseKpiActivityLineValues(activityAll, window, mode) {
+  return pulseActivityChartSeries(activityAll, window, mode).buckets.map(bucket => bucket.total);
+}
+
 function pulseKpiMiniChartScale(values, {step = false} = {}) {
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -703,7 +712,7 @@ function pulseKpiMedianForceCompactBody(kpi) {
   const perf = kpi.performance;
   if (!perf?.total) {
     return `<span class="pulse-kpi-strip-main">
-      <span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}${icon('chevron', 'icon-sm pulse-kpi-strip-go')}</span>
+      <span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}</span>
       <span class="team-overview-kpi-value tabular">${escapeHTML(String(kpi.displayValue ?? kpi.value))}</span>
       <p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>
     </span>`;
@@ -711,7 +720,7 @@ function pulseKpiMedianForceCompactBody(kpi) {
   const stack = `<span class="pulse-kpi-mini-stack" aria-hidden="true">${pulsePerformanceMiniStackRow('up', perf.up, perf.total)}${pulsePerformanceMiniStackRow('flat', perf.flat, perf.total)}${pulsePerformanceMiniStackRow('down', perf.down, perf.total)}</span>`;
   return `<span class="pulse-kpi-strip-compact">
     <span class="pulse-kpi-strip-main">
-      <span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}${icon('chevron', 'icon-sm pulse-kpi-strip-go')}</span>
+      <span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}</span>
       <span class="team-overview-kpi-value tabular">${escapeHTML(String(kpi.displayValue ?? kpi.value))}</span>
       <p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>
     </span>
@@ -1849,21 +1858,36 @@ function pulseKpiButtonAriaLabel(kpi) {
   return `${label}, ${display}.${deltaPart}${perfPart} View ${detail}.`;
 }
 
-function pulseKpiStripCardBody(kpi) {
+function pulseKpiStripCardBody(kpi, model) {
   if (kpi.id === 'medianForceChange') return pulseKpiMedianForceCompactBody(kpi);
   const display = kpi.displayValue ?? kpi.value;
-  return `<span class="pulse-kpi-strip-main"><span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}${icon('chevron', 'icon-sm pulse-kpi-strip-go')}</span>
+  const main = `<span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}</span>
     <span class="team-overview-kpi-value tabular">${escapeHTML(String(display))}</span>
-    ${kpi.deltaLabel ? `<p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>` : ''}</span>`;
+    ${kpi.deltaLabel ? `<p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>` : ''}`;
+  let chart = '';
+  if (model?.window && model?.ui) {
+    if (kpi.id === 'totalActivity') {
+      chart = pulseKpiMiniChartMarkup(pulseKpiActivityLineValues(model.activityAll, model.window, model.ui.activityChartBucket));
+    } else if (kpi.id === 'membersTotal') {
+      chart = pulseKpiMiniChartMarkup(pulseKpiMembersStepValues(model.roster, model.window, model.ui.activityChartBucket), {step: true});
+    }
+  }
+  if (!chart) return `<span class="pulse-kpi-strip-main">${main}</span>`;
+  return `<span class="pulse-kpi-strip-compact">
+    <span class="pulse-kpi-strip-main">${main}</span>
+    <span class="pulse-kpi-strip-compact-right">
+      <span class="pulse-kpi-strip-visual">${chart}</span>
+    </span>
+  </span>`;
 }
 
-function pulseKpiStrip(kpis, ui) {
+function pulseKpiStrip(kpis, ui, model) {
   return `<div class="pulse-kpi-strip" aria-label="Summary for this stretch">${kpis.map(kpi => {
     const selected = pulseKpiShowsSelected(ui, kpi.id);
-    const compact = kpi.id === 'medianForceChange' && kpi.performance?.total;
+    const compact = (kpi.id === 'medianForceChange' && kpi.performance?.total) || kpi.id === 'totalActivity' || kpi.id === 'membersTotal';
     const cardClass = `team-overview-kpi pulse-kpi-strip-card pulse-kpi-strip-button${selected ? ' is-selected' : ''}${compact ? ' pulse-kpi-strip-button--compact' : ''}`;
     return `<button type="button" class="${cardClass}" data-action="pulse-kpi" data-value="${kpi.id}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseKpiButtonAriaLabel(kpi))}">
-      ${pulseKpiStripCardBody(kpi)}
+      ${pulseKpiStripCardBody(kpi, model)}
     </button>`;
   }).join('')}</div>`;
 }
@@ -2150,7 +2174,7 @@ function pulseMedianForceTable(model) {
 }
 
 function pulseActivityScreen(model) {
-  return `${pulseSubScreenHead(model, 'Activity')}${pulseOperationsTable(model, {showTitle: false})}`;
+  return `${pulseActivityChartCard(model)}${pulseOperationsTable(model, {showTitle: false})}`;
 }
 
 function pulseMembersChartSeries(roster, window, mode) {
@@ -2214,11 +2238,11 @@ function pulseMembersYTicks(min, max) {
 
 function pulseMembersChartMarkup(series, selected) {
   const w = 640;
-  const h = 520;
+  const h = 140;
   const padL = 44;
   const padR = 18;
-  const padT = 16;
-  const padB = 36;
+  const padT = 10;
+  const padB = 26;
   const counts = series.buckets.map(bucket => bucket.count);
   if (!counts.length) {
     return '<p class="pulse-members-empty muted">No members in this range.</p>';
@@ -2303,8 +2327,7 @@ function pulseMembersScreen(model) {
     </button>
     ${pulseActivityChartBucketPopover(ui, window)}
   </div>`;
-  return `${pulseSubScreenHead(model, 'Total members')}
-    <div class="pulse-members-board">
+  return `<div class="pulse-members-board">
       <section class="pulse-members-chart" aria-label="Roster over this stretch">
         <header class="pulse-members-chart-head">
           <div>
@@ -2325,45 +2348,40 @@ function pulseMembersScreen(model) {
 }
 
 function pulseMedianForceScreen(model) {
-  return `${pulseSubScreenHead(model, 'Strength trend')}${pulseMedianForceTable(model)}`;
+  return pulseMedianForceTable(model);
+}
+
+function pulseSelectedScreen(ui) {
+  const screen = ui.pulseScreen || 'hub';
+  if (screen === 'members' || screen === 'medianForce' || screen === 'activity') return screen;
+  return 'activity';
 }
 
 function pulseScreenBody(model) {
-  const screen = model.ui.pulseScreen || 'hub';
-  if (screen === 'activity') return pulseActivityScreen(model);
+  const screen = pulseSelectedScreen(model.ui);
   if (screen === 'members') return pulseMembersScreen(model);
   if (screen === 'medianForce') return pulseMedianForceScreen(model);
+  return pulseActivityScreen(model);
+}
+
+function pulseProtoScreenClass(screen) {
+  if (screen === 'members') return ' pulse-proto--members-screen';
+  if (screen === 'activity') return ' pulse-proto--activity-screen';
   return '';
 }
 
 function pulsePage() {
   if (state.actor !== 'coach') return peopleView();
   const model = pulseModel();
-  const screen = model.ui.pulseScreen || 'hub';
-  if (screen === 'members') {
-    return `<main class="team-overview team-overview-home templates-hub staff-single-pane pulse-proto pulse-proto--members-screen">
-      <div class="settings-hub-pane pulse-layout" aria-label="Total members">
-        ${pulseScreenBody(model)}
-      </div>
-    </main>`;
-  }
-  if (screen === 'activity' || screen === 'medianForce') {
-    const paneLabel = screen === 'medianForce' ? 'Strength trend' : 'Activity';
-    return `<main class="team-overview team-overview-home templates-hub staff-single-pane pulse-proto pulse-proto--activity-screen">
-      <div class="settings-hub-pane pulse-layout pulse-layout-table-first" aria-label="${paneLabel}">
-        ${pulseScreenBody(model)}
-      </div>
-    </main>`;
-  }
-  return `<main class="team-overview team-overview-home templates-hub staff-single-pane pulse-proto">
-    <div class="settings-hub-pane pulse-layout" aria-label="Pulse">
+  const screen = pulseSelectedScreen(model.ui);
+  const paneLabel = screen === 'members' ? 'Total members' : screen === 'medianForce' ? 'Strength trend' : 'Pulse';
+  return `<main class="team-overview team-overview-home templates-hub staff-single-pane pulse-proto${pulseProtoScreenClass(screen)}">
+    <div class="settings-hub-pane pulse-layout" aria-label="${paneLabel}">
       ${pulseHead(model)}
-      <div class="pulse-hub-card">
-        ${pulseKpiStrip(model.kpis, model.ui)}
-        ${pulseActivityChartCard(model)}
-        ${pulseHubBottomRow(model)}
+      ${pulseKpiStrip(model.kpis, model.ui, model)}
+      <div class="pulse-stack">
+        ${pulseScreenBody(model)}
       </div>
-      ${pulseScreenBody(model)}
     </div>
   </main>`;
 }
