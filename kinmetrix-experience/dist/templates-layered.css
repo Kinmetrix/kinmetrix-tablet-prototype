@@ -319,7 +319,6 @@
 .templates-layered-shell main.team-overview.pulse-proto .settings-pane-head{margin-bottom:0}
 .templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{flex:1;min-height:0}
 .templates-layered-shell main.team-overview.pulse-proto .pulse-operations{flex:1;min-height:0}
-.templates-layered-shell main.team-overview.pulse-proto .pulse-members-board{flex:1;min-height:0}
 .templates-layered-shell main.templates-hub.team-hub-layout{
  flex:1;min-height:0;width:100%;padding:0;max-width:none;margin:0;
  display:flex;flex-direction:column;background:transparent;
