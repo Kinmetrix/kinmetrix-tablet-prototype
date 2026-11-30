@@ -198,7 +198,7 @@ Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch
 
 ## Layout
 
-Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sidebar tokens. Main pane scrolls; the rail does not. Content width is the remaining column, not a marketing max-width.
+Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sidebar tokens. Main pane scrolls; the rail does not. Content width is the remaining column, not a marketing max-width. Host viewports narrower than 1180 scale the whole canvas; do not add responsive layout breakpoints for phone widths on this surface.
 
 Spacing is a **4px grid**. Default inner gaps: **8 / 12 / 16**. Section stacks use **24px**. Do not invent 10px, 11px, 13px, or 15px gaps.
 

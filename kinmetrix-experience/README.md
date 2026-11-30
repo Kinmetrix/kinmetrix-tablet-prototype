@@ -4,7 +4,7 @@ Interactive browser exploration for a landscape iPad. Built from the product bri
 
 ## Run locally
 
-From this directory: `yarn install` once, then `yarn dev`, and open http://localhost:4173. No build step (`serve` is fetched on first `dev` via npx). Alternatively: `python3 -m http.server 4173 --directory dist`. The 3D study uses a locally vendored Three.js runtime. Reload the page clears in-memory changes.
+From this directory: `yarn install` once, then `yarn dev`, and open http://localhost:4173/ (redirects to **station-host.html**, which scales the fixed **1180×820** station for narrow windows such as Cursor’s browser). Direct app document: `index.html?station=inner` inside the iframe. No build step (`serve` is fetched on first `dev` via npx). Alternatively: `python3 -m http.server 4173 --directory dist`. The 3D study uses a locally vendored Three.js runtime. Reload the page clears in-memory changes.
 
 **Settings redesign compare** (design review): http://localhost:4173/settings-links-compare.html — three interactive hub directions (prototype only). Archived card/pattern lab: `dist/archive/settings-links-card-pattern-lab.html`.
 
@@ -12,7 +12,7 @@ After JS changes: `yarn check` (syntax plus `review/` integration checks).
 
 ## iPad canvas on the web
 
-In **landscape** at station widths (viewport no wider than **1580px**, or a wide desktop with presentation mode), `experience-stage.js` sets `experience-ipad-viewport` so layout uses **`min(820px, 100dvh)`** (iPad logical height, but shrinks on shorter devices such as iPad Mini **768px**). The sidebar stays full height; **Pulse and other long screens scroll inside the main pane** so the nav is not clipped. If the browser window is **taller than 820px**, the station block is **vertically centered** with gray letterboxing. Portrait uses the normal responsive height. Wide desktops also get `experience-presentation` (centered **1180px**, gray backdrop).
+The station is a **fixed 1180×820** canvas. **`station-host.html`** wraps `index.html?station=inner` in a scaled iframe so CSS breakpoints always see **1180×820** — responsive `max-width` rules do not run on the station chrome. `experience-stage.js` sets `experience-ipad-viewport` and logical height inside the inner document. The sidebar stays full height; **Pulse and other long screens scroll inside the main pane** so the nav is not clipped. Wide desktops may get `experience-presentation` (centered block, gray backdrop). Print escapes the host.
 
 PostHog was not queried in-repo for dominant iPad sizes; revisit `--experience-logical-width` in `dist/experience-stage.css` when analytics are available.
 
@@ -29,7 +29,7 @@ Choose **Timed** vs **Endurance** in session setup, program templates (when mode
 
 Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance. This preference persists locally without changing the active session. Mode selection explains each option’s purpose; radials are prominent throughout preparation, live work, and review.
 
-- The sidebar owns global navigation: **Find**, **Pulse**, **Roster**, and **Templates** above; **Device**, **Settings**, the clinician avatar switcher, and **Lock** below (icon above label, Slack-style active squircle). The wordmark shows the **team logo** from station settings. There is no duplicate top bar. On narrow screens the rail becomes a bottom bar; the team mark stays visible in the layered shell.
+- The sidebar owns global navigation: **Find**, **Pulse**, **Roster**, and **Templates** above; **Device**, **Settings**, the clinician avatar switcher, and **Lock** below (icon above label, Slack-style active squircle). The wordmark shows the **team logo** from station settings. There is no duplicate top bar. The rail stays a left sidebar on the fixed station canvas.
 - Start in Find with no member preselected. The idle Find screen stays minimal—heading, prompt, and search—until you type. Search by name, or use Roster for the full table. Selecting a result opens that member’s workspace.
 - Roster provides member search, clinician/program filters, sortable columns, and direct workspace/Profile access. Columns adds clinician, height, body weight, and activity level to the default performance view.
 - Templates opens Assessments, Sessions, and Programs libraries. Programs still separates reusable templates from Assigned plans. Create/edit a program template, assign an independent copy, and continue it through the shared session setup. Existing person-level New → Program creation remains available.
@@ -54,7 +54,7 @@ All people, authentication, permissions, force/movement readings, scoring, and d
 
 ## Verification
 
-Browser checks at 1180 × 820 and 390 × 844: core session journey, guided takeover and private exit, first ROM approval state, assigned-only clinician roster, member isolation, endurance release, setup acknowledgement, and responsive overflow. Automated checks: `yarn check` (`check:syntax` includes `dist/nav-icons.js` and other dist scripts; `check:review` runs `review/*.cjs`). Browser simulation does not establish native iPad or hardware readiness.
+Browser checks at **1180 × 820**: core session journey, guided takeover and private exit, first ROM approval state, assigned-only clinician roster, member isolation, endurance release, and setup acknowledgement. Automated checks: `yarn check` (`check:syntax` includes `dist/nav-icons.js` and other dist scripts; `check:review` runs `review/*.cjs`). Browser simulation does not establish native iPad or hardware readiness.
 
 
 The New flow starts with Assessment, Session, or Program. **Assessment** modes: Isometric, Isokinetic, Eccentric, and Range of motion. **Session** modes: Isometric, Isokinetic, and Eccentric. **Isometric** sessions and program templates also set **Hold: Timed or Endurance** (not a fourth exercise mode). Programs support a simple repeated-mode plan with session-count progression, saved only in demo memory. The Overview radial retains stability and symmetry information.

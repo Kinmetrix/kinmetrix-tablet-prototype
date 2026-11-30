@@ -1,0 +1,24 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #e8e8ed;
+}
+
+.station-host {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
+  padding: 0;
+}
+
+#station-frame {
+  display: block;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.12);
+  transform-origin: top left;
+}

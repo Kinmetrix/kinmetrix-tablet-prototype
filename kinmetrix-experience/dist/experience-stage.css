@@ -9,9 +9,8 @@
  * main pane — not clipped at the shell edge.
  */
 html.experience-ipad-viewport {
-  /* Prototype target 820; shorter iPads (e.g. Mini 768) use the real viewport height. */
-  --experience-vh: min(var(--experience-logical-height), 100dvh);
-  --experience-vw: min(var(--experience-logical-width), 100vw);
+  --experience-vh: var(--experience-logical-height);
+  --experience-vw: var(--experience-logical-width);
 }
 
 body.experience-presentation {
@@ -60,8 +59,8 @@ html.experience-ipad-viewport body {
 }
 
 html.experience-ipad-viewport #app {
-  width: 100%;
-  max-width: var(--experience-vw);
+  width: var(--experience-logical-width);
+  max-width: var(--experience-logical-width);
   max-height: var(--experience-vh);
   min-height: var(--experience-vh);
   margin-left: auto;
