@@ -446,7 +446,7 @@ function sessionTemplateStepsMarkup(templateId) {
       </tr>`).join('')}</tbody>
     </table>
   </div>
-  <p class="directory-footnote">Step editing uses the same fields as create. Full per-step popovers are not in this prototype.</p>`;
+  <p class="directory-footnote">Step editing uses the same fields as create.</p>`;
 }
 
 function sessionTemplatesWorkspaceBody() {

@@ -234,7 +234,7 @@ function captureMemberProgramDraft(prefix='program',draft={}){
 }
 function programCreateView(o){
  const draft=o.programDraft||{name:'',type:'strength',holdStyle:'timed',holdSeconds:6,total:6,positions:4,reps:3};o.programDraft=draft;
- return pickerFrame(o,'New program',`Create a program for ${escapeHTML(person().name)}.`, `<form id="program-form" class="program-form">${programFields(draft,'program',true)}</form>`, `<span>Saved in this demo only</span><div>${button('Back','picker-back')}${button('Create & set up '+icon('arrow','icon-sm'),'create-program','primary')}</div>`,true);
+ return pickerFrame(o,'New program',`Create a program for ${escapeHTML(person().name)}.`, `<form id="program-form" class="program-form">${programFields(draft,'program',true)}</form>`, `<div>${button('Back','picker-back')}${button('Create & set up '+icon('arrow','icon-sm'),'create-program','primary')}</div>`,true);
 }
 function beginProgram(id){
  const program=memberPrograms().find(p=>p.id===id)||(!id?activeProgram():null);

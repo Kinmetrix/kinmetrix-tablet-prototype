@@ -45,7 +45,7 @@ function saveMemberDetails(){
  if(!handednessOptions.some(([key])=>key===next.handedness)||!activityOptions.some(([key])=>key===next.activityLevel))return;
  state.memberDetails[state.personId]={...next,updatedAt:new Date().toISOString(),updatedBy:clinician().name};
  state.memberPhotos[state.personId]=draft.photo||'';
- delete state.profileDrafts[profileDraftKey()];render();$('[data-action="edit-member-details"]')?.focus({preventScroll:true});toast('Member details saved for this demo.');
+ delete state.profileDrafts[profileDraftKey()];render();$('[data-action="edit-member-details"]')?.focus({preventScroll:true});toast('Member details saved.');
 }
 const profileActions={
  'edit-member-details':()=>{if(!canEditMemberDetails())return;state.profileDrafts[profileDraftKey()]={...memberDetails(),photo:memberPhoto(person())};render();$('#profile-height')?.focus({preventScroll:true});},

@@ -227,7 +227,7 @@ assert.match(settingsPage(),/Required before session/);
 assert.doesNotMatch(settingsPage(),/waiver-signature-card/);
 state.waiverHubTab='signatures';
 assert.match(settingsPage(),/data-action="waiver-hub-tab"/);
-assert.match(settingsPage(),/waiver-signature-card|No signed waivers in this demo/);
+assert.match(settingsPage(),/waiver-signature-card|No signed waivers yet/);
 state.personId='alex';state.result=historyFixture('strength','9 Nov','alex');state.stage='review';state.guided=false;
 assert.match(sessionPlanReportButton(state.result),/Session plan/);
 openSessionPlan();

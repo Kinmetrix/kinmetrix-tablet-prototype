@@ -10,6 +10,14 @@ From this directory: `yarn install` once, then `yarn dev`, and open http://local
 
 After JS changes: `yarn check` (syntax plus `review/` integration checks).
 
+## Station demo credentials
+
+For internal testing (not shown in the UI):
+
+- Clinician PINs: Sam **1111**, Jordan **2222**, clinic admin Casey **9999**
+- Member code at the station: **2468** (opens Alex Morgan’s workspace)
+- **Continue with your phone** on the welcome screen signs in as Alex without the code
+
 ## iPad canvas on the web
 
 The station is a **fixed 1180×820** canvas. **`station-host.html`** wraps `index.html?station=inner` in a scaled iframe so CSS breakpoints always see **1180×820** — responsive `max-width` rules do not run on the station chrome. `experience-stage.js` sets `experience-ipad-viewport` and logical height inside the inner document. The sidebar stays full height; **Pulse and other long screens scroll inside the main pane** so the nav is not clipped. Wide desktops may get `experience-presentation` (centered block, gray backdrop). Print escapes the host.
@@ -36,15 +44,15 @@ Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance
 - Overview shows the latest result. History and Programs have their own member tabs. Continue program and New sit in the member header; Profile holds personal details and working settings.
 - Start an assessment or session, review settings, then begin. The mode picker explains each assessment or session option.
 - On **Isometric**, try **Timed** and **Endurance** hold styles in setup. Try **Range of motion** (detected or manual completion) and **Eccentric** as separate modes in the shared flow.
-- Use **Guided view** during a session. Coach takeover requires a demo PIN.
-- **Skip to example results** opens a complete synthetic report. ROM settings stay pending until a coach reviews and applies them.
-- Reports switch between force, stability, and paired symmetry on one large radial. Tap an angle for direction details, then explore its reps. Separate views hold the full direction table, history, and session notes. **Export** groups PDF / Print and CSV, with kg/lb/N and a chart-orientation preview. Email is shown as unavailable in the prototype. PDF includes all sections; CSV exports the same example data.
+- Use **Guided view** during a session. Coach takeover requires a clinician PIN.
+- **Complete session** during live work finishes remaining reps and opens the report. ROM settings stay pending until a coach reviews and applies them.
+- Reports switch between force, stability, and paired symmetry on one large radial. Tap an angle for direction details, then explore its reps. Separate views hold the full direction table, history, and session notes. **Export** groups PDF / Print and CSV, with kg/lb/N and a chart-orientation preview. Email is labeled Coming soon. PDF includes all sections; CSV exports session measurements.
 - Session history has compact radar previews: solid session measure, dotted stability, forward at top. Tap any row to open its report. Matching measures share a scale; incomplete sessions show a placeholder.
 - In a report, **Explore reps** opens angle → compare reps → inspect a rep. Toggle traces, switch angles on the radial, and drag across the chart or use the time slider for exact samples. Isometric examples expose the stable window and all six detail metrics; print and CSV retain those values.
 - Profile shows height, body weight, handedness, activity level, activity/sport, and goals. Clinicians can Edit, Save, or Cancel; members have a read-only view. These edits and drafts remain in browser memory, separate from assessed limits and session target force.
 - Use Ella to explore a first assessment without a baseline.
 - Switch clinicians: Sam **1111**, Jordan **2222**, clinic admin Casey **9999**. Casey can configure roster scope and default entry.
-- Use **Lock** to return to the station sign-in screen. Member demo code **2468** opens Alex; phone approval is simulated.
+- Use **Lock** to return to the station sign-in screen. See **Station demo credentials** above for member code and phone sign-in.
 
 - Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. **Isometric · Endurance** and **Range of motion** have **Finish the rep when** rules; Eccentric has speed and a force cap. Live reps end by those rules (simulated). Every mode has a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.
 

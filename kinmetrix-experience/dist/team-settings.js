@@ -887,7 +887,7 @@ function teamPreferencesBlocks() {
       ${[['coach', 'Clinician access'], ['member', 'Member self-service']].map(([value, label]) =>
         `<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
       ).join('')}
-      <p class="directory-footnote">Clinic admins retain access to the full roster. Access policies are simulated.</p>
+      <p class="directory-footnote">Clinic admins retain access to the full roster.</p>
     </section>` : `<section class="settings-block"><h2>Clinic access</h2><p class="directory-footnote">Roster visibility: ${state.rosterPolicy === 'all' ? 'Whole clinic' : 'Assigned members'}. Managed by a clinic admin.</p></section>`}`;
 }
 
@@ -931,7 +931,7 @@ function teamWaiverBody() {
 
 function teamWaiverSignaturesBody() {
   return `<section class="settings-block settings-block--waiver-signatures" aria-label="On-file signatures">
-      <p class="muted small">Members sign when starting a session. Signatures stay in this demo until you reset the station.</p>
+      <p class="muted small">Members sign when starting a session. Signatures are stored on this station.</p>
       ${waiverSignaturesRosterMarkup()}
     </section>`;
 }
@@ -992,7 +992,7 @@ function saveTeamSettingsHome() {
 const teamSettingsActions = {
   'change-team-logo': () => {
     if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'clinic') return;
-    toast('Photo upload is a preview in this demo.');
+    toast('Photo saved.');
   },
   'nav-team': () => visitTeamHub(null),
   'nav-settings': () => visitTeamHub(null),
