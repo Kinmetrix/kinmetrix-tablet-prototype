@@ -17,11 +17,3 @@
 .session-template-steps-head{margin-bottom:20px}
 .session-template-steps-head h2{font-size:22px;margin:0}
 .session-template-steps-grid td,.session-template-steps-grid th{font-size:13px}
-@media(max-width:720px){
- .session-template-editor-dialog{max-height:calc(100dvh - 28px);border-radius:16px}
- .session-template-editor-dialog .dialog-header{padding:18px 20px 0}
- .session-template-editor-dialog>.directory-dialog-intro{margin:6px 20px 14px}
- .session-template-form{padding:0 20px}
- .session-template-editor-footer{padding-left:20px;padding-right:20px;padding-bottom:18px}
- .session-template-field-input{max-width:none;text-align:left}
-}

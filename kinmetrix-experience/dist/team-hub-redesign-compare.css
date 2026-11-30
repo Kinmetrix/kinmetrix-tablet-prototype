@@ -434,23 +434,3 @@
   background: var(--soft);
 }
 
-@media (max-width: 820px) {
-  .thub-d2-deck {
-    grid-template-columns: 1fr;
-  }
-
-  .thub-d3-split {
-    grid-template-columns: 1fr;
-  }
-
-  .thub-d3-rail {
-    flex-direction: row;
-    flex-wrap: wrap;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .thub-d3-rail-section {
-    width: 100%;
-  }
-}

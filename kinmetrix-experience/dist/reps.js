@@ -124,7 +124,7 @@ function setRepCursor(time){
  $('#rep-plot-slot').innerHTML=repForceChart(r,d,v);$('#rep-time').value=v.cursor;$('#rep-time-value').textContent=v.cursor.toFixed(2)+' s';$('#rep-readout').textContent=repSampleReadout(r,d,v);
 }
 document.addEventListener('input',event=>{if(event.target.id==='rep-time')setRepCursor(Number(event.target.value));});
-function repPointerSample(event,slot){const bounds=slot.getBoundingClientRect(),r=state.result,d=reportData(r).directions[reportState().direction],left=bounds.width<500?38:58,right=bounds.width-(bounds.width<500?12:24),maxTime=Math.max(...d.reps.map(rep=>rep.seconds));setRepCursor((event.clientX-bounds.left-left)/(right-left)*maxTime);}
+function repPointerSample(event,slot){const bounds=slot.getBoundingClientRect(),r=state.result,d=reportData(r).directions[reportState().direction],left=58,right=bounds.width-24,maxTime=Math.max(...d.reps.map(rep=>rep.seconds));setRepCursor((event.clientX-bounds.left-left)/(right-left)*maxTime);}
 document.addEventListener('pointerdown',event=>{const slot=event.target.closest('#rep-plot-slot');if(!slot)return;slot.setPointerCapture(event.pointerId);repPointerSample(event,slot);});
 document.addEventListener('pointermove',event=>{const slot=event.target.closest('#rep-plot-slot');if(slot?.hasPointerCapture(event.pointerId))repPointerSample(event,slot);});
 

@@ -93,25 +93,7 @@
 .directory-dialog-intro{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:24px}
 .directory-dialog-intro strong{font-weight:600;color:var(--ink)}
 .directory-dialog-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
-@media(max-width:700px){
- .directory-page{padding:24px 18px 30px;min-height:calc(100dvh - 118px)}
- .directory-heading{align-items:flex-start;gap:12px;margin-bottom:24px}
- .directory-heading h1{font-size:26px}
- .directory-heading>.button{font-size:12px;padding:8px 12px;white-space:nowrap;min-height:44px}
- .directory-total{padding-top:6px}
- .directory-toolbar{flex-wrap:wrap;gap:12px}
- .directory-toolbar .directory-search{min-width:100%;max-width:none}
- .directory-filter{flex:1;min-width:130px}
- .directory-filter select{max-width:100%;width:100%}
- .program-toolbar{gap:8px}
- .program-toolbar>p{margin:0}
- .directory-table th,.directory-table td{padding:8px 12px}
- .directory-table thead th{padding-top:4px;padding-bottom:4px}
- .directory-heading-actions{gap:10px}
- .directory-heading-actions .button{font-size:12px;padding:8px 12px;white-space:nowrap}
- .directory-heading-actions .directory-total{display:none}
- .directory-dialog-footer .button{flex:1}
-}
+
 .roster-import-steps{display:flex;gap:12px;list-style:none;margin:0 0 16px;padding:0;font-size:13px;color:var(--muted)}
 .roster-import-steps li{padding:6px 10px;border-radius:999px;background:var(--soft)}
 .roster-import-steps li.is-active{background:var(--selected);color:var(--action);font-weight:600}

@@ -110,8 +110,7 @@
 .mode-profile-limits{margin-top:18px}
 .mode-profile-limits th,.mode-profile-limits td{padding:10px 8px;font-size:12px;text-align:left;font-variant-numeric:tabular-nums}
 .mode-profile-limits tbody th{font-weight:450}
-@media(max-width:900px){.mode-report-summary dd{font-size:23px}.mode-report-layout{gap:24px}.mode-angle-inspector{padding-left:22px}.mode-angle-metrics dd{font-size:23px}.mode-rep-measurements{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:701px) and (max-height:900px){
+
  .mode-report .report-title-row{margin-bottom:0;min-height:58px;align-items:center;padding-bottom:12px}.mode-report .report-title-row h1{font-size:24px}.mode-report .report-title-row p{font-size:12px;margin-top:5px}
  .mode-report-summary{margin-top:0;padding:12px 0;gap:20px}.mode-report-summary dt{font-size:11px}.mode-report-summary dd{font-size:23px;margin-top:5px}.mode-report-summary .mode-change{font-size:11px;margin-top:3px}
  .mode-report-tabs{margin-bottom:12px}.mode-report-tabs button{min-height:44px;padding:8px 0}
@@ -121,8 +120,6 @@
  .mode-angle-metrics{margin:12px 0;gap:16px}.mode-angle-metrics dt{font-size:11px}.mode-angle-metrics dd{font-size:23px;margin-top:5px}.mode-angle-metrics .mode-change{font-size:11px}
  .mode-angle-chart .rep-force-chart{height:174px;aspect-ratio:auto}.mode-angle-chart-caption{font-size:11px;margin-top:6px}.mode-target-note{margin-top:5px}
  .mode-angle-outcomes{margin-top:10px;padding-top:10px}.mode-rom-approval{margin-top:14px;padding:14px 0;gap:20px}.mode-rom-approval h3{font-size:14px}.mode-rom-approval p{font-size:12px;margin-top:5px}
-}
-@media(max-width:700px){.mode-report-summary{grid-template-columns:1fr 1fr;gap:18px;padding:18px 0}.mode-report-summary>div:first-child{grid-column:1/-1}.mode-report-summary dd{font-size:23px}.mode-report-tabs{gap:20px}.mode-report-tabs button{font-size:12px}.mode-report-chart-toolbar{align-items:flex-start;flex-direction:column;gap:10px}.mode-report-chart-toolbar h2{font-size:17px}.mode-report-layout{grid-template-columns:1fr;gap:24px}.mode-report-map .report-radial{height:auto;max-height:430px}.mode-angle-inspector{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}.mode-rom-approval{align-items:flex-start;flex-direction:column;gap:16px}.mode-rom-approval .button{width:100%}.mode-rep-measurements dd{font-size:21px}.mode-percent-select{align-items:flex-start;flex-direction:column;gap:10px}.mode-percent-select select{width:100%}.mode-limits-dialog{padding:20px}.mode-limits-dialog .dialog-header h2{font-size:22px}.mode-limits-footer .button{font-size:12px;padding:10px 12px}}
+
 @media print{.mode-report,.mode-live-heading,.mode-live-layout,.mode-demo-footer{display:none!important}.mode-report-summary{grid-template-columns:1fr 1fr 1fr}.mode-report-summary dd{font-size:18px}.mode-change{display:none}}
-@media(min-width:701px) and (max-height:800px){.mode-live-instruction{padding:18px 0}.mode-live-actions{margin-top:18px;gap:8px}.mode-live-actions .button{min-height:44px}.mode-session-radial{height:330px}.mode-live-number strong{font-size:46px}}
-@media(max-width:700px){.mode-live-heading h1{font-size:22px}.mode-live-layout{grid-template-columns:1fr;gap:24px}.mode-live-canvas{grid-template-columns:minmax(0,1fr) 108px;gap:8px}.mode-session-radial{height:auto}.mode-live-number strong{font-size:36px}.mode-live-number>span{font-size:18px}.mode-live-label{font-size:12px}.mode-live-status{font-size:11px}.mode-contact{margin-top:14px}.mode-contact>strong{font-size:17px}.mode-travel-track{margin-top:14px}.mode-live-side{border-left:0;border-top:1px solid var(--line);padding:20px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}.mode-live-instruction{padding:0}.mode-live-instruction h2{font-size:20px}.mode-live-instruction p{font-size:13px}.mode-live-direction>strong{font-size:30px}.mode-live-next{padding-top:14px;grid-column:1/-1}.mode-live-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;margin-top:0}.mode-demo-footer{align-items:flex-start;flex-wrap:wrap;gap:4px}.mode-live-trace-heading{font-size:11px}.mode-live-trace-heading>span:last-child{max-width:58%;text-align:right}}
+

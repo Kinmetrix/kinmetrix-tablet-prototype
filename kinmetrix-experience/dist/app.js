@@ -129,7 +129,7 @@ function radar(values,compare=true,type='strength'){
 function assetUrl(path){return new URL(path,document.baseURI).href;}
 function fullBrand(){return `<img class="full-brand" src="${assetUrl('assets/kinmetrix-full.svg')}" width="1063" height="252" alt="Kinmetrix">`;}
 function sidebarWordmark(){
- const team=teamSettings(),mark=assetUrl(team.logo||'assets/team-northside.svg'),name=escapeHTML(team.name);
+ const team=teamSettings(),mark=assetUrl(team.logo||'assets/team-northside.png'),name=escapeHTML(team.name);
  return `<div class="wordmark" role="img" aria-label="${name}"><img class="brand-mark" src="${mark}" alt="" width="32" height="32" decoding="async"><span class="brand-text">${name}</span></div>`;
 }
 function brand(full=false){if(full)return fullBrand();return sidebarWordmark();}
@@ -221,7 +221,7 @@ function globalFindRows(){
  return parts.join('');
 }
 function finderTeamMark(){
- const team=teamSettings(),mark=assetUrl(team.logo||'assets/team-northside.svg'),name=escapeHTML(team.name);
+ const team=teamSettings(),mark=assetUrl(team.logo||'assets/team-northside.png'),name=escapeHTML(team.name);
  return `<div class="finder-team-mark" role="img" aria-label="${name}"><img class="finder-team-logo" src="${mark}" alt="" width="56" height="56" decoding="async"><span class="finder-team-name">${name}</span></div>`;
 }
 function finderHeadingMarkup(pending,prompt){

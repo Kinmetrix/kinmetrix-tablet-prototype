@@ -11,13 +11,6 @@
 .photo-actions .button,.photo-actions .text-button{font-size:13px;min-height:44px;white-space:nowrap}
 .photo-help{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
 .photo-error{font-size:13px;color:var(--red);line-height:1.5;margin-top:12px}
-@media(max-width:600px){
- .photo-capture-row{gap:14px;align-items:flex-start}
- .photo-preview{width:76px;height:76px}
- .photo-options h3 span{display:block;margin:4px 0 0}
- .photo-actions{gap:0 12px}
- .photo-actions .button{padding:8px 12px}
-}
 
 .photo-avatar-button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:zoom-in}
 .photo-avatar-button:hover{background:var(--soft)}

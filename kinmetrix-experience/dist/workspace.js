@@ -159,7 +159,6 @@ function mountModePreview(){
   const o=state.overlay;if(!isModePreviewHost(o))return;o.paused=true;
   const control=$('[data-action="toggle-mode-preview"]');if(control){control.innerHTML=icon('play','icon-sm');control.title='Play animation';control.setAttribute('aria-label','Play animation');}
  }});
- if(matchMedia('(max-width:620px)').matches)$('.mode-choice.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function openSessionPicker(mode=null,purpose=null){
  if(!person())return;

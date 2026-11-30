@@ -1,7 +1,6 @@
 (function () {
   const LOGICAL_WIDTH = 1180;
   const LOGICAL_HEIGHT = 820;
-  const PRESENTATION_MIN_WIDTH = 1580;
   const VIEWPORT_STATION = `width=${LOGICAL_WIDTH}, initial-scale=1, viewport-fit=cover`;
   const VIEWPORT_DEVICE = 'width=device-width, initial-scale=1, viewport-fit=cover';
 
@@ -12,9 +11,7 @@
     params.get('station') === 'inner' || window.self !== window.top || isLocalDev;
 
   function usePresentationFrame() {
-    if (window.matchMedia('print').matches) return false;
-    if (window.matchMedia('(pointer: coarse)').matches) return false;
-    return window.innerWidth > PRESENTATION_MIN_WIDTH;
+    return false;
   }
 
   /** Fixed 1180×820 canvas inside station iframe or ?station=inner. */
@@ -42,8 +39,6 @@
     root.classList.toggle('experience-staged', ipad);
   }
 
-  window.addEventListener('resize', syncPresentation);
-  window.addEventListener('orientationchange', syncPresentation);
   if (window.matchMedia) {
     window.matchMedia('print').addEventListener?.('change', syncPresentation);
   }

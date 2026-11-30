@@ -52,7 +52,7 @@ function waiverHubTab() {
 function teamSettings() {
   const defaults = {
     name: 'Northside clinic',
-    logo: 'assets/team-northside.svg',
+    logo: 'assets/team-northside.png',
     forceUnit: 'kg',
     onboarding: Object.fromEntries(TEAM_ONBOARDING_FIELDS.map(field => [field.id, field.on])),
     waiverPolicy: 'before-session',
@@ -828,9 +828,32 @@ function settingsPaneSubnav(activeSectionId) {
   </nav>`;
 }
 
+function teamInitials(name) {
+  const clean = (name || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return '•';
+  const words = clean.split(' ');
+  return [words[0], ...(words.length > 1 ? [words.at(-1)] : [])].map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
+}
+
+function teamLogoMarkup(team) {
+  const logo = team.logo || '';
+  const inner = logo
+    ? `<img src="${assetUrl(logo)}" alt="">`
+    : escapeHTML(teamInitials(team.name));
+  return `<span class="avatar large team-logo-avatar" aria-hidden="true">${inner}</span>`;
+}
+
 function teamClinicBlocks() {
   const team = teamSettings();
   return `<section class="settings-block settings-hub-station" aria-label="Team">
+      <p class="field-label" id="team-logo-label">Team logo</p>
+      <div class="team-logo-field" aria-labelledby="team-logo-label">
+        <div class="team-logo-field__row">
+          ${teamLogoMarkup(team)}
+          ${button('Change photo', 'change-team-logo', 'small-button', 'type="button"')}
+        </div>
+        <p class="directory-footnote">Shown on this station sidebar and member finder.</p>
+      </div>
       <label class="field-label" for="team-name">Team name</label>
       <input id="team-name" type="text" maxlength="80" value="${escapeHTML(team.name)}" autocomplete="off">
     </section>`;
@@ -967,6 +990,10 @@ function saveTeamSettingsHome() {
 }
 
 const teamSettingsActions = {
+  'change-team-logo': () => {
+    if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'clinic') return;
+    toast('Photo upload is a preview in this demo.');
+  },
   'nav-team': () => visitTeamHub(null),
   'nav-settings': () => visitTeamHub(null),
   'team-hub-card': el => {

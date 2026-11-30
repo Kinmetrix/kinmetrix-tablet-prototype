@@ -14,5 +14,5 @@
 .report-note-line{font-size:13px;color:var(--muted);margin:-2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90ch}
 .report-note-line strong{color:var(--ink);font-weight:600;margin-right:6px}
 .report-screen .report-title-row,.mode-report .report-title-row{margin-bottom:8px;padding-bottom:0}
-@media(max-width:700px){.note-action .session-note-editor{right:auto;left:0}}
+
 @media print{.note-action,.report-note-line{display:none}}

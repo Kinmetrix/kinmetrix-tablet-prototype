@@ -27,5 +27,5 @@
 .export-method.unavailable{cursor:default}
 .export-method.unavailable strong{color:var(--muted)}
 .export-footer{display:flex;justify-content:flex-end;gap:10px;padding-top:20px;border-top:1px solid var(--line);margin-top:4px}
-@media(max-width:600px){.export-dialog{padding:22px 20px}.export-orientation{gap:10px}.export-orientation-preview{width:45px}.export-segmented span{padding:8px 10px;font-size:12px}.export-footer .button{flex:1;white-space:nowrap;font-size:13px}}
+
 @media print{.export-dialog{display:none!important}.report-print-only .report-radial{break-inside:avoid}.report-print-only .print-export-settings{font-size:10px;color:#656565}}

@@ -28,8 +28,7 @@
 .program-assign-split{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:20px;align-items:start}
 .program-assign-preview{align-self:start}
 .program-assign-main{min-width:0}
-@media(max-width:700px){.program-assign-split{grid-template-columns:1fr}.program-assign-preview{max-width:280px}}
-@media(max-width:900px){.program-editor-split{grid-template-columns:1fr}}
+
 .isok-setup .setup-heading{padding-bottom:18px;margin-bottom:0}
 .isok-setup .setup-heading h1{font-size:28px}
 .isok-split{display:grid;grid-template-columns:minmax(380px,1.08fr) minmax(280px,.88fr);border-top:1px solid var(--line)}
@@ -105,7 +104,4 @@
 .isok-commit>span{font-size:13px;color:var(--muted)}
 .isok-start .check-label{margin:0;font-size:14px}
 .isok-start>.button{min-width:180px;min-height:50px}
-@media(max-width:1050px){.isok-controls{padding-right:22px}.isok-preview{padding-left:22px}.isok-main-fields{grid-template-columns:1fr}.isok-main-fields .setup-field{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.isok-main-fields .setup-help{width:100%}.isok-main-fields .setup-label{margin:0}.isok-main-fields{gap:18px}.isok-tilt-fields{gap:14px}}
-@media(max-width:860px){.isok-setup{padding:0}.isok-split{grid-template-columns:1fr}.isok-controls{padding:0 0 20px}.isok-preview{border-left:0;border-top:1px solid var(--line);padding:22px 0 16px}.isok-start{flex-wrap:wrap;gap:14px}.isok-commit{width:100%}.isok-start>.button{flex:1}.isok-setup .setup-heading h1{font-size:24px}.isok-preview-heading strong{margin-left:8px;padding-left:8px}.isok-tilt-fields{justify-content:space-between}.isok-tabs{margin-bottom:20px}}
 
-@media(min-width:861px) and (max-height:780px){.isok-setup .setup-heading{padding-bottom:12px}.isok-setup .setup-heading h1{font-size:25px}.isok-tabs{margin-bottom:16px}.isok-tabs button{min-height:48px}.isok-main-fields{gap:16px 20px}.isok-main-fields .setup-force-field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}.isok-main-fields .setup-force-field .setup-help{grid-column:1/-1;margin:0}.isok-main-fields .setup-force-field .setup-label{margin:0}.isok-movement{margin-top:20px;padding-top:16px}.isok-radial{max-width:330px}.isok-preview{padding-top:16px;padding-bottom:12px}.isok-diagram-help{margin-bottom:6px}.isok-start{padding-top:14px;gap:16px}.isok-tilt-editor{margin-top:12px;padding-top:12px}.isok-panel-intro{margin-bottom:12px}}
