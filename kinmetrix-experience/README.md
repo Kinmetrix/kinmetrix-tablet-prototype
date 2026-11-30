@@ -10,13 +10,16 @@ From this directory: `yarn install` once, then `yarn dev`, and open http://local
 
 After JS changes: `yarn check` (syntax plus `review/` integration checks).
 
+User-visible copy is product-ready (no demo/prototype labels); stub behavior is documented in [`prototype/docs/placeholders.md`](../prototype/docs/placeholders.md).
+
 ## Station demo credentials
 
 For internal testing (not shown in the UI):
 
 - Clinician PINs: Sam **1111**, Jordan **2222**, clinic admin Casey **9999**
 - Member code at the station: **2468** (opens Alex Morgan’s workspace)
-- **Continue with your phone** on the welcome screen signs in as Alex without the code
+- **Member sign-in** shows a **scan-to-pair** QR (illustrative) and station code; the encoded link is `https://app.kinmetrix.com/station/pair?token=…` (not live). **Continue** on the scan step signs in as Alex for demos; **member code** is still available in the dialog.
+- **Lock** returns to a welcome card with **member sign-in** as the primary path (phone verify) and **Clinician access** secondary. **Member code** is inside the phone dialog (“Use a member code instead”). Fresh stations default to **Member self-service**. Casey can set **Default station entry** to clinician-first on coach desks (member sign-in stays one secondary button).
 
 ## iPad canvas on the web
 
@@ -52,7 +55,7 @@ Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance
 - Profile shows height, body weight, handedness, activity level, activity/sport, and goals. Clinicians can Edit, Save, or Cancel; members have a read-only view. These edits and drafts remain in browser memory, separate from assessed limits and session target force.
 - Use Ella to explore a first assessment without a baseline.
 - Switch clinicians: Sam **1111**, Jordan **2222**, clinic admin Casey **9999**. Casey can configure roster scope and default entry.
-- Use **Lock** to return to the station sign-in screen. See **Station demo credentials** above for member code and phone sign-in.
+- Use **Lock** to return to the station sign-in screen (unified welcome; see **Station demo credentials**).
 
 - Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. **Isometric · Endurance** and **Range of motion** have **Finish the rep when** rules; Eccentric has speed and a force cap. Live reps end by those rules (simulated). Every mode has a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.
 

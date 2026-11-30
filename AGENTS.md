@@ -17,7 +17,7 @@ Kinmetrix **clinic shared iPad** prototype (landscape station UI). Not a persona
 3. `prototype/docs/personas.md` — who uses the station  
 4. `prototype/docs/journeys.md` — primary flows  
 5. `prototype/docs/data-model.md` — object relationships  
-6. `prototype/docs/placeholders.md` — stubs that are not shipping truth  
+6. `prototype/docs/placeholders.md` — stub **behavior** (fixtures); user copy stays product-ready  
 7. `prototype/docs/screen-inventory.md` — frozen `screens.json` / how to add routes  
 
 Experience visual system: before changing UI in `kinmetrix-experience/`, read `kinmetrix-experience/DESIGN.md`. New screens use that shadcn kit only. Do not add Apple-style grouped lists, blue Back tints, or a new control style.  
@@ -27,7 +27,7 @@ Experience visual system: before changing UI in `kinmetrix-experience/`, read `k
 - Explore via `yarn dev` and the journeys above.  
 - Prefer new/changed HTML under `prototype/` plus notes or a PRD under `factory/`.  
 - Add or rename routes in `prototype/screens.json` (do not assume an external app).  
-- Call out placeholder surfaces explicitly when the idea touches device, waiver, or auth.
+- Call out placeholder **behavior** in PR notes and `placeholders.md` when the idea touches device, waiver, or auth—not with on-screen demo labels. For copy sweeps, use repo-home skill `product-surface-copy`.
 
 ## Layout enrichment (agents)
 

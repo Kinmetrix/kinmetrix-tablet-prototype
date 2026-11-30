@@ -884,6 +884,7 @@ function teamPreferencesBlocks() {
         `<label class="radio-row"><input type="radio" name="roster-policy" value="${value}" ${state.rosterPolicy === value ? 'checked' : ''}><span><strong>${label}</strong><small>${desc}</small></span></label>`
       ).join('')}
       <h2>Default station entry</h2>
+      <p class="directory-footnote">Member sign-in is one button; member code lives in that dialog. Choose which path gets the primary button after Lock.</p>
       ${[['coach', 'Clinician access'], ['member', 'Member self-service']].map(([value, label]) =>
         `<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
       ).join('')}

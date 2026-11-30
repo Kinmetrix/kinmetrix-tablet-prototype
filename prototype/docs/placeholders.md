@@ -1,12 +1,18 @@
 # Placeholders
 
-Screens and flows that are **intentionally incomplete** in this prototype. Do not treat them as finished product UI when proposing features — unless the feature is specifically to redesign that area.
+Flows in this repo are **intentionally incomplete in behavior and data**—fixtures, no live APIs, simulated device paths. They are still **product UI**: copy should read like the shipping Kinmetrix app, not like a labeled stub.
+
+**Do not** put prototype, demo, synthetic, simulated, or “preview” disclaimers in user-visible strings (screens, toasts, chips, modals, print/CSV, compare pages included).
+
+**Do** document what is fake here and in `kinmetrix-experience/README.md` (credentials, demo shortcuts). Agents: run repo-home skill **`product-surface-copy`** before stakeholder demos or when adding routes.
+
+When proposing features, treat placeholders as **unfinished backend/device**, not as permission to write meta copy on screen.
 
 ## Hardware / device
 
-Depends on BLE, sensors, or station firmware. Show layout and copy; no live streams.
+Depends on BLE, sensors, or station firmware. Layout and interaction may ship; streams and commands do not.
 
-| Area | Pages | What’s fake |
+| Area | Pages | What’s stubbed (behavior) |
 | --- | --- | --- |
 | Calibration | `device-calibration.html` | Tare / weight flow; live force stream |
 | Device control | Ignored slug `device-control` (not mirrored); related control UI if linked | Live device commands |
@@ -14,30 +20,33 @@ Depends on BLE, sensors, or station firmware. Show layout and copy; no live stre
 | Live exercise | `exercise.html` | Real-time capture, thresholds, finish rules |
 | Run group during capture | Parts of `run-group.html` after start | Device-driven step advance |
 
-Mark new device UI with clear placeholder copy (e.g. “Live sensor not reproduced”).
+**Copy:** Use normal product language for labels and states. Note live-vs-stub behavior in this table, not on the page.
 
 ## Legal / consent
 
-| Area | Pages | What’s fake |
+| Area | Pages | What’s stubbed (behavior) |
 | --- | --- | --- |
 | Waiver required home | `home-waiver.html` | No real `requires_waiver` flag |
 | Sign waiver | `sign-waiver.html` | Signature popover is UI-only; nothing persists |
 
 ## Auth and access
 
-| Area | Pages | What’s fake |
+| Area | Pages | What’s stubbed (behavior) |
 | --- | --- | --- |
 | Login / password | `login.html`, `password-login.html` | No auth; index bypasses login |
 | Password reset / set | Ignored (`password-reset`, `set-password`) | Out of mirror |
-| Team PIN | Hinted on settings / team switch | Not enforced; no lockout |
+| Team PIN | Settings / team switch in experience | Not enforced; no lockout—PINs documented in experience README |
+| Member station sign-in | Experience welcome · phone modal | QR/link not live; **Continue** completes pairing as demo member (Alex)—see experience README |
 
 ## Data and backend
 
-Everywhere else uses **fixtures** (hardcoded lists, charts via `data-chart`, default avatars). Do not:
+Most surfaces use **fixtures** (hardcoded lists, charts via `data-chart`, default avatars). Do not:
 
-- Call APIs or persist forms
+- Call APIs or persist forms unless a PRD explores a specific integration story
 - Enforce validation beyond visual required-field hints
-- Invent live sync, offline queues, or notification systems in the HTML unless a PRD asks for that exploration
+- Invent live sync, offline queues, or notification systems in HTML without product intent
+
+Stub **data** here; keep **copy** neutral and complete-looking (e.g. “Coming soon” instead of “not wired in the prototype”).
 
 ## Ignored routes (not shipped as pages)
 
@@ -45,6 +54,15 @@ See `.screenignore` / `screen-ignore.md`. Common reasons: dead route, duplicate 
 
 ## When proposing a feature
 
-1. If the change is on a placeholder screen, say so and decide whether the proposal is **chrome/layout only** or a **full product redesign** of that flow.
-2. Prefer exploring member day, roster, programs, templates, history, and compare before deep device work.
-3. Keep placeholder boundaries visible in copy so reviewers do not screenshot stubs as shipping truth.
+1. If the change touches a row above, say which **behavior** is stubbed and whether the work is chrome-only or a full product redesign of that flow.
+2. Prefer member day, roster, programs, templates, history, and compare before deep device work.
+3. Add or update a row in the right table when you introduce a new stub—**never** add on-screen “this is fake” copy.
+4. Before review: `yarn run check` in `kinmetrix-experience`; run **`product-surface-copy`** discover on touched JS/HTML.
+
+## Related docs
+
+| Doc | Use |
+| --- | --- |
+| `kinmetrix-experience/README.md` | Station demo credentials and runtime notes |
+| `kinmetrix-experience/DESIGN.md` | Visual system for experience edits |
+| Repo-home `.cursor/skills/personal/product-surface-copy/` | Repeatable copy sweep workflow |
