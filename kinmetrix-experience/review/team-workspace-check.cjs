@@ -33,6 +33,8 @@ assert.match(pulse,/data-action="pulse-chart-bucket-toggle"/);
 assert.match(pulse,/pulse-activity-chart-seg--session/);
 assert.match(pulse,/pulse-activity-chart-seg--assessment/);
 assert.match(pulse,/pulse-operations/);
+assert.match(pulse,/pulse-operations-sticky/);
+assert.match(pulse,/pulse-scroll-body/);
 assert.match(pulse,/data-action="pulse-open-analysis"/);
 assert.doesNotMatch(pulse,/pulse-bottom-row/);
 assert.doesNotMatch(pulse,/pulse-active-members-card/);

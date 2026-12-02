@@ -1992,6 +1992,17 @@ function refreshPulseActivity() {
   }
 }
 
+function pulseOperationsColumnHead(radarCol, cols) {
+  return `<div class="pulse-activity-cols" role="row">${radarCol}${cols}</div>`;
+}
+
+function pulseOperationsTableFrame(toolbar, columnHead, list) {
+  return `<div class="pulse-operations-sticky">${toolbar}${columnHead}</div>
+    <div class="pulse-activity-scroll team-overview-table-wrap">
+      <ul class="pulse-activity-list">${list}</ul>
+    </div>`;
+}
+
 function pulseOperationsTable(model, options = {}) {
   const {ui} = model;
   const groupByMembers = !!options.groupByMembers;
@@ -2001,12 +2012,12 @@ function pulseOperationsTable(model, options = {}) {
   const sectionLabel = groupByMembers ? 'Members and events' : 'Station visits';
   const radarCol = groupByMembers ? '' : '<span class="pulse-col-radar">Shape</span>';
   const trailClass = groupByMembers ? '' : ' pulse-operations--with-radar';
+  const columnHead = pulseOperationsColumnHead(
+    radarCol,
+    '<span class="pulse-col-visit">Visit</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-when">When</span>'
+  );
   return `<section class="pulse-operations pulse-operations--trail${groupByMembers ? ' pulse-operations--by-member' : ''}${trailClass}" aria-label="${sectionLabel}">
-    ${pulseActivityToolbar(ui, options)}
-    <div class="pulse-activity-scroll team-overview-table-wrap">
-      <div class="pulse-activity-cols" role="row">${radarCol}<span class="pulse-col-visit">Visit</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-when">When</span></div>
-      <ul class="pulse-activity-list">${list}</ul>
-    </div>
+    ${pulseOperationsTableFrame(pulseActivityToolbar(ui, options), columnHead, list)}
   </section>`;
 }
 
@@ -2048,12 +2059,12 @@ function pulseMedianForceListMarkup(model) {
 function pulseMedianForceTable(model) {
   const {ui} = model;
   const list = pulseMedianForceListMarkup(model);
+  const columnHead = pulseOperationsColumnHead(
+    '',
+    '<span class="pulse-col-visit">Visit</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-delta">Δ force</span><span class="pulse-col-when">When</span>'
+  );
   return `<section class="pulse-operations pulse-operations--trail pulse-operations--median-force" aria-label="Comparable isometric visits">
-    ${pulseActivityToolbar(ui, {showTitle: false, hideType: true})}
-    <div class="pulse-activity-scroll team-overview-table-wrap">
-      <div class="pulse-activity-cols" role="row"><span class="pulse-col-visit">Visit</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-delta">Δ force</span><span class="pulse-col-when">When</span></div>
-      <ul class="pulse-activity-list">${list}</ul>
-    </div>
+    ${pulseOperationsTableFrame(pulseActivityToolbar(ui, {showTitle: false, hideType: true}), columnHead, list)}
   </section>`;
 }
 
@@ -2105,12 +2116,16 @@ function pulseMembersListMarkup(model) {
 }
 
 function pulseMembersTable(model) {
+  const columnHead = pulseOperationsColumnHead(
+    '',
+    '<span class="pulse-col-visit">Member</span><span class="pulse-col-outcome">Sessions</span><span class="pulse-col-when">Joined</span>'
+  );
   return `<section class="pulse-operations pulse-operations--trail pulse-operations--members" aria-label="Members">
-    ${pulseActivityToolbar(model.ui, {showTitle: false, hideType: true})}
-    <div class="pulse-activity-scroll team-overview-table-wrap">
-      <div class="pulse-activity-cols" role="row"><span class="pulse-col-visit">Member</span><span class="pulse-col-outcome">Sessions</span><span class="pulse-col-when">Joined</span></div>
-      <ul class="pulse-activity-list">${pulseMembersListMarkup(model)}</ul>
-    </div>
+    ${pulseOperationsTableFrame(
+      pulseActivityToolbar(model.ui, {showTitle: false, hideType: true}),
+      columnHead,
+      pulseMembersListMarkup(model)
+    )}
   </section>`;
 }
 
@@ -2144,9 +2159,11 @@ function pulsePage() {
   return `<main class="team-overview team-overview-home templates-hub staff-single-pane pulse-proto">
     <div class="settings-hub-pane pulse-layout" aria-label="${paneLabel}">
       ${pulseHead(model)}
-      ${pulseKpiStrip(model.kpis, model.ui, model)}
-      <div class="pulse-stack">
-        ${pulseScreenBody(model)}
+      <div class="pulse-scroll-body">
+        ${pulseKpiStrip(model.kpis, model.ui, model)}
+        <div class="pulse-stack">
+          ${pulseScreenBody(model)}
+        </div>
       </div>
     </div>
   </main>`;

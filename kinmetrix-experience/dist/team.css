@@ -381,15 +381,17 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .templates-layered-shell .team-hub-card{border-color:rgba(0,0,0,.08)}
 :root[data-theme="dark"] .templates-layered-shell .team-hub-card{border-color:rgba(255,255,255,.10)}
 
-.pulse-proto{--pulse-perf-up:#5cb87a;--pulse-perf-down:#e07b7b;--pulse-perf-flat:color-mix(in srgb,var(--muted) 42%,#fff)}
+.pulse-proto{--pulse-perf-up:#5cb87a;--pulse-perf-down:#e07b7b;--pulse-perf-flat:color-mix(in srgb,var(--muted) 42%,#fff);--pulse-activity-chart-min-h:300px;--pulse-table-sticky-top:0px}
 :root[data-theme="dark"] .pulse-proto{--pulse-perf-up:#6ecf8e;--pulse-perf-down:#f0a0a0;--pulse-perf-flat:color-mix(in srgb,var(--muted) 50%,var(--surface))}
-.templates-layered-shell main.team-overview.pulse-proto{overflow:hidden;font-size:13px}
-.templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane{overflow:hidden}
+.templates-layered-shell main.team-overview.pulse-proto{overflow:hidden;font-size:13px;flex:1;min-height:0;display:flex;flex-direction:column}
+.templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{overflow:hidden}
 .pulse-layout{display:flex;flex-direction:column;flex:1;min-height:0}
+.pulse-scroll-body{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:var(--staff-head-controls-gap,12px);overflow-x:clip;overflow-y:auto;overflow-clip-margin:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
 .pulse-head-compact{margin:0;flex-shrink:0}
-.pulse-stack{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;gap:12px}
-.pulse-stack .pulse-activity-chart-card,
-.pulse-stack .pulse-operations{flex:1 1 0;min-height:0}
+.pulse-stack{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;gap:12px}
+.pulse-stack .pulse-activity-chart-card{flex:0 0 auto;min-height:var(--pulse-activity-chart-min-h)}
+.pulse-stack .pulse-activity-chart-card .pulse-activity-chart-body{flex:1 1 auto;min-height:calc(var(--pulse-activity-chart-min-h) - 7.5rem)}
+.pulse-stack .pulse-operations{flex:0 0 auto;min-height:0}
 .pulse-kpi-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex-shrink:0}
 .pulse-kpi-strip-card{margin:0;min-height:100px;align-content:center;overflow:hidden;border:1px solid var(--border);border-radius:0.875rem;background:var(--card);padding:16px}
 .pulse-kpi-strip-button{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
@@ -627,7 +629,14 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-activity-radar .history-radar,.pulse-activity-radar .history-radar-unavailable{width:44px;height:44px;display:block}
 .pulse-activity-radar--empty{display:grid;place-items:center;width:44px;height:44px;font-size:18px}
 .pulse-operations--median-force{--pulse-trail-cols:minmax(0,1fr) 7.25rem 5.5rem 9.25rem}
-.pulse-operations{border:1px solid var(--border);border-radius:0.875rem;background:var(--card);padding:16px 0 0;display:flex;flex-direction:column;flex:1;min-height:0;gap:0;overflow:hidden}
+.pulse-operations{border:1px solid var(--border);border-top:0;border-radius:0 0 0.875rem 0.875rem;background:var(--card);padding:0;display:flex;flex-direction:column;flex:0 0 auto;min-height:0;gap:0;overflow:visible}
+.pulse-operations-sticky{
+ position:sticky;top:var(--pulse-table-sticky-top);z-index:6;isolation:isolate;
+ margin-inline:-1px;padding:16px 0 0;width:calc(100% + 2px);
+ border:1px solid var(--border);border-bottom:0;border-radius:0.875rem 0.875rem 0 0;background:var(--card);
+ box-shadow:0 1px 0 var(--line);box-sizing:border-box;
+}
+.pulse-operations-sticky .pulse-activity-cols{position:static;z-index:auto;background:var(--card);box-shadow:none}
 .pulse-operations .team-overview-table-wrap,.pulse-operations .pulse-activity-scroll{border:0;border-radius:0;background:transparent}
 .pulse-operations .pulse-activity-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:12px;margin:0;padding:0 14px 10px;border:0;border-bottom:1px solid var(--line)}
 .pulse-activity-head h2{font-size:16px;font-weight:600;margin:0;flex-shrink:0}
@@ -654,9 +663,9 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-force-delta.is-up{color:var(--kpi-up)}
 .pulse-force-delta.is-down{color:var(--kpi-down)}
 .pulse-force-delta.is-flat{color:var(--muted);font-weight:500}
-.pulse-activity-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.pulse-activity-list{list-style:none;margin:0;padding:0}
-.pulse-activity-row{display:grid;grid-template-columns:var(--pulse-trail-cols);column-gap:20px;row-gap:0;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.pulse-activity-scroll{flex:0 0 auto;min-height:0;overflow:visible;position:relative;z-index:0;isolation:isolate}
+.pulse-activity-list{list-style:none;margin:0;padding:0;position:relative;z-index:0}
+.pulse-activity-row{display:grid;grid-template-columns:var(--pulse-trail-cols);column-gap:20px;row-gap:0;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;z-index:0}
 .pulse-activity-row:last-child{border-bottom:0}
 .pulse-activity-row:hover,.pulse-activity-row:focus-visible{background:var(--soft);outline:0}
 .pulse-visit{display:flex;align-items:center;gap:10px;min-width:0}
@@ -668,7 +677,7 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-outcome{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pulse-when{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pulse-activity-empty{padding:16px 14px;text-align:center;list-style:none}
-.pulse-proto .team-overview-head{flex-shrink:0}
+.pulse-proto .team-overview-head{flex-shrink:0;position:relative;z-index:5;background:var(--surface)}
 .pulse-sub-screen-head-row{align-items:center;flex-wrap:nowrap;gap:8px;margin-bottom:4px;min-height:var(--pulse-range-control-h,48px)}
 .pulse-sub-screen-head-row .pulse-screen-head{flex:1;min-width:0;align-self:center}
 .pulse-sub-screen-head-row .pulse-range-header{align-self:center;flex-shrink:0}

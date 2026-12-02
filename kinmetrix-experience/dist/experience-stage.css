@@ -145,6 +145,12 @@ html.experience-ipad-viewport .templates-layered-shell .shell-main > main {
   -webkit-overflow-scrolling: touch;
 }
 
+html.experience-ipad-viewport .templates-layered-shell .shell-main > main.team-overview.pulse-proto {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 html.experience-ipad-viewport .people-layout {
   min-height: calc(var(--experience-vh) - 112px) !important;
   max-height: 100%;

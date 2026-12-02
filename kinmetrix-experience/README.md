@@ -76,9 +76,9 @@ Open `/isometric-preview.html` for the standalone study, or choose Isometric in 
 
 Isokinetic now also has a rendered example at `/isokinetic-preview.html`, integrated into both assessment and session pickers. The head approaches the sensor, then follows the pad while a single rigid arc rotates through the stationary holder. The rail never interpolates between different shapes or changes scale during animation. Neutral, Contact, Move and End controls pause at inspectable poses; Pause and Replay control the full sequence. Eccentric and Range of motion reuse the same rendered scenes with mode-specific motion and annotations; the Isometric preview can show a timed or **endurance** hold illustration via `?mode=endurance` (hold style, not a separate picker mode).
 
-The Isokinetic scene uses generated transparent parts and a stationary plate, saved under `dist/assets/renders/isokinetic-*.png`. Exact prompts are in `docs/isokinetic-render-prompts.txt`. The arc's rotation is deliberately rigid; the neck junction remains a blended 2D illustration rather than a fully rigged anatomical model. Range, speed and return are illustrative and are not hardware calibration.
+The Isokinetic scene uses generated transparent parts and a stationary plate, saved under `dist/assets/renders/isokinetic-*.png`. The arc's rotation is deliberately rigid; the neck junction remains a blended 2D illustration rather than a fully rigged anatomical model. Range, speed and return are illustrative and are not hardware calibration.
 
-The image is generated with built-in image_gen, using the supplied machine/contact image and soft technical style reference. Source asset: `dist/assets/renders/isometric-poses-v1.png`. Exact prompt: `docs/isometric-render-prompt.txt`. Two rendered poses are blended for approach/release, with a fixed sensor layer; effort changes only after contact. This is a concept animation, not a calibrated simulation or final continuously rendered video.
+The image is generated with built-in image_gen, using the supplied machine/contact image and soft technical style reference. Source asset: `dist/assets/renders/isometric-poses-v1.png`. Two rendered poses are blended for approach/release, with a fixed sensor layer; effort changes only after contact. This is a concept animation, not a calibrated simulation or final continuously rendered video.
 
 The earlier WebGL study remains at `/motion-study.html` as an unused reference. Its locally vendored Three.js files and original supplied GLB copy remain available; the user's source GLB and FBX are unchanged.
 
@@ -90,7 +90,7 @@ Each **session mode** in the New picker uses a short summary plus a larger annot
 The corner controls pause or enlarge the example inside the current modal. **Back to modes** or Escape restores the same picker, selected person/mode, scroll position and playback state. A second Escape closes the picker. Standalone reference pages: `/isometric-preview.html` (optional `?mode=endurance` for the endurance **hold style**), `/isokinetic-preview.html?mode=eccentric`, and `?mode=rom`. These are instructional concepts using existing rendered assets, not new hardware simulations.
 
 
-The mode demonstrations run at **2× illustrative speed** (4.75–6.2 seconds per loop). Moving modes use a continuous generated mannequin layer with a deforming neck and fixed shoulders, replacing the detached neck blend. The arc still rotates as a rigid part. Source asset: `dist/assets/renders/isokinetic-person-v2.png`; built-in image_gen prompt: `docs/continuous-neck-render-prompt.txt`.
+The mode demonstrations run at **2× illustrative speed** (4.75–6.2 seconds per loop). Moving modes use a continuous generated mannequin layer with a deforming neck and fixed shoulders, replacing the detached neck blend. The arc still rotates as a rigid part. Source asset: `dist/assets/renders/isokinetic-person-v2.png`.
 
 
 ## Directional setup
