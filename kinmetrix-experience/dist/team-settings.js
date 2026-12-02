@@ -681,13 +681,24 @@ function visitSettings(section = null) {
 }
 
 function teamHubCardButton(item) {
-  const hint = teamHubCardHint(item.id) || item.description;
+  const descriptions = {
+    assessments: 'Set strength-test and range-of-motion defaults.',
+    sessions: 'Create reusable session settings and follow-up plans.',
+    programs: 'Build multi-session plans with progressing targets.',
+    onboarding: 'Choose which details to collect for new members.',
+    waiver: 'Set signing requirements and view saved signatures.',
+    clinic: 'Update the clinic name and logo shown on this station.',
+    device: 'Check connection, calibration, and device help.',
+    preferences: 'Set units, appearance, and roster access.'
+  };
+  const hint = descriptions[item.id] || item.description;
   const glyph = SETTINGS_HUB_ICONS[item.id] || 'info';
   return `<button type="button" class="settings-hub-card settings-hub-card--${item.id}" data-action="team-hub-card" data-card="${item.id}">
     <span class="settings-hub-card-icon">${icon(glyph)}</span>
     <span class="settings-hub-card-body">
       <strong>${escapeHTML(item.label)}</strong>
       <small>${escapeHTML(hint)}</small>
+      ${item.id==='device'?`<span class="settings-hub-device-status"><span class="status-dot ${state.deviceReady?'':'offline'}" aria-hidden="true"></span>${state.deviceReady?'Ready':'Unavailable'}</span>`:''}
     </span>
     ${icon('chevron', 'icon-sm')}
   </button>`;
@@ -696,13 +707,7 @@ function teamHubCardButton(item) {
 function teamHubCardsMarkup() {
   const team = teamSettings();
   const lookup = Object.fromEntries(settingsHubCards().map(item => [item.id, item]));
-  const sections = SETTINGS_HUB_SECTIONS.map(section => {
-    const cards = section.cardIds.map(id => lookup[id]).filter(Boolean).map(teamHubCardButton).join('');
-    return `<section class="settings-hub-section settings-hub-section--${section.id}" aria-labelledby="settings-hub-section-${section.id}">
-      <h2 class="settings-hub-section-title" id="settings-hub-section-${section.id}">${escapeHTML(section.label)}</h2>
-      <div class="settings-hub-grid">${cards}</div>
-    </section>`;
-  }).join('');
+  const cards = SETTINGS_HUB_SECTIONS.flatMap(section => section.cardIds).map(id => lookup[id]).filter(Boolean).map(teamHubCardButton).join('');
   return `<header class="settings-pane-head team-hub-head">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text">
@@ -711,7 +716,7 @@ function teamHubCardsMarkup() {
       </div>
     </div>
   </header>
-  <div class="settings-hub-sections" aria-label="Settings">${sections}</div>`;
+  <div class="settings-hub-grid settings-hub-directory" aria-label="Settings">${cards}</div>`;
 }
 
 function teamHubDetailHead(activeItem, cardId) {
@@ -743,18 +748,12 @@ function teamHubDetailHead(activeItem, cardId) {
     ? (assessmentTab === 'rom' ? 'Comfortable start and max limits in each direction.' : 'Station defaults. Members confirm pad positions before Begin.')
     : activeItem.description;
   const desc = descCopy ? `<p class="settings-pane-desc">${escapeHTML(descCopy)}</p>` : '';
-  const backAction = assessmentEditor ? 'assessment-back-chooser' : 'team-hub-back';
-  const backLabel = assessmentEditor && cardId === 'assessments' ? 'Assessments' : assessmentEditor ? activeItem.label : 'Settings';
-  const backAria = assessmentEditor && cardId === 'assessments' ? 'Back to assessments' : assessmentEditor ? `Back to ${activeItem.label}` : 'Back to settings';
-  return `<header class="settings-pane-head team-hub-detail-head">
-    <div class="team-hub-detail-head-bar">
-      ${backNavButton(backLabel, backAction, `aria-label="${backAria}"`)}
-      ${action ? `<div class="settings-pane-head-actions">${action}</div>` : ''}
-    </div>
-    <div class="settings-pane-head-text">
-      <h1>${escapeHTML(title)}</h1>
-      ${desc}
-    </div>
+  const crumbs=[{label:'Settings',action:'team-hub-back'}];
+  if(assessmentEditor)crumbs.push({label:activeItem.label,action:'assessment-back-chooser'});
+  crumbs.push({label:assessmentEditor?title:activeItem.label});
+  return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head">
+    <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>
+    ${action ? `<div class="settings-pane-head-actions">${action}</div>` : ''}
   </header>`;
 }
 
