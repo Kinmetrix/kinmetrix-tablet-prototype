@@ -112,8 +112,13 @@ components:
   kpi-tile:
     backgroundColor: "{colors.card}"
     textColor: "{colors.card-foreground}"
-    rounded: "{rounded.xl}"
+    rounded: "0"
     padding: "16px"
+  pulse-board:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.card-foreground}"
+    rounded: "0"
+    padding: "0"
   value-row:
     backgroundColor: "transparent"
     textColor: "{colors.foreground}"
@@ -130,7 +135,7 @@ components:
 
 This is a shared landscape iPad station, drawn as a shadcn/ui product console, not as iOS Settings. Surfaces are white cards with a hairline border. Type is Geist. Actions are near-black filled buttons, outline buttons, and ghost buttons. Floating choices are popovers and sheets. The kit is closed: new screens compose these parts and do not invent a ninth control.
 
-The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`. Pulse radials, mode-picker renders, and live session canvases stay custom, but they sit on Card surfaces and use the chart tokens.
+The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`. Pulse radials, mode-picker renders, and live session canvases stay custom. Pulse chrome is a 1px board (KPI cells, chart, list share edges), not floating Cards. Other screens still sit on Card surfaces and use the chart tokens.
 
 **Key Characteristics:**
 
@@ -202,7 +207,7 @@ Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sideb
 
 Spacing is a **4px grid**. Default inner gaps: **8 / 12 / 16**. Section stacks use **24px**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
-Settings is a **grid of equal Cards** (icon, title, status, chevron). Protocol is a **Card of value rows**, not a form of gray chips. Pulse is **three KPI Cards** in a row; the selected tile reveals **one chart and one list** in the same pane.
+Settings is a **grid of equal Cards** (icon, title, status, chevron). Protocol is a **Card of value rows**, not a form of gray chips. Pulse is the **main column**, not a Card: no pane radius, border, or shadow. Title and period sit in a compact header. Below that, **one 1px board** (KPI cells, chart, list sharing edges). Header and filters use 32px / 28px controls, not 48px.
 
 Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets; the current location is plain text. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail.
 
@@ -220,7 +225,7 @@ Flat by default. Depth is a **1px border** on cards, popovers, and inputs. The o
 
 ## Shapes
 
-Base `--radius` is **0.625rem** (10px). Derived: `sm` 0.375rem, `md` 0.5rem, `lg` 0.625rem, `xl` 0.875rem. Buttons and inputs use `md`. Cards, KPI tiles, and sheets use `xl`. Do not mix 11px / 12px / 16px one-off radii.
+Base `--radius` is **0.625rem** (10px). Derived: `sm` 0.375rem, `md` 0.5rem, `lg` 0.625rem, `xl` 0.875rem. Buttons and inputs use `md`. Cards and sheets use `xl`. **Pulse** uses `--pulse-radius: 0` on the board, KPI cells, chart, list, and Pulse controls. Do not mix 11px / 12px / 16px one-off radii.
 
 ## Components
 
@@ -240,13 +245,14 @@ Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal`
 
 ### Cards / Containers
 
-- **Corner Style:** extra-large radius (`0.875rem`)
+- **Corner Style:** extra-large radius (`0.875rem`) except Pulse (`0`)
 - **Background:** `--card`
 - **Shadow Strategy:** none at rest
 - **Border:** 1px `--border`
 - **Internal Padding:** 16px
 - **Settings card:** equal tiles in a hub grid. Icon, title, status in `--muted-foreground`, chevron. The whole card is the hit target.
-- **KPI tile:** same Card. Title, value, sparkline. Selected tile uses `--accent` fill or a `--ring` outline, not a heavy gray well. Tapping swaps the chart and list below in place.
+- **Pulse board:** one rectangle on the page, not nested in a pane Card. KPI cells share vertical rules; chart and list share horizontal rules. No gutter between those regions.
+- **KPI tile:** Pulse board cell. Title, value, sparkline. Selected cell uses `--accent` wash and a `--ring` underline, not a second boxed outline. Tapping swaps the chart and list below in place.
 
 ### Inputs / Fields
 
@@ -269,7 +275,7 @@ Replaces iOS segmented gray bars. Bordered group, `--muted` track, selected item
 
 ### Signature: Pulse chart + list
 
-Custom plot on Card. One series for the selected KPI. Matching list under the chart. Combined activity by default; optional Sessions / Assessments split as outline or ghost filters, not a third copy of the chart.
+Custom plot inside the Pulse board, under the KPI row. One series for the selected KPI. Matching list under the chart in the same board. Combined activity by default; optional Sessions / Assessments split as 1px outline filters, not a third copy of the chart.
 
 ## Do's and Don'ts
 
@@ -277,7 +283,7 @@ Custom plot on Card. One series for the selected KPI. Matching list under the ch
 
 - **Do** compose screens from Button, Card, value row, Popover/Sheet, ToggleGroup, Sidebar, and KPI tile only.
 - **Do** use shadcn token names and the 8 / 12 / 16 gaps.
-- **Do** put Settings, protocol, and Pulse chrome on bordered Cards.
+- **Do** put Settings and protocol chrome on bordered Cards. Pulse chrome is the 1px board.
 - **Do** keep Pulse radials, mode renders, and live canvases custom on those Cards.
 - **Do** keep 44px minimum hit targets on the iPad canvas.
 

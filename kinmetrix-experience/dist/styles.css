@@ -342,28 +342,35 @@ small{font-size:13px}
 .detail-report{margin-top:25px}
 .result-demo-note{margin-top:20px;color:var(--muted);font-size:12px;text-align:center}
 .welcome{min-height:calc(100dvh - 38px)}
-.welcome-landing{position:relative;width:100%;height:100%;min-height:calc(100dvh - 38px);overflow:hidden;color:oklch(0.985 0 0)}
-.welcome-landing.night{background:radial-gradient(ellipse 70% 60% at 32% 58%,oklch(0.205 0 0 / .9),transparent 62%),radial-gradient(ellipse 40% 40% at 78% 20%,oklch(0.922 0 0 / .08),transparent 50%),oklch(0.145 0 0)}
+.welcome-landing{position:relative;isolation:isolate;width:100%;height:100%;min-height:calc(100dvh - 38px);overflow:hidden;color:oklch(0.985 0 0)}
+.welcome-landing.night{background:radial-gradient(ellipse 70% 60% at 32% 58%,oklch(0.205 0 0 / .9),transparent 62%),radial-gradient(ellipse 50% 45% at 78% 8%,oklch(0.985 0 0 / .08),transparent 55%),oklch(0.145 0 0)}
 .welcome-landing .grain{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");mix-blend-mode:overlay}
-.welcome-landing .chamber{position:absolute;inset:0;pointer-events:none}
+.welcome-landing .landing-chamber-photo{display:contents}
+.welcome-landing .landing-chamber-photo img{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;pointer-events:none;object-fit:cover;object-position:left center}
+.welcome-landing .chamber{position:absolute;inset:0;pointer-events:none;z-index:2}
 .welcome-landing .chamber.dim{opacity:.45}
-.welcome-landing .viridian{position:absolute;width:420px;height:420px;left:140px;top:210px;border-radius:50%;background:radial-gradient(circle,oklch(0.37 0 0 / .45),transparent 68%)}
+.welcome-landing .viridian{position:absolute;z-index:0;width:420px;height:420px;left:140px;top:210px;border-radius:50%;background:radial-gradient(circle,oklch(0.05 0 0 / .65),oklch(0.145 0 0 / .25) 42%,transparent 68%);mix-blend-mode:multiply;opacity:.85}
 @property --lume-x{syntax:'<percentage>';inherits:false;initial-value:36%}
 @property --lume-y{syntax:'<percentage>';inherits:false;initial-value:44%}
-.welcome-landing .chamber-lume{--lume-x:36%;--lume-y:44%;position:absolute;width:min(440px,46vw);height:min(440px,46vw);left:min(118px,12vw);top:min(198px,22vh);pointer-events:none;background:radial-gradient(ellipse 100% 100% at var(--lume-x) var(--lume-y),oklch(0.985 0 0 / .22) 0%,oklch(0.985 0 0 / .1) 30%,oklch(0.922 0 0 / .04) 52%,transparent 80%);filter:blur(48px);will-change:opacity,--lume-x,--lume-y;animation:chamber-lume-drift 22s ease-in-out infinite alternate}
-@keyframes chamber-lume-drift{0%{--lume-x:30%;--lume-y:38%;opacity:.35}50%{--lume-x:44%;--lume-y:48%;opacity:.72}100%{--lume-x:52%;--lume-y:42%;opacity:.5}}
+.welcome-landing .chamber-lume{--lume-x:36%;--lume-y:44%;position:absolute;z-index:0;width:min(440px,46vw);height:min(440px,46vw);left:min(118px,12vw);top:min(198px,22vh);pointer-events:none;background:radial-gradient(ellipse 100% 100% at var(--lume-x) var(--lume-y),oklch(0.05 0 0 / .5) 0%,oklch(0.1 0 0 / .28) 30%,oklch(0.145 0 0 / .12) 52%,transparent 80%);filter:blur(48px);mix-blend-mode:multiply;will-change:opacity,--lume-x,--lume-y;animation:chamber-shadow-drift 22s ease-in-out infinite alternate}
+@keyframes chamber-shadow-drift{0%{--lume-x:30%;--lume-y:38%;opacity:.4}50%{--lume-x:44%;--lume-y:48%;opacity:.78}100%{--lume-x:52%;--lume-y:42%;opacity:.55}}
 .welcome-landing .chamber.dim .chamber-lume{left:min(248px,26vw);top:min(148px,16vh)}
-.welcome-landing .orrery{position:absolute;width:760px;height:760px;left:-70px;top:30px}
-.welcome-landing .orrery.compact{width:620px;height:620px;left:280px;top:100px}
-.welcome-landing .ring{fill:none;stroke:oklch(0.922 0 0);stroke-opacity:.22;stroke-width:.7}
-.welcome-landing .ring-a{stroke-opacity:.4}
-.welcome-landing .ticks{fill:none;stroke:oklch(0.922 0 0);stroke-opacity:.38;stroke-width:1.4;stroke-dasharray:2.2 286.82}
-.welcome-landing .ticks-minor{fill:none;stroke:oklch(0.922 0 0);stroke-opacity:.16;stroke-width:.8;stroke-dasharray:1.2 223.28}
-.welcome-landing .orrery-rotor{transform-box:view-box;transform-origin:50% 50%;animation:orrery-spin 120s linear infinite}
-@keyframes orrery-spin{to{transform:rotate(360deg)}}
-.welcome-landing .meridian{stroke:url(#filament);stroke-width:1.1}
-.welcome-landing .cross{stroke:oklch(0.922 0 0);stroke-opacity:.1;stroke-width:.6}
-.welcome-landing .landing-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 392px;gap:36px;height:100%;min-height:inherit;padding:88px 56px 72px 88px;align-items:center}
+.welcome-landing .chamber-spotlight{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+@property --ray{syntax:'<angle>';inherits:false;initial-value:30deg}
+.welcome-landing .chamber-ray{--ray:30deg;position:absolute;top:-28%;left:66%;height:140%;transform:rotate(var(--ray));transform-origin:50% 0;background:radial-gradient(ellipse 42% 62% at 50% 12%,oklch(0.985 0 0 / .28) 0%,oklch(0.985 0 0 / .1) 38%,transparent 70%);will-change:transform,opacity;animation:chamber-ray-drift 16s ease-in-out infinite alternate}
+.welcome-landing .chamber-ray.r1{--ray:22deg;width:58%;margin-left:-29%;opacity:.5;animation-duration:18s;background:radial-gradient(ellipse 55% 58% at 50% 10%,oklch(0.985 0 0 / .22) 0%,oklch(0.985 0 0 / .08) 42%,transparent 72%)}
+.welcome-landing .chamber-ray.r2{--ray:26deg;width:32%;margin-left:-16%;opacity:.55;animation-duration:15s;animation-delay:-3s}
+.welcome-landing .chamber-ray.r3{--ray:31deg;width:24%;margin-left:-12%;opacity:.62;animation-duration:13s;animation-delay:-6s}
+.welcome-landing .chamber-ray.r4{--ray:36deg;width:20%;margin-left:-10%;opacity:.48;animation-duration:17s;animation-delay:-2s}
+.welcome-landing .chamber-ray.r5{--ray:41deg;width:18%;margin-left:-9%;opacity:.4;animation-duration:20s;animation-delay:-8s}
+.welcome-landing .chamber-dust{position:absolute;inset:0}
+.welcome-landing .chamber-mote{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:oklch(0.985 0 0 / .55);animation:chamber-mote-float var(--dur) linear infinite;animation-delay:var(--delay)}
+.welcome-landing .chamber-mote:nth-child(odd){width:1px;height:1px}
+.welcome-landing .chamber-mote:nth-child(3n){width:3px;height:3px;opacity:.4}
+.welcome-landing .chamber.dim + .chamber-spotlight{opacity:.4}
+@keyframes chamber-ray-drift{from{transform:rotate(calc(var(--ray, 30deg) - 2deg)) translate(.8%,-1%);opacity:.7}to{transform:rotate(calc(var(--ray, 30deg) + 3deg)) translate(-1%,1.8%);opacity:1}}
+@keyframes chamber-mote-float{0%{transform:translate(0,0);opacity:0}18%{opacity:.55}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.welcome-landing .landing-grid{position:relative;z-index:3;display:grid;grid-template-columns:1fr 392px;gap:36px;height:100%;min-height:inherit;padding:88px 56px 72px 88px;align-items:center}
 .welcome-landing .brand h1{margin:22px 0 18px;font-size:108px;font-weight:600;line-height:.86;letter-spacing:-.045em}
 .welcome-landing .deck{margin:0;max-width:22ch;font-size:20px;font-weight:500;line-height:1.35;letter-spacing:-.02em}
 .welcome-landing .whisper{margin:16px 0 0;color:oklch(0.708 0 0);font-size:15px}
@@ -380,7 +387,7 @@ small{font-size:13px}
 .welcome-landing .cta:hover{background:oklch(0.205 0 0 / 90%)}
 .welcome-landing .cta-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:oklch(0.985 0 0 / .12)}
 .welcome-landing .cta-icon .icon{width:18px;height:18px}
-.welcome-landing .staff-door{position:absolute;z-index:3;left:88px;bottom:36px;display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px 8px 10px;border:0;background:none;color:oklch(0.708 0 0);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.welcome-landing .staff-door{position:absolute;z-index:4;left:88px;bottom:36px;display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px 8px 10px;border:0;background:none;color:oklch(0.708 0 0);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .welcome-landing .staff-door:hover,.welcome-landing .staff-door.is-primary{color:oklch(0.985 0 0)}
 .welcome-landing .slit{width:10px;height:22px;border-radius:2px;box-shadow:inset 0 0 0 1px oklch(0.922 0 0 / .55);background:linear-gradient(180deg,transparent 0 8px,oklch(0.922 0 0) 8px 14px,transparent 14px)}
 .welcome-landing .enter{animation:welcome-rise 900ms cubic-bezier(.16,1,.3,1) both}
@@ -390,7 +397,7 @@ small{font-size:13px}
 .welcome-landing .delay-4{animation-delay:320ms}
 .welcome-landing .delay-5{animation-delay:420ms}
 @keyframes welcome-rise{from{opacity:0;transform:translateY(22px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@media (prefers-reduced-motion:reduce){.welcome-landing .enter{animation:none;filter:none}.welcome-landing .orrery-rotor,.welcome-landing .chamber-lume{animation:none}}
+@media (prefers-reduced-motion:reduce){.welcome-landing .enter{animation:none;filter:none}.welcome-landing .chamber-lume,.welcome-landing .chamber-ray{animation:none}.welcome-landing .chamber-dust{display:none}}
 .welcome-scene{padding:50px;background:var(--soft);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
 .welcome-scene .wordmark{position:absolute;top:37px;left:40px}
 .welcome-scene .direction-map{max-width:380px;margin-bottom:20px}

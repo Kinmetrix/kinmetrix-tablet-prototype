@@ -230,6 +230,18 @@
  max-height:none;
  overflow:visible;
 }
+.templates-layered-shell main.team-overview.pulse-proto.staff-single-pane>.settings-hub-pane.pulse-layout{
+ padding:0 16px 16px;
+ background:var(--surface);
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ corner-shape:unset;
+ height:auto;
+ min-height:0;
+ max-height:none;
+ overflow:hidden;
+}
 :root[data-theme="dark"] .templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane,
 :root[data-theme="dark"] .templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane,
 :root[data-theme="dark"] .templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane{
@@ -326,12 +338,14 @@
  flex-wrap:nowrap;
 }
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane,
-.templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout,
 .templates-layered-shell main.templates-hub.team-hub-layout .settings-hub-pane.team-hub-pane{
  --staff-pane-head-block:48px;
  --staff-head-controls-gap:12px;
 }
 .templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{
+ --staff-pane-head-block:32px;
+ --staff-head-controls-gap:8px;
+ --pulse-range-control-h:32px;
  gap:var(--staff-head-controls-gap);
 }
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{gap:0}

@@ -482,6 +482,25 @@ function pulseActivityChartBindTooltip() {
 
 pulseActivityChartBindTooltip();
 
+let pulseHeadScrollHooked = false;
+
+function pulseHeadScrollSync() {
+  const body = document.querySelector('.pulse-scroll-body');
+  const head = document.querySelector('.pulse-proto .team-overview-head');
+  if (!head) return;
+  head.classList.toggle('is-scrolled', !!body && body.scrollTop > 0);
+}
+
+function pulseHeadScrollAfterRender() {
+  if (!pulseHeadScrollHooked) {
+    pulseHeadScrollHooked = true;
+    document.addEventListener('scroll', event => {
+      if (event.target?.classList?.contains('pulse-scroll-body')) pulseHeadScrollSync();
+    }, true);
+  }
+  pulseHeadScrollSync();
+}
+
 const PULSE_KPI_MINI_CHART = {width: 116, height: 64, padX: 4, padY: 6, plotW: 108, plotH: 52};
 
 function pulseMemberJoinedAtMap(roster) {
@@ -2160,9 +2179,11 @@ function pulsePage() {
     <div class="settings-hub-pane pulse-layout" aria-label="${paneLabel}">
       ${pulseHead(model)}
       <div class="pulse-scroll-body">
-        ${pulseKpiStrip(model.kpis, model.ui, model)}
-        <div class="pulse-stack">
-          ${pulseScreenBody(model)}
+        <div class="pulse-board">
+          ${pulseKpiStrip(model.kpis, model.ui, model)}
+          <div class="pulse-stack">
+            ${pulseScreenBody(model)}
+          </div>
         </div>
       </div>
     </div>
