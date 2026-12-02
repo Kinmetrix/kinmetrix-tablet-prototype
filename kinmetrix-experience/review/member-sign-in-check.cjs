@@ -72,12 +72,13 @@ vm.runInContext(
 state.nav = 'member-sign-in';
 state.stationSignIn = { step: 'identity', pairToken: '123456' };
 const identityHtml = memberSignInView();
-assert.match(identityHtml, /class="member-sign-in"/);
+assert.match(identityHtml, /class="member-sign-in screen day"/);
 assert.match(identityHtml, /id="member-last"/);
 assert.match(identityHtml, /id="dob-month"/);
 assert.doesNotMatch(identityHtml, /id="member-select"/);
-assert.match(identityHtml, /station-sign-in-scan-chip/);
+assert.match(identityHtml, /scan-qr-chip/);
 assert.match(identityHtml, /data-action="member-signin-use-scan"/);
+assert.match(identityHtml, /Find your record/);
 
 state.stationSignIn.step = 'scan';
 const scanHtml = memberSignInView();

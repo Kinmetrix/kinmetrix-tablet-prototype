@@ -36,11 +36,13 @@ function memberWorkspaceView(){
  const waiverNext=waiverBlocksCurrent();
  const body=state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
  const visitLine=`${p.detail}${state.history.some(h=>h.personId===p.id)?' · Last visit Today':p.last?' · Last visit '+p.last:' · First visit'}`;
- const identity=`${photoAvatar(p,'large')}<div class="member-identity"><h1>${escapeHTML(p.name)}</h1>${state.actor==='member'?'':`<p>${visitLine}</p>`}</div>`;
- if(state.actor==='member')return `<div class="member-chrome"><header class="member-chrome-head"><div class="member-chrome-who">${identity}</div>${memberTabNav()}</header><div class="member-chrome-body">${body}</div><footer class="member-toolbar" role="toolbar" aria-label="Session actions">${button(icon('logout','icon-sm')+' Leave','signout','ghost','aria-label="Leave station"')}<p class="member-toolbar-status">${visitLine}</p>${memberSessionActions(continuing,waiverNext)}</footer></div>`;
- return `<div class="member-heading">${backNavButton(backParent,'show-roster',`aria-label="${backLabel}" title="${backLabel}"`,'member-find-another')}${identity}<div class="member-session-actions">${memberSessionActions(continuing,waiverNext)}</div></div>
- ${memberTabNav()}
- ${body}`;
+ const identityCore=`${photoAvatar(p,'large')}<div class="member-identity"><h1>${escapeHTML(p.name)}</h1></div>`;
+ const rosterBack=state.actor==='member'?'':backNavButton(backParent,'show-roster',`aria-label="${backLabel}" title="${backLabel}"`,'member-chrome-back');
+ const who=`${rosterBack}${identityCore}`;
+ const footerToolbar=state.actor==='member'
+  ?`<footer class="member-toolbar" role="toolbar" aria-label="Session actions">${button(icon('logout','icon-sm')+' Leave','signout','ghost','aria-label="Leave station"')}<p class="member-toolbar-status">${visitLine}</p>${memberSessionActions(continuing,waiverNext)}</footer>`
+  :`<footer class="member-toolbar member-toolbar-coach" role="toolbar" aria-label="Session actions"><p class="member-toolbar-status">${visitLine}</p>${memberSessionActions(continuing,waiverNext)}</footer>`;
+ return `<div class="member-chrome"><header class="member-chrome-head"><div class="member-chrome-who">${who}</div>${memberTabNav()}</header><div class="member-chrome-body">${body}</div>${footerToolbar}</div>`;
 }
 
 function memberHistoryView(){return `<div class="member-history">${sessionHistoryView(state.history.filter(r=>r.personId===state.personId))}</div>`;}

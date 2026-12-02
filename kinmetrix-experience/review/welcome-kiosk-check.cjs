@@ -96,6 +96,14 @@ assert.ok(coachFirst.includes('data-action="phone-entry"'), 'coach desk still of
 const fresh = initialState();
 assert.equal(fresh.defaultEntry, 'member', 'fresh station should default to member self-service');
 
+state.nav = 'staff-sign-in';
+state.staffSignIn = { step: 'pick', pinBuffer: '', pendingClinicianId: null };
+const staffHtml = staffSignInView();
+assert.match(staffHtml, /Staff access/);
+assert.match(staffHtml, /for="clinician-select">Staff</);
+assert.doesNotMatch(staffHtml, /for="clinician-select">Clinician</);
+assert.match(staffHtml, /data-action="confirm-clinician"|data-action="clinician-next-step"/);
+
 console.log('welcome-kiosk-check: ok');
 `,
   context,
@@ -107,5 +115,5 @@ assert.match(appSource, /nav==='member-sign-in'/);
 assert.match(appSource, /stationSignInStepContent/);
 assert.doesNotMatch(appSource, /type==='phone'/);
 assert.match(fs.readFileSync(path.join(root, 'station-sign-in.js'), 'utf8'), /app\.kinmetrix\.com\/station\/pair/);
-assert.match(fs.readFileSync(path.join(root, 'station-sign-in.js'), 'utf8'), /station-sign-in-pair-grid/);
+assert.match(fs.readFileSync(path.join(root, 'station-sign-in.js'), 'utf8'), /pair-shell/);
 assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /welcome-landing/);

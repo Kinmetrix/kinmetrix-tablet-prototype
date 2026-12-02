@@ -79,84 +79,122 @@ function stationSignInQrSvg() {
   return `<svg class="station-sign-in-qr-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code for Kinmetrix app station sign-in" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects.join('')}</svg>`;
 }
 
-function stationSignInQrColumn(signIn) {
-  const token = signIn?.pairToken || stationSignInPairToken();
-  const label = stationSignInPairLabel(token);
-  if (signIn) signIn.pairToken = token;
-  return `<div class="station-sign-in-pair-qr">
-  <div class="station-sign-in-qr">
-    <div class="station-sign-in-qr-canvas">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark" src="assets/kinmetrix-mark-black.svg" width="60" height="60" alt=""></div>
-  </div>
-  <p class="station-sign-in-pair">Station code</p>
-  <p class="station-sign-in-code-pill" aria-label="Station code ${escapeHTML(label)}">${escapeHTML(label)}</p>
-  <p class="station-sign-in-hint">Point your phone camera at the code. The app confirms your identity and unlocks this station.</p>
-  <p class="station-sign-in-hint station-sign-in-hint-secondary">You can also enter the station code in the app if you can’t scan.</p>
-  <button type="button" class="text-button" data-action="member-signin-phone-ready">${icon('phone', 'icon-sm')} Already opened this on your phone?</button>
-</div>`;
+function stationSignInCtaArrow() {
+  return typeof welcomeCtaArrow === 'function'
+    ? welcomeCtaArrow()
+    : `<span class="cta-icon" aria-hidden="true">${icon('arrow')}</span>`;
+}
+
+function stationSignInMarkSrc() {
+  return typeof assetUrl === 'function' ? assetUrl('assets/kinmetrix-mark-black.svg') : 'assets/kinmetrix-mark-black.svg';
+}
+
+function stationSignInWireDobInputs(root) {
+  const month = root?.querySelector('#dob-month');
+  const day = root?.querySelector('#dob-day');
+  const year = root?.querySelector('#dob-year');
+  if (!month || month.dataset.wired) return;
+  month.dataset.wired = '1';
+  const bind = (from, to, size) => {
+    from.addEventListener('input', () => {
+      from.value = from.value.replace(/\D/g, '').slice(0, size);
+      if (from.value.length >= size && to) to.focus();
+    });
+  };
+  bind(month, day, 2);
+  bind(day, year, 2);
+  year?.addEventListener('input', () => {
+    year.value = year.value.replace(/\D/g, '').slice(0, 4);
+  });
 }
 
 function stationSignInScanChipMarkup() {
-  return `<button type="button" class="station-sign-in-scan-chip" data-action="member-signin-use-scan" aria-label="Scan with the Kinmetrix app">
-    <span class="station-sign-in-scan-chip-visual" aria-hidden="true">
-      <span class="station-sign-in-qr station-sign-in-scan-chip-tile"><span class="station-sign-in-qr-canvas station-sign-in-scan-chip-canvas">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark station-sign-in-scan-chip-mark" src="assets/kinmetrix-mark-black.svg" width="26" height="26" alt=""></span></span>
+  return `<button type="button" class="scan-qr-chip" data-action="member-signin-use-scan" aria-label="Scan with the Kinmetrix app">
+    <span class="scan-qr-chip-visual" aria-hidden="true">
+      <span class="scan-qr-chip-tile station-sign-in-qr-canvas" aria-hidden="true">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark" src="${stationSignInMarkSrc()}" width="26" height="26" alt=""></span>
     </span>
-    <span class="station-sign-in-scan-chip-label">Scan with the Kinmetrix app</span>
+    <span class="scan-qr-chip-label">Scan with the Kinmetrix app</span>
   </button>`;
 }
 
 function stationSignInScanMarkup(signIn) {
-  return `<div class="station-sign-in-scan station-sign-in-pair-grid" role="group" aria-labelledby="station-sign-in-pair-heading">
-  <div class="station-sign-in-pair-copy">
-    <h2 id="station-sign-in-pair-heading" class="station-sign-in-pair-heading">Pair with the Kinmetrix app</h2>
-    <p class="station-sign-in-hint station-sign-in-pair-lede">Open the Kinmetrix app on your phone and scan the code, or enter the station code in the app.</p>
-    <button type="button" class="text-button" data-action="member-signin-use-identity">${icon('user', 'icon-sm')} Use name and date of birth</button>
-  </div>
-  ${stationSignInQrColumn(signIn)}
-</div>`;
+  const token = signIn?.pairToken || stationSignInPairToken();
+  const label = stationSignInPairLabel(token);
+  if (signIn) signIn.pairToken = token;
+  return `<div class="pair-shell">
+    <div class="pair-stage" role="group" aria-labelledby="station-sign-in-pair-heading">
+      <h2 id="station-sign-in-pair-heading" class="pair-title">Scan this code</h2>
+      <p class="hint">Open the Kinmetrix app on your phone.</p>
+      <div class="pair-artifact">
+        <div class="qr-wrap"><div class="station-sign-in-qr-canvas">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark" src="${stationSignInMarkSrc()}" width="64" height="64" alt=""></div></div>
+        <p class="code-pill station-sign-in-code-pill" aria-label="Station code ${escapeHTML(label)}">${escapeHTML(label)}</p>
+      </div>
+      <button type="button" class="btn-text" data-action="member-signin-phone-ready">${icon('phone', 'icon-sm')} Already opened this on your phone?</button>
+    </div>
+    <button type="button" class="scan-qr-chip" data-action="member-signin-use-identity">
+      <span class="scan-qr-chip-visual" aria-hidden="true">
+        <span class="scan-identity-mark" aria-hidden="true">${icon('user')}</span>
+      </span>
+      <span class="scan-qr-chip-label">Use name and date of birth</span>
+    </button>
+  </div>`;
 }
 
 function stationSignInWaitingMarkup() {
-  return `<div class="station-sign-in-waiting" role="status" aria-live="polite">
-    <div class="station-sign-in-spinner" aria-hidden="true"></div>
-    <h2 class="station-sign-in-state-title">Waiting for your phone</h2>
-    <p class="station-sign-in-hint">Finish sign-in in the Kinmetrix app. This screen updates when you’re connected.</p>
+  return `<div class="state-block" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 class="state-title">Waiting for your phone</h2>
+    <p class="hint">Finish sign-in in the Kinmetrix app. This screen updates when you’re connected.</p>
   </div>`;
 }
 
 function stationSignInSuccessMarkup() {
-  return `<div class="station-sign-in-success" role="status" aria-live="polite">
-    <div class="station-sign-in-success-icon" aria-hidden="true">${icon('check')}</div>
-    <h2 class="station-sign-in-state-title">You’re signed in</h2>
-    <p class="station-sign-in-hint">Opening your workspace…</p>
+  return `<div class="state-block" role="status" aria-live="polite">
+    <div class="success-icon" aria-hidden="true">${icon('check')}</div>
+    <h2 class="state-title">You’re signed in</h2>
+    <p class="hint">Opening your workspace…</p>
   </div>`;
 }
 
 function stationSignInIdentityMarkup() {
-  return `<div class="station-sign-in-identity-shell"><form class="station-sign-in-identity" id="station-sign-in-identity-form" autocomplete="off" role="group" aria-labelledby="station-sign-in-identity-title">
-    <h2 id="station-sign-in-identity-title" class="station-sign-in-state-title station-sign-in-identity-title">Find your record</h2>
-    <p class="station-sign-in-hint">Enter the last name and date of birth on file.</p>
-    <label class="field-label" for="member-last">Last name</label>
-    <input id="member-last" name="lastName" type="text" spellcheck="false" maxlength="40" autocomplete="family-name">
-    <fieldset class="station-sign-in-dob">
-      <legend class="field-label">Date of birth</legend>
-      <div class="station-sign-in-dob-row">
-        <label class="station-sign-in-dob-field" for="dob-month">
-          <span class="sr-only">Month</span>
-          <input id="dob-month" name="month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month" autocomplete="bday-month">
+  return `<div class="identity-shell">
+  <form class="identity" id="station-sign-in-identity-form" autocomplete="off">
+    <h2 class="day-title">Find your record</h2>
+    <p class="day-deck">Enter the last name and date of birth on file.</p>
+    <label class="field">
+      <span>Last name</span>
+      <span class="field-shell">
+        <input id="member-last" name="lastName" type="text" spellcheck="false" maxlength="40" autocomplete="family-name" required>
+      </span>
+    </label>
+    <fieldset class="dob">
+      <legend>Date of birth</legend>
+      <div class="dob-row">
+        <label class="field dob-field">
+          <span>Month</span>
+          <span class="field-shell">
+            <input id="dob-month" name="month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month" autocomplete="bday-month" required>
+          </span>
         </label>
-        <label class="station-sign-in-dob-field" for="dob-day">
-          <span class="sr-only">Day</span>
-          <input id="dob-day" name="day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day" autocomplete="bday-day">
+        <label class="field dob-field">
+          <span>Day</span>
+          <span class="field-shell">
+            <input id="dob-day" name="day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day" autocomplete="bday-day" required>
+          </span>
         </label>
-        <label class="station-sign-in-dob-field station-sign-in-dob-year" for="dob-year">
-          <span class="sr-only">Year</span>
-          <input id="dob-year" name="year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year" autocomplete="bday-year">
+        <label class="field dob-field year">
+          <span>Year</span>
+          <span class="field-shell">
+            <input id="dob-year" name="year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year" autocomplete="bday-year" required>
+          </span>
         </label>
       </div>
     </fieldset>
-    <div id="auth-error" class="form-error" role="alert"></div>
-    <div class="button-row">${button('Continue', 'confirm-member-identity', 'primary')}</div>
-  </form>${stationSignInScanChipMarkup()}</div>`;
+    <p id="auth-error" class="form-error" role="alert" hidden></p>
+    <button type="button" class="cta on-light" data-action="confirm-member-identity"><span>Continue</span>${stationSignInCtaArrow()}</button>
+  </form>
+  ${stationSignInScanChipMarkup()}
+  </div>`;
 }
 
 function stationSignInStepContent(signIn) {

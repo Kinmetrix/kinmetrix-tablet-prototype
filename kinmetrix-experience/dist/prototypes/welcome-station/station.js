@@ -12,15 +12,18 @@ function orreryChamber(compact = false) {
         </linearGradient>
       </defs>
       <circle class="ring ring-a" cx="400" cy="400" r="108" />
-      <circle class="ring ring-b" cx="400" cy="400" r="196" />
-      <circle class="ring ring-c" cx="400" cy="400" r="286" />
-      <circle class="ring ring-d" cx="400" cy="400" r="368" />
-      <circle class="ticks" cx="400" cy="400" r="368" />
-      <circle class="ticks-minor" cx="400" cy="400" r="286" />
+      <g class="orrery-rotor">
+        <circle class="ring ring-b" cx="400" cy="400" r="196" />
+        <circle class="ring ring-c" cx="400" cy="400" r="286" />
+        <circle class="ring ring-d" cx="400" cy="400" r="368" />
+        <circle class="ticks" cx="400" cy="400" r="368" />
+        <circle class="ticks-minor" cx="400" cy="400" r="286" />
+      </g>
       <line class="meridian" x1="400" y1="18" x2="400" y2="782" />
       <line class="cross" x1="18" y1="400" x2="782" y2="400" />
     </svg>
     <div class="viridian"></div>
+    <div class="chamber-lume" aria-hidden="true"></div>
   </div>`;
 }
 
@@ -44,14 +47,14 @@ function landingView(coachFirst = false) {
           <div class="aperture-core">
             <div class="alcove-top">
               <img class="seal" src="../../assets/kinmetrix-mark-black.svg" width="36" height="36" alt="">
-              <p class="kicker">Member login</p>
+              <p class="kicker">Member</p>
             </div>
             <div class="alcove-mid">
               <h2>Sign in</h2>
               <p>Start an assessment at this station.</p>
             </div>
             <button class="cta" type="button" data-proto="identity">
-              <span>Sign in</span>
+              <span>Continue</span>
               ${ctaArrow()}
             </button>
           </div>
@@ -78,7 +81,9 @@ function protoStationScan() {
       <button type="button" class="btn-text" data-proto="phone-ready">${protoIcon('phone', 'icon-sm')} Already opened this on your phone?</button>
     </div>
     <button type="button" class="scan-qr-chip" data-proto="identity">
-      <span class="scan-identity-mark" aria-hidden="true">${protoIcon('user')}</span>
+      <span class="scan-qr-chip-visual" aria-hidden="true">
+        <span class="scan-identity-mark" aria-hidden="true">${protoIcon('user')}</span>
+      </span>
       <span class="scan-qr-chip-label">Use name and date of birth</span>
     </button>
   </div>`;

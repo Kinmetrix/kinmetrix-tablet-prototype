@@ -234,7 +234,7 @@ function protoSyncPinPad(root, length) {
   if (btn) btn.disabled = length < PROTO_PIN_LEN;
 }
 
-function protoDayShell(inner, { back = 'gate', showBack = true, kicker = 'Member login' } = {}) {
+function protoDayShell(inner, { back = 'gate', showBack = true, kicker = 'Member' } = {}) {
   return `<main class="screen day is-active">
     <div class="day-shell">
       <div class="day-core">

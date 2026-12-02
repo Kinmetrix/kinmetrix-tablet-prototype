@@ -296,8 +296,12 @@
 .templates-layered-shell main.workspace.member-workspace{
  max-width:none;margin:0;min-height:0;padding:0;background:transparent;
 }
-.templates-layered-shell.member-shell main.workspace.member-workspace>.settings-hub-pane{
+.templates-layered-shell.member-shell main.workspace.member-workspace>.settings-hub-pane,
+.templates-layered-shell main.workspace.member-workspace.member-chrome-host>.settings-hub-pane{
  overflow:hidden;padding:0;display:flex;flex-direction:column;
+}
+.templates-layered-shell main.workspace.member-workspace.member-chrome-host{
+ padding-top:0;
 }
 .templates-layered-shell main.team-overview.templates-hub.staff-single-pane{
  min-height:0;gap:0;
@@ -307,9 +311,14 @@
 }
 .templates-layered-shell main.team-overview .settings-pane-head{margin-bottom:0}
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-row,
-.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head-row{margin-bottom:0}
+.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head-row{
+ margin-bottom:0;
+ align-items:center;
+ flex-wrap:nowrap;
+}
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane,
-.templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{
+.templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout,
+.templates-layered-shell main.templates-hub.team-hub-layout .settings-hub-pane.team-hub-pane{
  --staff-pane-head-block:48px;
  --staff-head-controls-gap:12px;
 }
@@ -318,9 +327,14 @@
 }
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{gap:0}
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head,
-.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head{
+.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head,
+.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-head{
  min-height:var(--staff-pane-head-block);
  flex-shrink:0;
+ margin-bottom:0;
+}
+.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-head .settings-pane-head-text > h1:first-child{
+ padding-top:calc((var(--staff-pane-head-block) - 1.25em) / 2);
 }
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head{
  margin-bottom:var(--staff-head-controls-gap);

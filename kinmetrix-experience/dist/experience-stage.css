@@ -73,6 +73,8 @@ html.experience-ipad-viewport #app {
 html.experience-ipad-viewport .app-shell,
 html.experience-ipad-viewport .session-page,
 html.experience-ipad-viewport .welcome,
+html.experience-ipad-viewport .welcome-landing,
+html.experience-ipad-viewport .member-sign-in,
 html.experience-ipad-viewport .people-finder,
 html.experience-ipad-viewport .member-workspace,
 html.experience-ipad-viewport .team-overview {
@@ -80,7 +82,10 @@ html.experience-ipad-viewport .team-overview {
 }
 
 html.experience-ipad-viewport .app-shell,
-html.experience-ipad-viewport .session-page {
+html.experience-ipad-viewport .session-page,
+html.experience-ipad-viewport .welcome,
+html.experience-ipad-viewport .welcome-landing,
+html.experience-ipad-viewport .member-sign-in {
   height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
   max-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
   max-width: var(--experience-vw, var(--experience-logical-width));
