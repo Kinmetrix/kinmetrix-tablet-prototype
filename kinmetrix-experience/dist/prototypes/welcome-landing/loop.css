@@ -1,0 +1,131 @@
+.loop {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--foreground);
+  color: var(--primary-foreground);
+  overflow: hidden;
+}
+
+.loop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+.loop img.loop-brand {
+  width: 160px;
+  height: auto;
+  filter: invert(1);
+}
+
+.loop-top .btn-ghost {
+  color: var(--primary-foreground);
+  min-height: 44px;
+}
+
+.loop-top .btn-ghost:hover { background: oklch(1 0 0 / 0.08); }
+
+.loop-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 48px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 24px 48px 48px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.loop-stage:active { transform: scale(0.995); }
+
+.loop-beats {
+  position: relative;
+  width: min(40rem, 100%);
+  height: 7.5rem;
+  margin-top: auto;
+}
+
+.loop-beat {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  opacity: 0;
+  animation: loop-cycle 9s ease-out infinite;
+}
+
+.loop-beat:nth-child(1) { animation-delay: 0s; }
+.loop-beat:nth-child(2) { animation-delay: 3s; }
+.loop-beat:nth-child(3) { animation-delay: 6s; }
+
+@keyframes loop-cycle {
+  0% { opacity: 0; transform: translateY(8px); }
+  6% { opacity: 1; transform: none; }
+  28% { opacity: 1; transform: none; }
+  34% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.loop-go {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(28rem, 100%);
+  min-height: 72px;
+  margin-bottom: 8px;
+  padding: 16px 24px;
+  border-radius: var(--radius-md);
+  background: var(--primary-foreground);
+  color: var(--foreground);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.loop-ring {
+  position: absolute;
+  inset: -10px;
+  border: 2px solid oklch(1 0 0 / 0.35);
+  border-radius: calc(var(--radius-md) + 8px);
+  animation: loop-pulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes loop-pulse {
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+.loop-go-label { position: relative; }
+
+.loop-place {
+  margin: 0;
+  padding: 0 24px 20px;
+  font-size: 14px;
+  color: oklch(0.985 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop-beats { height: auto; }
+  .loop-beat {
+    position: static;
+    opacity: 1;
+    animation: none;
+    font-size: 28px;
+    margin: 0 0 8px;
+  }
+  .loop-ring { animation: none; opacity: 0.4; }
+  .loop-stage:active { transform: none; }
+}

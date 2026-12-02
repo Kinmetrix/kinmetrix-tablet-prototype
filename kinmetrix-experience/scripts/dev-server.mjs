@@ -22,7 +22,7 @@ const types = {
 
 function safePath(urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0]);
-  const rel = decoded === '/' ? '/index.html' : decoded;
+  const rel = decoded.endsWith('/') ? `${decoded}index.html` : decoded;
   const normalized = path.normalize(rel).replace(/^(\.\.(\/|\\|$))+/, '');
   const abs = path.join(root, normalized);
   if (!abs.startsWith(root)) return null;
@@ -36,30 +36,29 @@ const server = http.createServer((req, res) => {
     res.end('Forbidden');
     return;
   }
-  fs.stat(file, (err, stat) => {
-    if (err || !stat.isFile()) {
-      const index = path.join(root, 'index.html');
-      fs.readFile(index, (readErr, data) => {
-        if (readErr) {
-          res.writeHead(404);
-          res.end('Not found');
-          return;
-        }
-        res.writeHead(200, {'Content-Type': types['.html']});
-        res.end(data);
-      });
-      return;
-    }
-    const ext = path.extname(file).toLowerCase();
-    fs.readFile(file, (readErr, data) => {
+  function sendFile(target) {
+    const ext = path.extname(target).toLowerCase();
+    fs.readFile(target, (readErr, data) => {
       if (readErr) {
-        res.writeHead(500);
-        res.end('Error');
+        res.writeHead(readErr.code === 'ENOENT' ? 404 : 500);
+        res.end(readErr.code === 'ENOENT' ? 'Not found' : 'Error');
         return;
       }
       res.writeHead(200, {'Content-Type': types[ext] || 'application/octet-stream'});
       res.end(data);
     });
+  }
+
+  fs.stat(file, (err, stat) => {
+    if (!err && stat.isDirectory()) {
+      sendFile(path.join(file, 'index.html'));
+      return;
+    }
+    if (err || !stat.isFile()) {
+      sendFile(path.join(root, 'index.html'));
+      return;
+    }
+    sendFile(file);
   });
 });
 

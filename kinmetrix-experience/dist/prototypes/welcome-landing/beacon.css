@@ -1,0 +1,211 @@
+.beacon {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 820px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 24px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Geist, "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.beacon *,
+.beacon *::before,
+.beacon *::after {
+  box-sizing: border-box;
+}
+
+.beacon-status {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.beacon-core {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.beacon-row {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.beacon-lamp {
+  flex: none;
+  width: 8px;
+  border-radius: var(--radius-md);
+  background: var(--status-online);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--status-online) 22%, transparent);
+  animation: beacon-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes beacon-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--status-online) 22%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--status-online) 0%, transparent);
+  }
+}
+
+.beacon-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.beacon-ready {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.beacon-line {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.beacon-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.beacon-place {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.beacon-time {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.beacon-signin {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 24px;
+}
+
+.beacon-stack {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.beacon .beacon-brand {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+}
+
+.beacon-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.beacon-member {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.beacon-kicker {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.beacon .btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.beacon .btn-block {
+  width: 100%;
+}
+
+.beacon .btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.beacon .btn-primary:active {
+  filter: brightness(0.95);
+}
+
+.beacon .btn-outline {
+  background: transparent;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.beacon .btn-outline:hover,
+.beacon .btn-outline:active {
+  background: var(--accent);
+}
+
+.beacon .btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.beacon .icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-lamp {
+    animation: none;
+  }
+}

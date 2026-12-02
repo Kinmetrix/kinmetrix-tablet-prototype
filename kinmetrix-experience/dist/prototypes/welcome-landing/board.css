@@ -1,0 +1,246 @@
+.board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--secondary);
+  color: var(--foreground);
+  overflow: hidden;
+}
+
+.board-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px 12px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.board-id {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.board-venue {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.board-place {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  line-height: 1;
+}
+
+.board-top-clock {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.board-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 24px;
+  min-height: 0;
+  padding: 24px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    oklch(0.145 0 0 / 0.07) 31px 32px
+  );
+}
+
+.board-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 8px 8px;
+}
+
+.board-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.board-clock {
+  margin: 12px 0 0;
+  font-size: 132px;
+  font-weight: 600;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-date {
+  margin: 16px 0 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.board-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 24px 0 0;
+  max-width: 28rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.board-note .icon {
+  margin-top: 2px;
+  color: var(--foreground);
+}
+
+.board-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--foreground);
+}
+
+.board-fact-label {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.board-fact-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.board-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--status-online);
+}
+
+.board-fact-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.board-fact-action:hover { opacity: 0.7; }
+.board-fact-action:active { transform: scale(0.97); }
+
+.board-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.board-card:active { transform: scale(0.995); }
+
+.board-card-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: oklch(0.985 0 0 / 0.55);
+}
+
+.board-card-title {
+  display: block;
+  margin-top: auto;
+  margin-bottom: auto;
+  font-size: 88px;
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.board-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.board-card-help {
+  max-width: 18rem;
+  font-size: 15px;
+  line-height: 1.4;
+  color: oklch(0.985 0 0 / 0.62);
+}
+
+.board-go {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  background: var(--status-online);
+  color: #fff;
+}
+
+.board-go svg {
+  width: 28px;
+  height: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-card:active,
+  .board-fact-action:active { transform: none; }
+}

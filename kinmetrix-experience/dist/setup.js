@@ -53,7 +53,7 @@ function setupIsValid(){
 function setupEndsText(){
  const cfg=state.setup;
  if(cfg.type==='strength')return isIsometricEndurance(cfg)?`Each rep ends when force drops ${cfg.endDrop}% below their hold${cfg.endCapOn?`, or after ${cfg.endCap} seconds`:''}`:`Each rep ends when the ${cfg.holdSeconds} second hold is done`;
- return ({isokinetic:`Each rep ends when the movement is complete, or after ${cfg.challengeHold} s below challenge`,eccentric:'Each rep ends when the pad reaches the end tilt',rom:`Each rep ends on ${[cfg.romStillOn?'no movement':'',cfg.romDropOn?'force drop':'','manual stop'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' or $1')}`})[cfg.type];
+ return ({isokinetic:`Each rep ends when the movement is complete, or after ${cfg.challengeHold} s below challenge`,eccentric:'Each rep ends when the pad reaches the end tilt',rom:'The device ends each movement automatically. Manual stop is always available.'})[cfg.type];
 }
 function setupIsometricModeLine(cfg){
  if(isIsometricEndurance(cfg))return setupModeLine.endurance;
@@ -157,7 +157,7 @@ function setupModeFields(){
   return setupHoldStyleField()+setupForceField(timed?'':'A guide to aim for. The result is how long they hold.')+setupChallengeField('Counting starts above this, so noise can’t start a rep.');
  }
  if(cfg.type==='eccentric')return setupForceField('The line to stay near while resisting.')+setupChallengeField('Safety stop, always on: the device stops if force falls below this.')+`<div class="setup-field"><span class="setup-label" id="speed-label">Speed</span><div class="segmented" role="group" aria-labelledby="speed-label">${Object.entries(eccentricSpeeds).map(([key,speed])=>`<button id="setup-speed-${key}" class="${cfg.eccSpeed===key?'active':''}" data-action="setup-speed" data-value="${key}" aria-pressed="${cfg.eccSpeed===key}">${speed.label}</button>`).join('')}</div><p class="setup-help">How fast the device moves the pad.</p></div>`+setupNumberField('eccCap','Force cap',' kg',Math.ceil(cfg.weight)||1,75,1,'The rep stops if force goes above this.');
- if(cfg.type==='rom')return `<input id="target-weight" type="hidden" value="${cfg.weight}">`+setupChallengeField('Light push needed before movement counts.');
+ if(cfg.type==='rom')return `<input id="target-weight" type="hidden" value="${cfg.weight}">`;
  return setupForceField()+setupChallengeField(cfg.challengeAuto?'<span id="challenge-auto-note">Auto: 1 kg under target.</span> The pad moves only while they push above this.':'Set by hand. <button class="text-button" data-action="challenge-auto" id="challenge-auto">Back to auto</button>')+setupNumberField('challengeHold','Stop if below for',' s',1,5,1,'The pad stops after this long under the challenge weight.');
 }
 function setupFinishRules(){return '';}
@@ -304,6 +304,7 @@ window.addEventListener('resize',()=>{
 document.addEventListener('change',event=>{
  const el=event.target;
  if(el.id==='setup-mode')changeSetupMode(el.value);
+ else if(isTeamAssessmentSetupContext()&&state.stage==='team-assessment-edit'&&state.setup?.type==='rom'&&el.dataset.setupToggle==='romUpdateExerciseLimits'){state.setup.romUpdateExerciseLimits=el.checked;render();}
  else if(isSetupStageContext()&&el.dataset.setupToggle&&['endCapOn','romStillOn','romDropOn'].includes(el.dataset.setupToggle)){state.setup[el.dataset.setupToggle]=el.checked;resetSetupAcceptance();renderSetupControl('#'+el.id);}
 });
 document.addEventListener('input',event=>{

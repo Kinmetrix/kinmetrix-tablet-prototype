@@ -23,15 +23,24 @@ function memberHasSessionData(personId=state.personId){
  if(member.baseline||member.program)return true;
  return state.history.some(record=>record.personId===personId);
 }
+function memberTabNav(){
+ return `<nav class="member-tabs" aria-label="Member workspace">${['overview','history','programs','profile'].map(tab=>{const locked=(tab==='history'||tab==='programs')&&!memberHasSessionData(),current=state.tab===tab;return `<button class="member-tab ${current?'active':''}" data-action="member-tab" data-tab="${tab}" ${locked?'disabled':''} ${current?'aria-current="page"':''}>${tab[0].toUpperCase()+tab.slice(1)}</button>`;}).join('')}</nav>`;
+}
+function memberSessionActions(continuing,waiverNext){
+ return `${continuing&&state.tab!=='programs'?button(icon('play','icon-sm')+'<span>Continue program</span><span class="continue-session">'+(continuing.completed+1)+' / '+continuing.total+'</span>','continue-program','primary continue-program-button',`data-program-id="${continuing.id}" aria-label="Continue program, session ${continuing.completed+1} of ${continuing.total}"`):''}${button(icon('plus','icon-sm')+' New','new-session',continuing||waiverNext?'':'primary','aria-haspopup="dialog"')}`;
+}
 function memberWorkspaceView(){
  const p=person(),continuing=activeProgram(),backLabel=state.memberOrigin==='roster'?'Back to roster':state.memberOrigin==='pulse'?'Back to Pulse':state.memberOrigin==='programs'||state.memberOrigin==='team'||state.memberOrigin==='settings'?'Back to settings':'Find another person';
  const backParent=state.memberOrigin==='roster'?'Roster':state.memberOrigin==='pulse'?'Pulse':state.memberOrigin==='programs'||state.memberOrigin==='team'?'Team':'Find';
  if((state.tab==='history'||state.tab==='programs')&&!memberHasSessionData())state.tab='overview';
  const waiverNext=waiverBlocksCurrent();
- return `<div class="member-heading">${state.actor==='coach'?backNavButton(backParent,'show-roster',`aria-label="${backLabel}" title="${backLabel}"`,'member-find-another'):''}${photoAvatar(p,'large')}<div class="member-identity"><h1>${escapeHTML(p.name)}</h1><p>${p.detail}${state.history.some(h=>h.personId===p.id)?' · Last visit Today':p.last?' · Last visit '+p.last:' · First visit'}</p></div>
- <div class="member-session-actions">${continuing&&state.tab!=='programs'?button(icon('play','icon-sm')+'<span>Continue program</span><span class="continue-session">'+(continuing.completed+1)+' / '+continuing.total+'</span>','continue-program','primary continue-program-button',`data-program-id="${continuing.id}" aria-label="Continue program, session ${continuing.completed+1} of ${continuing.total}"`):''}${button(icon('plus','icon-sm')+' New','new-session',continuing||waiverNext?'':'primary','aria-haspopup="dialog"')}</div></div>
- <nav class="member-tabs" aria-label="Member workspace">${['overview','history','programs','profile'].map(tab=>{const locked=(tab==='history'||tab==='programs')&&!memberHasSessionData(),current=state.tab===tab;return `<button class="member-tab ${current?'active':''}" data-action="member-tab" data-tab="${tab}" ${locked?'disabled':''} ${current?'aria-current="page"':''}>${tab[0].toUpperCase()+tab.slice(1)}</button>`;}).join('')}</nav>
- ${state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView()}`;
+ const body=state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
+ const visitLine=`${p.detail}${state.history.some(h=>h.personId===p.id)?' · Last visit Today':p.last?' · Last visit '+p.last:' · First visit'}`;
+ const identity=`${photoAvatar(p,'large')}<div class="member-identity"><h1>${escapeHTML(p.name)}</h1>${state.actor==='member'?'':`<p>${visitLine}</p>`}</div>`;
+ if(state.actor==='member')return `<div class="member-chrome"><header class="member-chrome-head"><div class="member-chrome-who">${identity}</div>${memberTabNav()}</header><div class="member-chrome-body">${body}</div><footer class="member-toolbar" role="toolbar" aria-label="Session actions">${button(icon('logout','icon-sm')+' Leave','signout','ghost','aria-label="Leave station"')}<p class="member-toolbar-status">${visitLine}</p>${memberSessionActions(continuing,waiverNext)}</footer></div>`;
+ return `<div class="member-heading">${backNavButton(backParent,'show-roster',`aria-label="${backLabel}" title="${backLabel}"`,'member-find-another')}${identity}<div class="member-session-actions">${memberSessionActions(continuing,waiverNext)}</div></div>
+ ${memberTabNav()}
+ ${body}`;
 }
 
 function memberHistoryView(){return `<div class="member-history">${sessionHistoryView(state.history.filter(r=>r.personId===state.personId))}</div>`;}

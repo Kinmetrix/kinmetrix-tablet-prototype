@@ -78,7 +78,8 @@ const TEAM_ROM_DEFAULTS = {
   romStill: 2,
   romDropOn: true,
   romDrop: 5,
-  challenge: 1
+  challenge: 1,
+  romUpdateExerciseLimits: true
 };
 
 function normalizeTeamRom(raw, legacyAssessment) {
@@ -92,11 +93,16 @@ function normalizeTeamRom(raw, legacyAssessment) {
   rom.romStillOn = rom.romStillOn !== false;
   rom.romDropOn = rom.romDropOn !== false;
   rom.challenge = Math.min(5, Math.max(0.5, Number(rom.challenge) || TEAM_ROM_DEFAULTS.challenge));
+  rom.romUpdateExerciseLimits = rom.romUpdateExerciseLimits !== false;
   return rom;
 }
 
 function teamRomConfig() {
   return teamSettings().rom;
+}
+
+function teamRomUpdatesExerciseLimits() {
+  return teamRomConfig().romUpdateExerciseLimits !== false;
 }
 
 const TEAM_ASSESSMENT_DEFAULTS = {
@@ -196,11 +202,7 @@ function teamAssessmentProtocolDirty() {
 function teamRomFromSetup(cfg) {
   return normalizeTeamRom({
     positions: cfg.positions,
-    challenge: cfg.challenge,
-    romStillOn: cfg.romStillOn,
-    romStill: cfg.romStill,
-    romDropOn: cfg.romDropOn,
-    romDrop: cfg.romDrop
+    romUpdateExerciseLimits: cfg.romUpdateExerciseLimits
   });
 }
 
@@ -236,12 +238,7 @@ function syncTeamRomEditor() {
     continuing: false,
     programLoad: null,
     forceEdited: false,
-    challenge: rom.challenge,
-    challengeFor: 'rom',
-    romStillOn: rom.romStillOn,
-    romStill: rom.romStill,
-    romDropOn: rom.romDropOn,
-    romDrop: rom.romDrop,
+    romUpdateExerciseLimits: rom.romUpdateExerciseLimits,
     romStart: 0,
     romMax: SETUP_MAX_TILT
   };
@@ -259,11 +256,7 @@ function ensureTeamRomEditor() {
 function persistTeamRomFromSetup(cfg = state.setup) {
   const rom = teamRomConfig();
   rom.positions = cfg.positions;
-  rom.challenge = cfg.challenge;
-  rom.romStillOn = cfg.romStillOn;
-  rom.romDropOn = cfg.romDropOn;
-  rom.romStill = cfg.romStill;
-  rom.romDrop = cfg.romDrop;
+  rom.romUpdateExerciseLimits = cfg.romUpdateExerciseLimits !== false;
   teamSettings().rom = normalizeTeamRom(rom);
 }
 
@@ -470,20 +463,16 @@ function openProtocolPositions(angle) {
 function teamAssessmentRomSessionPage() {
   const c = state.setup;
   const dirRow = `<div class="row"><span class="row-label" id="protocol-dir-label">Directions</span><div class="seg seg-row seg-2 segmented" role="group" aria-labelledby="protocol-dir-label">${protocolSegThumb()}${[4, 8].map(n => `<button type="button" id="setup-count-${n}" class="${c.positions === n ? 'active' : ''}" data-action="setup-positions" data-value="${n}" aria-pressed="${c.positions === n}">${n}</button>`).join('')}</div></div>`;
-  const still = c.romStillOn
-    ? setupNumericControl({id: 'setup-romStill', key: 'romStill', label: 'no movement seconds', current: c.romStill, unit: 's', min: 1, max: 5, step: 1})
-    : '<span class="protocol-mode-row-value">Off</span>';
-  const drop = c.romDropOn
-    ? setupNumericControl({id: 'setup-romDrop', key: 'romDrop', label: 'force drop percent', current: c.romDrop, unit: '%', min: 5, max: 50, step: 5})
-    : '<span class="protocol-mode-row-value">Off</span>';
-  const stillRow = `<div class="row"><label class="check-label"><input type="checkbox" id="setup-romStillOn" data-setup-toggle="romStillOn" ${c.romStillOn ? 'checked' : ''}><span><strong>No movement</strong><small>Stops after holding at limit</small></span></label>${still}</div>`;
-  const dropRow = `<div class="row"><label class="check-label"><input type="checkbox" id="setup-romDropOn" data-setup-toggle="romDropOn" ${c.romDropOn ? 'checked' : ''}><span><strong>Force drop</strong><small>Stops when push releases</small></span></label>${drop}</div>`;
-  const challenge = setupNumberField('challenge', 'Challenge weight', 'kg', 0.5, 5, 0.5);
-  return `<div class="protocol-session-stack protocol-editor-stack">${protocolGroupCard('Session', dirRow, {labelledBy: 'protocol-session-label'})}${protocolGroupCard('Force', `<input id="target-weight" type="hidden" value="${c.weight}">${challenge}`, {
-    className: 'protocol-force-group',
-    note: 'Light push needed before movement counts.',
-    noteId: 'force-note'
-  })}${protocolGroupCard('Finish the rep when', `${stillRow}${dropRow}`, {note: 'Either rule can end the movement. Manual stop is always available.'})}</div>`;
+  const updateLimits = c.romUpdateExerciseLimits !== false;
+  const limitsRow = `<div class="row"><label class="check-label"><input type="checkbox" id="setup-rom-update-limits" data-setup-toggle="romUpdateExerciseLimits" ${updateLimits ? 'checked' : ''}><span><strong>Update exercise limits</strong><small>After coach review, measured travel can update future session tilts.</small></span></label></div>`;
+  return `<div class="protocol-session-stack protocol-editor-stack">${protocolGroupCard('Session', dirRow, {
+    labelledBy: 'protocol-session-label',
+    note: 'Set start and max tilt for each direction in the preview.',
+    noteId: 'rom-limits-note'
+  })}${protocolGroupCard('After assessment', limitsRow, {
+    note: 'Measurements are always saved. Turn off when ROM is for tracking only.',
+    noteId: 'rom-update-limits-note'
+  })}</div>`;
 }
 
 function teamAssessmentEditorFormMarkup() {
@@ -507,7 +496,6 @@ function teamAssessmentChooserMarkup() {
   const hold = a.activeMode === 'strength'
     ? (a.holdStyle === 'endurance' ? 'Endurance' : `${a.holdSeconds}s timed`)
     : mode.name;
-  const romStops = [rom.romStillOn ? `Still ${rom.romStill}s` : '', rom.romDropOn ? `${rom.romDrop}% drop` : ''].filter(Boolean).join(' · ') || 'Manual stop';
   return `<div class="assessment-workspace assessment-workspace--chooser">
     <div class="assessment-chooser-cards">
       <button type="button" class="assessment-chooser-card assessment-chooser-card--protocol" data-action="assessment-open" data-tab="protocol">
@@ -541,8 +529,8 @@ function teamAssessmentChooserMarkup() {
         <div class="assessment-chooser-body">
           <div class="assessment-chooser-pills">
             <span class="assessment-pill">${rom.positions} directions</span>
-            <span class="assessment-pill assessment-pill--muted tabular">${rom.challenge} kg trigger</span>
-            <span class="assessment-pill assessment-pill--muted">${escapeHTML(romStops)}</span>
+            <span class="assessment-pill assessment-pill--muted">Range limits per direction</span>
+            <span class="assessment-pill assessment-pill--muted">${rom.romUpdateExerciseLimits !== false ? 'Updates exercise limits' : 'Measurements only'}</span>
           </div>
           <div class="assessment-chooser-radial">${assessmentChooserMiniRadial(rom.positions)}</div>
         </div>
@@ -884,7 +872,7 @@ function teamPreferencesBlocks() {
         `<label class="radio-row"><input type="radio" name="roster-policy" value="${value}" ${state.rosterPolicy === value ? 'checked' : ''}><span><strong>${label}</strong><small>${desc}</small></span></label>`
       ).join('')}
       <h2>Default station entry</h2>
-      <p class="directory-footnote">Member sign-in is one button; member code lives in that dialog. Choose which path gets the primary button after Lock.</p>
+      <p class="directory-footnote">Member sign-in opens the pairing screen; identity confirmation is on that screen if needed. Choose which path gets the primary button after Lock.</p>
       ${[['coach', 'Clinician access'], ['member', 'Member self-service']].map(([value, label]) =>
         `<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
       ).join('')}

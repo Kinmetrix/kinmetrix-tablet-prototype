@@ -100,6 +100,9 @@
  min-height:0;
  box-sizing:border-box;
 }
+.templates-layered-shell.member-shell.app-shell{
+ grid-template-columns:minmax(0,1fr);
+}
 .templates-layered-shell .shell-main{
  display:flex;flex-direction:column;
  background:var(--background);
@@ -292,6 +295,9 @@
 .templates-layered-shell main.help-article p{font-size:17px;line-height:1.55;margin:0 0 14px;color:var(--ink)}
 .templates-layered-shell main.workspace.member-workspace{
  max-width:none;margin:0;min-height:0;padding:0;background:transparent;
+}
+.templates-layered-shell.member-shell main.workspace.member-workspace>.settings-hub-pane{
+ overflow:hidden;padding:0;display:flex;flex-direction:column;
 }
 .templates-layered-shell main.team-overview.templates-hub.staff-single-pane{
  min-height:0;gap:0;

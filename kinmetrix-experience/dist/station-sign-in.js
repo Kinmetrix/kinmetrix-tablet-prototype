@@ -43,6 +43,31 @@ function stationSignInDeepLink(token) {
   return `https://app.kinmetrix.com/station/pair?token=${token}`;
 }
 
+const STATION_SIGN_IN_DOB_FIXTURES = {
+  morgan: { month: '03', day: '15', year: '1992', id: 'alex' },
+  thompson: { month: '07', day: '22', year: '1998', id: 'maya' },
+  kim: { month: '05', day: '10', year: '1995', id: 'daniel' },
+};
+
+function stationSignInPad2(value) {
+  return String(value ?? '').replace(/\D/g, '').padStart(2, '0').slice(-2);
+}
+
+function stationSignInNormalizeYear(value) {
+  return String(value ?? '').replace(/\D/g, '').slice(0, 4);
+}
+
+function stationSignInResolveMemberByDob(lastName, month, day, year) {
+  const key = String(lastName ?? '').trim().toLowerCase();
+  const fixture = STATION_SIGN_IN_DOB_FIXTURES[key];
+  if (!fixture) return null;
+  const m = stationSignInPad2(month);
+  const d = stationSignInPad2(day);
+  const y = stationSignInNormalizeYear(year);
+  if (m === fixture.month && d === fixture.day && y === fixture.year) return fixture.id;
+  return null;
+}
+
 function stationSignInQrSvg() {
   const size = stationSignInQrMatrix.length;
   const rects = [];
@@ -54,9 +79,90 @@ function stationSignInQrSvg() {
   return `<svg class="station-sign-in-qr-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code for Kinmetrix app station sign-in" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects.join('')}</svg>`;
 }
 
-function stationSignInScanMarkup(overlay) {
-  const token = overlay?.pairToken || stationSignInPairToken();
+function stationSignInQrColumn(signIn) {
+  const token = signIn?.pairToken || stationSignInPairToken();
   const label = stationSignInPairLabel(token);
-  if (overlay) overlay.pairToken = token;
-  return `<div class="station-sign-in-scan" role="group" aria-labelledby="station-sign-in-scan-title"><p id="station-sign-in-scan-title" class="station-sign-in-scan-title">Scan with the Kinmetrix app</p><div class="station-sign-in-qr"><div class="station-sign-in-qr-canvas">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark" src="assets/kinmetrix-mark-black.svg" width="60" height="60" alt=""></div></div><p class="station-sign-in-pair">Station code <strong>${escapeHTML(label)}</strong></p><p class="station-sign-in-hint">Point your phone camera at the code. The app confirms your identity and unlocks this station.</p></div>`;
+  if (signIn) signIn.pairToken = token;
+  return `<div class="station-sign-in-pair-qr">
+  <div class="station-sign-in-qr">
+    <div class="station-sign-in-qr-canvas">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark" src="assets/kinmetrix-mark-black.svg" width="60" height="60" alt=""></div>
+  </div>
+  <p class="station-sign-in-pair">Station code</p>
+  <p class="station-sign-in-code-pill" aria-label="Station code ${escapeHTML(label)}">${escapeHTML(label)}</p>
+  <p class="station-sign-in-hint">Point your phone camera at the code. The app confirms your identity and unlocks this station.</p>
+  <p class="station-sign-in-hint station-sign-in-hint-secondary">You can also enter the station code in the app if you can’t scan.</p>
+  <button type="button" class="text-button" data-action="member-signin-phone-ready">${icon('phone', 'icon-sm')} Already opened this on your phone?</button>
+</div>`;
+}
+
+function stationSignInScanChipMarkup() {
+  return `<button type="button" class="station-sign-in-scan-chip" data-action="member-signin-use-scan" aria-label="Scan with the Kinmetrix app">
+    <span class="station-sign-in-scan-chip-visual" aria-hidden="true">
+      <span class="station-sign-in-qr station-sign-in-scan-chip-tile"><span class="station-sign-in-qr-canvas station-sign-in-scan-chip-canvas">${stationSignInQrSvg()}<img class="station-sign-in-qr-mark station-sign-in-scan-chip-mark" src="assets/kinmetrix-mark-black.svg" width="26" height="26" alt=""></span></span>
+    </span>
+    <span class="station-sign-in-scan-chip-label">Scan with the Kinmetrix app</span>
+  </button>`;
+}
+
+function stationSignInScanMarkup(signIn) {
+  return `<div class="station-sign-in-scan station-sign-in-pair-grid" role="group" aria-labelledby="station-sign-in-pair-heading">
+  <div class="station-sign-in-pair-copy">
+    <h2 id="station-sign-in-pair-heading" class="station-sign-in-pair-heading">Pair with the Kinmetrix app</h2>
+    <p class="station-sign-in-hint station-sign-in-pair-lede">Open the Kinmetrix app on your phone and scan the code, or enter the station code in the app.</p>
+    <button type="button" class="text-button" data-action="member-signin-use-identity">${icon('user', 'icon-sm')} Use name and date of birth</button>
+  </div>
+  ${stationSignInQrColumn(signIn)}
+</div>`;
+}
+
+function stationSignInWaitingMarkup() {
+  return `<div class="station-sign-in-waiting" role="status" aria-live="polite">
+    <div class="station-sign-in-spinner" aria-hidden="true"></div>
+    <h2 class="station-sign-in-state-title">Waiting for your phone</h2>
+    <p class="station-sign-in-hint">Finish sign-in in the Kinmetrix app. This screen updates when you’re connected.</p>
+  </div>`;
+}
+
+function stationSignInSuccessMarkup() {
+  return `<div class="station-sign-in-success" role="status" aria-live="polite">
+    <div class="station-sign-in-success-icon" aria-hidden="true">${icon('check')}</div>
+    <h2 class="station-sign-in-state-title">You’re signed in</h2>
+    <p class="station-sign-in-hint">Opening your workspace…</p>
+  </div>`;
+}
+
+function stationSignInIdentityMarkup() {
+  return `<div class="station-sign-in-identity-shell"><form class="station-sign-in-identity" id="station-sign-in-identity-form" autocomplete="off" role="group" aria-labelledby="station-sign-in-identity-title">
+    <h2 id="station-sign-in-identity-title" class="station-sign-in-state-title station-sign-in-identity-title">Find your record</h2>
+    <p class="station-sign-in-hint">Enter the last name and date of birth on file.</p>
+    <label class="field-label" for="member-last">Last name</label>
+    <input id="member-last" name="lastName" type="text" spellcheck="false" maxlength="40" autocomplete="family-name">
+    <fieldset class="station-sign-in-dob">
+      <legend class="field-label">Date of birth</legend>
+      <div class="station-sign-in-dob-row">
+        <label class="station-sign-in-dob-field" for="dob-month">
+          <span class="sr-only">Month</span>
+          <input id="dob-month" name="month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month" autocomplete="bday-month">
+        </label>
+        <label class="station-sign-in-dob-field" for="dob-day">
+          <span class="sr-only">Day</span>
+          <input id="dob-day" name="day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day" autocomplete="bday-day">
+        </label>
+        <label class="station-sign-in-dob-field station-sign-in-dob-year" for="dob-year">
+          <span class="sr-only">Year</span>
+          <input id="dob-year" name="year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year" autocomplete="bday-year">
+        </label>
+      </div>
+    </fieldset>
+    <div id="auth-error" class="form-error" role="alert"></div>
+    <div class="button-row">${button('Continue', 'confirm-member-identity', 'primary')}</div>
+  </form>${stationSignInScanChipMarkup()}</div>`;
+}
+
+function stationSignInStepContent(signIn) {
+  if (!signIn) return '';
+  if (signIn.step === 'waiting') return stationSignInWaitingMarkup();
+  if (signIn.step === 'success') return stationSignInSuccessMarkup();
+  if (signIn.step === 'identity') return stationSignInIdentityMarkup();
+  return stationSignInScanMarkup(signIn);
 }

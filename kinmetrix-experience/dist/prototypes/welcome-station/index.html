@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northside · Shared station</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../welcome-landing/landing.css">
+  <link rel="stylesheet" href="station.css">
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+  <script src="../../station-sign-in.js"></script>
+  <script src="../welcome-landing/shared.js"></script>
+  <script src="station.js"></script>
+  <script src="harness.js"></script>
+</body>
+</html>

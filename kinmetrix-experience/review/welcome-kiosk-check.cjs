@@ -74,8 +74,9 @@ function staffEntryCount(html) {
 state.defaultEntry = 'member';
 const memberFirst = welcomeView();
 assert.equal(staffEntryCount(memberFirst), 1, 'member default: exactly one clinician control');
-assert.match(memberFirst, /class="button primary"[^>]*data-action="phone-entry"/);
-assert.doesNotMatch(memberFirst, /class="button primary"[^>]*data-action="staff-entry"/);
+assert.match(memberFirst, /welcome-sign-in-cta/);
+assert.ok(memberFirst.includes('button primary welcome-sign-in-cta'));
+assert.ok(!/<button[^>]*primary[^>]*data-action="staff-entry"/.test(memberFirst));
 assert.ok(!memberFirst.includes('data-action="code-entry"'), 'member code is not a welcome button');
 assert.match(memberFirst, /data-action="phone-entry"/);
 assert.ok(!memberFirst.includes('member-welcome'), 'welcome must not toggle member-welcome');
@@ -87,8 +88,9 @@ assert.ok(
 state.defaultEntry = 'coach';
 const coachFirst = welcomeView();
 assert.equal(staffEntryCount(coachFirst), 1, 'coach default: exactly one clinician control');
-assert.match(coachFirst, /class="button primary"[^>]*data-action="staff-entry"/);
-assert.doesNotMatch(coachFirst, /class="button primary"[^>]*data-action="phone-entry"/);
+assert.match(coachFirst, /staff-door/);
+assert.ok(/<button[^>]*primary[^>]*data-action="staff-entry"/.test(coachFirst));
+assert.ok(!coachFirst.includes('button primary welcome-sign-in-cta'));
 assert.ok(coachFirst.includes('data-action="phone-entry"'), 'coach desk still offers member sign-in');
 
 const fresh = initialState();
@@ -100,8 +102,10 @@ console.log('welcome-kiosk-check: ok');
 );
 
 const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-assert.match(appSource, /member-signin-use-code/);
-assert.match(appSource, /memberStep==='code'/);
-assert.doesNotMatch(appSource, /o\.type==='member-code'/);
-assert.match(appSource, /stationSignInScanMarkup/);
+assert.match(appSource, /memberSignInView/);
+assert.match(appSource, /nav==='member-sign-in'/);
+assert.match(appSource, /stationSignInStepContent/);
+assert.doesNotMatch(appSource, /type==='phone'/);
 assert.match(fs.readFileSync(path.join(root, 'station-sign-in.js'), 'utf8'), /app\.kinmetrix\.com\/station\/pair/);
+assert.match(fs.readFileSync(path.join(root, 'station-sign-in.js'), 'utf8'), /station-sign-in-pair-grid/);
+assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /welcome-landing/);

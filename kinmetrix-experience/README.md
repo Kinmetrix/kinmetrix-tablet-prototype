@@ -16,10 +16,10 @@ User-visible copy is product-ready (no demo/prototype labels); stub behavior is 
 
 For internal testing (not shown in the UI):
 
-- Clinician PINs: Sam **1111**, Jordan **2222**, clinic admin Casey **9999**
-- Member code at the station: **2468** (opens Alex Morgan’s workspace)
-- **Member sign-in** shows a **scan-to-pair** QR (illustrative) and station code; the encoded link is `https://app.kinmetrix.com/station/pair?token=…` (not live). **Continue** on the scan step signs in as Alex for demos; **member code** is still available in the dialog.
-- **Lock** returns to a welcome card with **member sign-in** as the primary path (phone verify) and **Clinician access** secondary. **Member code** is inside the phone dialog (“Use a member code instead”). Fresh stations default to **Member self-service**. Casey can set **Default station entry** to clinician-first on coach desks (member sign-in stays one secondary button).
+- **Clinician access**: pick Sam, Jordan, or clinic admin Casey, enter any four-digit PIN, then continue.
+- **Member sign-in**: **Use name and date of birth** on the pairing screen, or scan in the app. Fixture matches (last name, DOB): Morgan **03/15/1992** → Alex; Thompson **07/22/1998** → Maya; Kim **05/10/1995** → Daniel. Wrong combos show *No matching member. Check the name and date.*
+- **Scan with the Kinmetrix app** opens illustrative QR and station code; encoded link `https://app.kinmetrix.com/station/pair?token=…` is not live. **Already opened this on your phone?** moves through waiting → signed in as Alex Morgan.
+- **Lock** returns to the welcome card: **Member sign-in** primary and **Clinician access** secondary (or reversed when **Default station entry** is clinician-first). Fresh stations default to **Member self-service**.
 
 ## iPad canvas on the web
 
@@ -47,17 +47,17 @@ Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance
 - Overview shows the latest result. History and Programs have their own member tabs. Continue program and New sit in the member header; Profile holds personal details and working settings.
 - Start an assessment or session, review settings, then begin. The mode picker explains each assessment or session option.
 - On **Isometric**, try **Timed** and **Endurance** hold styles in setup. Try **Range of motion** (detected or manual completion) and **Eccentric** as separate modes in the shared flow.
-- Use **Guided view** during a session. Coach takeover requires a clinician PIN.
+- Use **Guided view** during a session. Coach takeover asks which clinician is taking over.
 - **Complete session** during live work finishes remaining reps and opens the report. ROM settings stay pending until a coach reviews and applies them.
 - Reports switch between force, stability, and paired symmetry on one large radial. Tap an angle for direction details, then explore its reps. Separate views hold the full direction table, history, and session notes. **Export** groups PDF / Print and CSV, with kg/lb/N and a chart-orientation preview. Email is labeled Coming soon. PDF includes all sections; CSV exports session measurements.
 - Session history has compact radar previews: solid session measure, dotted stability, forward at top. Tap any row to open its report. Matching measures share a scale; incomplete sessions show a placeholder.
 - In a report, **Explore reps** opens angle → compare reps → inspect a rep. Toggle traces, switch angles on the radial, and drag across the chart or use the time slider for exact samples. Isometric examples expose the stable window and all six detail metrics; print and CSV retain those values.
 - Profile shows height, body weight, handedness, activity level, activity/sport, and goals. Clinicians can Edit, Save, or Cancel; members have a read-only view. These edits and drafts remain in browser memory, separate from assessed limits and session target force.
 - Use Ella to explore a first assessment without a baseline.
-- Switch clinicians: Sam **1111**, Jordan **2222**, clinic admin Casey **9999**. Casey can configure roster scope and default entry.
+- Switch clinicians from the sidebar avatar: Sam, Jordan, or clinic admin Casey. Casey can configure roster scope and default entry.
 - Use **Lock** to return to the station sign-in screen (unified welcome; see **Station demo credentials**).
 
-- Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. **Isometric · Endurance** and **Range of motion** have **Finish the rep when** rules; Eccentric has speed and a force cap. Live reps end by those rules (simulated). Every mode has a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.
+- Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. **Range of motion** team defaults are **directions**, **range limits**, and optional **Update exercise limits** (coach review after assessment; off = measurements only). Rep end logic is device-side (simulated). **Isometric · Endurance** has release rules; Eccentric has speed and a force cap. Other modes have a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.
 
 ## Boundaries
 

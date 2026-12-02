@@ -1,0 +1,204 @@
+.desk {
+  box-sizing: border-box;
+  width: 1180px;
+  height: 820px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+  font-family: Geist, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.desk *,
+.desk *::before,
+.desk *::after {
+  box-sizing: border-box;
+}
+
+.desk h1,
+.desk h2,
+.desk p {
+  margin: 0;
+}
+
+.desk-nameplate,
+.desk-lip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 0 0 auto;
+  padding: 24px;
+  background: var(--secondary);
+}
+
+.desk-nameplate {
+  border-bottom: 1px solid var(--border);
+}
+
+.desk-lip {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+}
+
+.desk-team {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 160px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.desk-id {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.desk-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.desk-kind {
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.desk-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.desk-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--status-online);
+}
+
+.desk-clock {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.desk-counter {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px;
+}
+
+.desk-action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+  width: min(480px, 100%);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--background);
+}
+
+.desk-lead {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.desk-logo {
+  display: block;
+  width: 160px;
+  height: auto;
+}
+
+.desk .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desk .btn-block {
+  width: 100%;
+}
+
+.desk .btn-primary {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.desk .btn-primary:hover {
+  filter: brightness(0.97);
+}
+
+.desk .btn-outline {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.desk .btn-outline:hover {
+  background: var(--background);
+}
+
+.desk .btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.desk .icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}

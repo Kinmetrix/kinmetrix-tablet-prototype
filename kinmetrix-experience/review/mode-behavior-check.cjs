@@ -70,6 +70,14 @@ for(const type of ['rom',{type:'strength',holdStyle:'endurance'},'eccentric','is
   state.setup.type='isokinetic';assert.equal(setupTilt(0).source,'Coach applied');
   const csv=modeExportRows(r,{unit:'kg'});
   assert.ok(csv.some(row=>row.includes('Measured maximum (degrees)')));
+  teamSettings().rom.romUpdateExerciseLimits=false;
+  r.applied=false;delete r.appliedPercent;
+  const profileAfter=JSON.stringify(profile());
+  state.overlay={type:'mode-rom-limits',recordId:r.id,percent:80,confirmed:true};
+  applyModeROMWorking();
+  assert.equal(JSON.stringify(profile()),profileAfter,'ROM apply blocked when team tracking-only');
+  assert.ok(modeReportView(r).includes('Tracking only'));
+  teamSettings().rom.romUpdateExerciseLimits=true;
  }
  if(setupType==='strength'&&holdStyle==='endurance')assert.ok(data.duration>0);
  if(setupType==='eccentric')assert.ok(data.directions.every(d=>d.reps.every(rep=>rep.startTilt>rep.endTilt)));
