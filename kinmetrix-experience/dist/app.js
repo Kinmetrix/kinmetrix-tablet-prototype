@@ -97,6 +97,37 @@ function backNavButton(label, action, attrs = '', extraClass = '') {
   const cls = ['back', 'press', extraClass].filter(Boolean).join(' ');
   return `<button type="button" class="${cls}" data-action="${action}" ${attrs}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>${escapeHTML(label)}</span></button>`;
 }
+// A consistent, shallow navigation row above page identity and actions.
+function breadcrumbBar(items){
+ return `<nav class="page-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map((item,index)=>`<li>${index?`<span class="breadcrumb-separator" aria-hidden="true">${icon('chevron','icon-sm')}</span>`:''}${item.action?`<button type="button" class="breadcrumb-link" data-action="${item.action}" ${item.attrs||''}>${escapeHTML(item.label)}</button>`:`<span class="breadcrumb-current" aria-current="page">${escapeHTML(item.label)}</span>`}</li>`).join('')}</ol></nav>`;
+}
+function memberBreadcrumbRoot(){
+ if(state.actor!=='coach'||state.guided)return [];
+ const label=state.memberOrigin==='roster'?'Roster':state.memberOrigin==='pulse'?'Pulse':['settings','team','programs'].includes(state.memberOrigin)?'Settings':'Find';
+ return [{label,action:'breadcrumb-directory'}];
+}
+function memberBreadcrumbs(){
+ const tab=['history','programs','profile'].includes(state.tab)?state.tab:'overview';
+ return breadcrumbBar([...memberBreadcrumbRoot(),{label:person().name,action:'breadcrumb-member'}, {label:tab[0].toUpperCase()+tab.slice(1)}]);
+}
+function sessionBreadcrumbs(){
+ if(state.stage==='live')return '';
+ const items=[...memberBreadcrumbRoot(),{label:person().name,action:'breadcrumb-member'}];
+ if(state.stage==='setup')items.push({label:'Session setup'});
+ else{
+  const tab=['history','programs'].includes(state.reportReturnTab)?state.reportReturnTab:'overview';
+  items.push({label:tab[0].toUpperCase()+tab.slice(1),action:'breadcrumb-member',attrs:`data-tab="${tab}"`});
+  if(state.stage==='session-plan')items.push({label:'Report',action:'leave-session-plan'},{label:'Session plan'});
+  else if(state.result&&reportState().page==='reps')items.push({label:'Report',action:'rep-back'},{label:'Repetitions'});
+  else items.push({label:'Report'});
+ }
+ return breadcrumbBar(items);
+}
+function breadcrumbMember(tab='overview'){
+ if(state.stage==='live'||!person())return;
+ state.stage=null;state.nav='people';state.tab=['history','programs','profile'].includes(tab)?tab:'overview';state.overlay=null;state.guided=false;render();window.scrollTo(0,0);
+ $('.member-chrome-head h1')?.focus({preventScroll:true});
+}
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500);}
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}clearStationSignInTimers();}
 function clearStationSignInTimers(){const s=state.stationSignIn;if(!s)return;if(s.pollTimer){clearTimeout(s.pollTimer);s.pollTimer=null;}if(s.successTimer){clearTimeout(s.successTimer);s.successTimer=null;}s.successScheduled=false;}
@@ -247,7 +278,7 @@ function finderHeadingMarkup(pending,prompt){
  return `<div class="finder-heading"><div class="finder-brand">${finderTeamMark()}</div><p>${prompt}</p></div>`;
 }
 function globalFindView(){const pending=state.pendingSetup,prompt=pending?`Choose who will use ${protocols[pending.type].name.toLowerCase()} ${pending.purpose==='assessment'?'assessment':'session'}.`:'Search the workspace.';const model=globalFindModel();const idle=!state.search.trim();const status=model.label?`<span id="finder-status" role="status" aria-live="polite">${model.label}</span>`:'';const cancelPending=pending?`<button class="text-button" data-action="cancel-pending-protocol">Cancel protocol selection</button>`:'';const finderTools=[status,cancelPending].filter(Boolean).join('');const toolsMarkup=finderTools?`<div class="finder-tools">${finderTools}</div>`:'';return `<main class="people-finder templates-hub staff-single-pane"><div class="settings-hub-pane ${idle?'is-finder-idle':'is-finder-active'}" aria-label="Find"><section class="finder-content">${finderHeadingMarkup(pending,prompt)}<label class="sr-only" for="roster-search">Search clinic</label><div class="search-wrap finder-search">${icon('search')}<input id="roster-search" type="search" placeholder="Members, templates, settings, docs…" value="${escapeHTML(state.search)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-controls="global-find-results"><button class="icon-button finder-clear" data-action="clear-people-search" aria-label="Clear search" ${state.search?'':'hidden'}>${icon('close')}</button></div>${toolsMarkup}<div id="global-find-results">${globalFindRows()}</div></section></div></main>`;}
-function helpArticleView(){return `<main class="people-finder help-article templates-hub staff-single-pane"><div class="settings-hub-pane" aria-label="${escapeHTML(HELP_ARTICLE.title)}"><article class="help-article-sheet">${backNavButton('Find', 'close-help-article', 'aria-label="Back to Find"', 'help-article-back')}<h1>${escapeHTML(HELP_ARTICLE.title)}</h1>${HELP_ARTICLE.paragraphs.map(paragraph=>`<p>${escapeHTML(paragraph)}</p>`).join('')}</article></div></main>`;}
+function helpArticleView(){return `<main class="people-finder help-article templates-hub staff-single-pane"><div class="settings-hub-pane" aria-label="${escapeHTML(HELP_ARTICLE.title)}"><article class="help-article-sheet">${breadcrumbBar([{label:'Find',action:'close-help-article'},{label:HELP_ARTICLE.title}])}<h1>${escapeHTML(HELP_ARTICLE.title)}</h1>${HELP_ARTICLE.paragraphs.map(paragraph=>`<p>${escapeHTML(paragraph)}</p>`).join('')}</article></div></main>`;}
 function showMemberProgress(){state.nav='people';state.tab='overview';state.search='';state.helpArticle=false;render();window.scrollTo(0,0);}
 function showGlobalFind(){if(state.actor==='member'){showMemberProgress();return;}state.nav='find';state.memberOrigin='find';state.search='';state.helpArticle=false;state.personId=null;render();window.scrollTo(0,0);}
 function showPeopleFinder(){showGlobalFind();}
@@ -282,7 +313,7 @@ function beginSetup(purpose='assessment',type='strength',continuing=false){
  }
  state.overlay=null;initializeProgramTargets(program);render();window.scrollTo(0,0);
 }
-function sessionView(){if(state.stage==='session-plan')return sessionPlanView();const p=person();return `<div class="session-page stage-${state.stage} ${state.guided?'guided':''}"><header class="session-header"><div class="session-person">${state.stage==='setup'?backNavButton('Member', 'leave-setup', 'aria-label="Back to member"'):''}${state.stage==='live'?avatar(p):photoAvatar(p)}<div><strong>${escapeHTML(p.name)}</strong><small>${state.guided?'Guided member view':state.stage==='review'?'Session results':'With '+clinician().name}</small></div></div><div class="button-row">${state.stage==='live'?button(state.guided?'Coach controls':icon('user','icon-sm')+' Guided view','toggle-guided','small-button'):state.stage==='review'?(state.guided?button('Coach controls','toggle-guided','small-button'):''):`<span class="station-indicator"><span class="status-dot ${state.deviceReady?'':'offline'}"></span>${state.deviceReady?'Device ready':'Device unavailable'}</span>`}</div></header>${state.stage==='live'?`<div class="session-progress" role="progressbar" aria-label="Session completion" aria-valuemin="0" aria-valuemax="${state.session.total}" aria-valuenow="${state.session.completed.length}"><span style="width:${state.session.completed.length/state.session.total*100}%"></span></div>`:''}<main class="session-content">${state.stage==='setup'?setupView():state.stage==='live'?liveView():reviewView()}</main></div>`;}
+function sessionView(){if(state.stage==='session-plan')return sessionPlanView();const p=person();return `<div class="session-page stage-${state.stage} ${state.guided?'guided':''}">${sessionBreadcrumbs()}<header class="session-header"><div class="session-person">${state.stage==='live'?avatar(p):photoAvatar(p)}<div><strong>${escapeHTML(p.name)}</strong><small>${state.guided?'Guided member view':state.stage==='review'?'Session results':'With '+clinician().name}</small></div></div><div class="button-row">${state.stage==='live'?button(state.guided?'Coach controls':icon('user','icon-sm')+' Guided view','toggle-guided','small-button'):state.stage==='review'?(state.guided?button('Coach controls','toggle-guided','small-button'):''):`<span class="station-indicator"><span class="status-dot ${state.deviceReady?'':'offline'}"></span>${state.deviceReady?'Device ready':'Device unavailable'}</span>`}</div></header>${state.stage==='live'?`<div class="session-progress" role="progressbar" aria-label="Session completion" aria-valuemin="0" aria-valuemax="${state.session.total}" aria-valuenow="${state.session.completed.length}"><span style="width:${state.session.completed.length/state.session.total*100}%"></span></div>`:''}<main class="session-content">${state.stage==='setup'?setupView():state.stage==='live'?liveView():reviewView()}</main></div>`;}
 
 function liveView(){
  if(isMovementMode(state.setup.type))return modeLiveView();const s=state.session,pr=protocols[state.setup.type],angle=s.angles[Math.floor(s.completed.length/state.setup.reps)]??s.angles.at(-1),rep=s.completed.length%state.setup.reps+1,completedAngles=s.angles.filter((a,i)=>s.completed.length>=(i+1)*state.setup.reps),last=s.completed.at(-1),rest=s.phase==='rest';
@@ -379,6 +410,8 @@ const actions={
  'global-find-open':openGlobalFindTarget,
  'select-person':el=>openDirectoryPerson(el.dataset.id,'find'),
  'show-roster':()=>returnToDirectory(),
+ 'breadcrumb-member':el=>breadcrumbMember(el.dataset.tab),
+ 'breadcrumb-directory':()=>{if(state.actor!=='coach'||state.guided||state.stage==='live')return;state.stage=null;state.overlay=null;returnToDirectory();},
  'clear-people-search':()=>{state.search='';$('#roster-search').value='';updatePeopleResults();$('#roster-search').focus();},
  'cancel-pending-protocol':()=>{state.pendingSetup=null;render();},
  'member-tab':el=>{if(!['overview','history','programs','profile'].includes(el.dataset.tab))return;if((el.dataset.tab==='history'||el.dataset.tab==='programs')&&!memberHasSessionData())return;state.tab=el.dataset.tab;render();window.scrollTo(0,0);$(`[data-action="member-tab"][data-tab="${state.tab}"]`)?.focus({preventScroll:true});},

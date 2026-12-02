@@ -130,7 +130,7 @@ components:
 
 This is a shared landscape iPad station, drawn as a shadcn/ui product console, not as iOS Settings. Surfaces are white cards with a hairline border. Type is Geist. Actions are near-black filled buttons, outline buttons, and ghost buttons. Floating choices are popovers and sheets. The kit is closed: new screens compose these parts and do not invent a ninth control.
 
-The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`, or breadcrumbs. Pulse radials, mode-picker renders, and live session canvases stay custom, but they sit on Card surfaces and use the chart tokens.
+The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`. Pulse radials, mode-picker renders, and live session canvases stay custom, but they sit on Card surfaces and use the chart tokens.
 
 **Key Characteristics:**
 
@@ -166,7 +166,7 @@ Semantic shadcn pairs. Light values live on `:root`. Dark values override the sa
 ### Tertiary
 
 - **Charts** `chart-1` … `chart-5`: Pulse, reports, and radials. Do not use primary ink as a plot color.
-- **Analysis types** (`--km-assessment-*`, `--km-session-*`, `--km-program-*`): match KinmetrixApp `ANALYSIS_THEME_TOKEN` — cyan, aquamarine, grape. Use on template library cards and analysis chrome only.
+- **Analysis types** (`--km-assessment-*`, `--km-session-*`, `--km-program-*`): match KinmetrixApp `ANALYSIS_THEME_TOKEN` — cyan, aquamarine, grape. Use on template library cards and analysis chrome only. Settings hub cards and icons are neutral; colour there is reserved for device status.
 
 Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch(0.205 0 0)`, primary `oklch(0.922 0 0)`, borders `oklch(1 0 0 / 10%)`.
 
@@ -204,7 +204,7 @@ Spacing is a **4px grid**. Default inner gaps: **8 / 12 / 16**. Section stacks u
 
 Settings is a **grid of equal Cards** (icon, title, status, chevron). Protocol is a **Card of value rows**, not a form of gray chips. Pulse is **three KPI Cards** in a row; the selected tile reveals **one chart and one list** in the same pane.
 
-One level of drill-in uses a ghost Back button in the pane header. No breadcrumbs.
+Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets; the current location is plain text. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail.
 
 ## Elevation & Depth
 
@@ -285,6 +285,10 @@ Custom plot on Card. One series for the selected KPI. Matching list under the ch
 
 - **Don't** add Apple grouped-list chrome, blue Back tints, or San Francisco as the design face.
 - **Don't** put a gray fill on a tappable row or period control at rest.
-- **Don't** use native `<select>`, breadcrumbs, or a ninth control invented in the feature file.
+- **Don't** use native `<select>` or an undocumented control invented in the feature file.
 - **Don't** restyle one screen with leftover `--page` / `--ink` / `--soft` tokens.
 - **Don't** drop shadcn/React into this vanilla `dist/` app as a side effect of matching the look. Match tokens and parts in CSS. A React rebuild is a separate decision.
+
+### Breadcrumb
+
+A separate 44px row above the page header, using `--background`, `--muted-foreground`, `--foreground`, and a 1px `--border` divider. Use an ordered list in `nav[aria-label="Breadcrumb"]`, small chevron separators, and `aria-current="page"` on the last item. Below the breadcrumb, place identity and linked program context on the left, with New and Continue program on the right. Tabs occupy their own row beneath the identity header. Keep these actions in the same location across Overview, History, Programs, and Profile; do not add a bottom session-action bar.

@@ -23,7 +23,8 @@ function openDirectoryPerson(id,origin='find',tab='overview'){
  render();window.scrollTo(0,0);return true;
 }
 function returnToDirectory(){
- if(state.memberOrigin==='programs'||state.memberOrigin==='team')visitTeamHub(directoryUI().programs.library||'assessments');
+ if(state.memberOrigin==='settings')visitTeamHub(null);
+ else if(state.memberOrigin==='programs'||state.memberOrigin==='team')visitTeamHub(directoryUI().programs.library||'assessments');
  else if(['pulse','roster'].includes(state.memberOrigin))visitDirectory(state.memberOrigin,true);
  else showGlobalFind();
 }

@@ -333,31 +333,18 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .session-plan-page{padding-top:12px}
 
 .team-hub-sections{display:grid;gap:28px;margin-top:0}
-.settings-hub-sections{display:flex;flex-direction:column;gap:22px;width:100%;margin-top:4px}
-.settings-hub-section-title{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted-foreground);line-height:1.3}
 .settings-hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
-.settings-hub-section--station .settings-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings-hub-directory{margin-top:8px;grid-auto-rows:1fr}
 .settings-hub-card{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-width:0;padding:16px;border:1px solid var(--border);border-radius:0.875rem;background:var(--card);color:var(--card-foreground);text-align:left;cursor:pointer;min-height:88px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:border-color .16s ease,background .16s ease,transform .14s ease}
-.settings-hub-card:hover:not(.settings-hub-card--assessments):not(.settings-hub-card--sessions):not(.settings-hub-card--programs){background:var(--accent)}
+.settings-hub-card:hover{background:var(--accent)}
 .settings-hub-card:active{transform:scale(0.97)}
-.settings-hub-card-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:0.5rem;background:var(--secondary);color:var(--secondary-foreground);flex-shrink:0}
-.settings-hub-card--assessments{border-color:var(--km-assessment-border);background:linear-gradient(165deg,var(--km-assessment-fill) 0%,var(--card) 55%)}
-.settings-hub-card--assessments .settings-hub-card-icon{background:var(--km-assessment-accent);color:#fff}
-.settings-hub-card--sessions{border-color:var(--km-session-border);background:linear-gradient(165deg,var(--km-session-fill) 0%,var(--card) 55%)}
-.settings-hub-card--sessions .settings-hub-card-icon{background:var(--km-session-accent);color:#fff}
-.settings-hub-card--programs{border-color:var(--km-program-border);background:linear-gradient(165deg,var(--km-program-fill) 0%,var(--card) 55%)}
-.settings-hub-card--programs .settings-hub-card-icon{background:var(--km-program-accent);color:#fff}
-.settings-hub-card--assessments:hover{background:linear-gradient(165deg,var(--km-assessment-fill-hover) 0%,var(--accent) 55%)}
-.settings-hub-card--sessions:hover{background:linear-gradient(165deg,var(--km-session-fill-hover) 0%,var(--accent) 55%)}
-.settings-hub-card--programs:hover{background:linear-gradient(165deg,var(--km-program-fill-hover) 0%,var(--accent) 55%)}
-.settings-hub-card--onboarding .settings-hub-card-icon{background:#b45309;color:#fff}
-.settings-hub-card--waiver .settings-hub-card-icon{background:#7c5c2b;color:#fff}
-.settings-hub-card--device .settings-hub-card-icon{background:var(--status-online);color:#fff}
-.settings-hub-card--preferences .settings-hub-card-icon{background:#4b5563;color:#fff}
-.settings-hub-card--clinic .settings-hub-card-icon{background:var(--primary);color:var(--primary-foreground)}
+.settings-hub-card-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:var(--foreground);flex-shrink:0}
+.settings-hub-device-status{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--muted-foreground)}
+.settings-hub-device-status .status-dot{background:var(--status-online)}
+.settings-hub-device-status .status-dot.offline{background:var(--destructive)}
 .settings-hub-card-body{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .settings-hub-card strong{font-size:1.0625rem;font-weight:600;line-height:1.3}
-.settings-hub-card small{font-size:0.8125rem;font-weight:500;color:var(--muted-foreground);line-height:1.3}
+.settings-hub-card small{font-size:0.875rem;font-weight:400;color:var(--muted-foreground);line-height:1.3}
 .settings-hub-card>.icon-sm{flex-shrink:0;color:var(--muted-foreground)}
 .team-hub-library-tile,.team-hub-policy-chip{display:none}
 .team-hub-card-grid{margin:0}

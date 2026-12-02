@@ -69,10 +69,10 @@ function sessionPlanView() {
   const template = sessionPlanTemplate(draft.templateId);
   const loads = sessionPlanLoads(record);
   const unit = teamSettings().forceUnit;
-  return `<div class="session-page stage-session-plan">
+  return `<div class="session-page stage-session-plan">${sessionBreadcrumbs()}
     <header class="session-header">
       <div class="session-person">
-        ${backNavButton('Report', 'leave-session-plan', 'aria-label="Back to report"')}
+
         ${photoAvatar(member)}
         <div><strong>${escapeHTML(member.name)}</strong><small>Session plan</small></div>
       </div>
