@@ -23,6 +23,6 @@ body{padding-bottom:var(--prototype-footer-height)}
 .sidebar .nav-button.wordmark-button .brand-text{display:none}
 .wordmark-glyph-wrap .brand-mark{width:28px;height:28px;flex:0 0 28px;border-radius:6px;object-fit:contain}
 .wordmark .brand-mark{width:32px;height:32px;flex:0 0 32px;aspect-ratio:1/1;display:block;object-fit:contain;object-position:center;transform:none;border:0;border-radius:4px}
-.wordmark img.brand-mark{background:none}
+.wordmark img.brand-mark{background:#fff}
 .wordmark span.brand-mark{background:var(--ink);-webkit-mask:var(--brand-mark-url,url("assets/kinmetrix.svg")) center/contain no-repeat;mask:var(--brand-mark-url,url("assets/kinmetrix.svg")) center/contain no-repeat}
 .wordmark .brand-mark::before,.wordmark .brand-mark::after{content:none}

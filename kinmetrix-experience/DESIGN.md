@@ -135,7 +135,7 @@ components:
 
 This is a shared landscape iPad station, drawn as a shadcn/ui product console, not as iOS Settings. Surfaces are white cards with a hairline border. Type is Geist. Actions are near-black filled buttons, outline buttons, and ghost buttons. Floating choices are popovers and sheets. The kit is closed: new screens compose these parts and do not invent a ninth control.
 
-The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`. Pulse radials, mode-picker renders, and live session canvases stay custom. Pulse chrome is a 1px board (KPI cells, chart, list share edges), not floating Cards. Other screens still sit on Card surfaces and use the chart tokens.
+The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`. Pulse radials, mode-picker renders, and live session canvases stay custom. Pulse chrome sits on the shell — no wrapping pane Card and no pane padding. KPI cells, chart, and list share 1px edges (no gutter). 0 radius, flat fills, no lift shadows. The Pulse title and table head stick while the board scrolls. Other screens still sit on Card surfaces and use the chart tokens.
 
 **Key Characteristics:**
 
@@ -170,7 +170,7 @@ Semantic shadcn pairs. Light values live on `:root`. Dark values override the sa
 
 ### Tertiary
 
-- **Charts** `chart-1` … `chart-5`: Pulse, reports, and radials. Do not use primary ink as a plot color.
+- **Plots** `--plot` / `--plot-fill`: data marks (radar fill, stroke, and dots; default plot strokes; Pulse KPI mini-charts with no up/down delta). These alias `--foreground`. `chart-1` … `chart-5` are unused shadcn leftovers, not plot marks.
 - **Analysis types** (`--km-assessment-*`, `--km-session-*`, `--km-program-*`): match KinmetrixApp `ANALYSIS_THEME_TOKEN` — cyan, aquamarine, grape. Use on template library cards and analysis chrome only. Settings hub cards and icons are neutral; colour there is reserved for device status.
 
 Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch(0.205 0 0)`, primary `oklch(0.922 0 0)`, borders `oklch(1 0 0 / 10%)`.
@@ -207,7 +207,7 @@ Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sideb
 
 Spacing is a **4px grid**. Default inner gaps: **8 / 12 / 16**. Section stacks use **24px**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
-Settings is a **grid of equal Cards** (icon, title, status, chevron). Protocol is a **Card of value rows**, not a form of gray chips. Pulse is the **main column**, not a Card: no pane radius, border, or shadow. Title and period sit in a compact header. Below that, **one 1px board** (KPI cells, chart, list sharing edges). Header and filters use 32px / 28px controls, not 48px.
+Settings is a **grid of equal Cards** (icon, title, status, chevron). Protocol is a **Card of value rows**, not a form of gray chips. Pulse is the **main column**, not a Card: no pane radius or shadow. Title and period sit in a compact header. Below that, **one 1px board** with an outer hairline; KPI cells, chart, and list share interior edges. Header and filters use 44px kiosk hit targets.
 
 Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets; the current location is plain text. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail.
 
@@ -251,8 +251,8 @@ Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal`
 - **Border:** 1px `--border`
 - **Internal Padding:** 16px
 - **Settings card:** equal tiles in a hub grid. Icon, title, status in `--muted-foreground`, chevron. The whole card is the hit target.
-- **Pulse board:** one rectangle on the page, not nested in a pane Card. KPI cells share vertical rules; chart and list share horizontal rules. No gutter between those regions.
-- **KPI tile:** Pulse board cell. Title, value, sparkline. Selected cell uses `--accent` wash and a `--ring` underline, not a second boxed outline. Tapping swaps the chart and list below in place.
+- **Pulse board:** no wrapping Card and no pane padding. KPI cells, chart, and list share 1px edges with no gutter. Title and table head are sticky in the board scroll.
+- **KPI tile:** Pulse board cell. Title, value, sparkline. Selected cell uses `--accent` wash only — no underline, no second boxed outline. Tapping swaps the chart and list below in place.
 
 ### Inputs / Fields
 

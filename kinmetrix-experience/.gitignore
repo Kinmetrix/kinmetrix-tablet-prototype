@@ -2,3 +2,4 @@
 backups/
 *.tar.gz
 .openai/
+**/.vscode/settings.json

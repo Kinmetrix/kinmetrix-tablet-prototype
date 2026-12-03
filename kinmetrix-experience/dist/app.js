@@ -16,7 +16,7 @@ const icons = {
  check:'<path d="m5 12 4 4L19 6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
  endurance:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3"/>',rom:'<path d="M4 18a8 8 0 0 1 16 0M12 18l5-9m-13 9h16"/><circle cx="12" cy="18" r="2"/>',eccentric:'<path d="m7 4-4 4 4 4M3 8h11a5 5 0 0 1 5 5v7m-4-4 4 4 4-4"/>',
  isometric:'<path d="M4 4v16m16-16v16M4 12h16m-13-3-3 3 3 3m10-6 3 3-3 3"/>',isokinetic:'<path d="M4 12h16m-4-4 4 4-4 4M8 8l-4 4 4 4"/>',pause:'<path d="M8 5v14M16 5v14"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',pulse:'<path d="M4 12h3l2-6 3 12 2-6h3l2 6 3-12 2 6h3"/>',
- print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/>',compare:'<path d="M5 4v16m14-16v16M2 7h6m8 10h6M9 4l6 16"/>',columns:'<path d="M9 3v18M4 3v18M15 3v18M20 3v18"/>',filter:'<path d="M4 6h16l-6 7v7l-4-2v-5Z"/>',filterFilled:'<path d="M4 6h16l-6 7v7l-4-2v-5Z" fill="currentColor" stroke="none"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',logout:'<path d="M9 4H4v16h5m4-12 4 4-4 4m-5-4h13"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',home:'<path d="M5 10.5 12 4l7 6.5V19a1 1 0 0 1-1 1h-4v-6H10v6H6a1 1 0 0 1-1-1z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>',idCard:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M6.2 15a3 3 0 0 1 5.6 0M14 10h4m-4 4h4"/>'
+ print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/>',compare:'<path d="M5 4v16m14-16v16M2 7h6m8 10h6M9 4l6 16"/>',columns:'<path d="M9 3v18M4 3v18M15 3v18M20 3v18"/>',filter:'<path d="M4 6h16l-6 7v7l-4-2v-5Z"/>',filterFilled:'<path d="M4 6h16l-6 7v7l-4-2v-5Z" fill="currentColor" stroke="none"/>',sort:'<path d="m8 8 4-4 4 4M8 16l4 4 4-4"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',logout:'<path d="M9 4H4v16h5m4-12 4 4-4 4m-5-4h13"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',home:'<path d="M5 10.5 12 4l7 6.5V19a1 1 0 0 1-1 1h-4v-6H10v6H6a1 1 0 0 1-1-1z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>',idCard:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M6.2 15a3 3 0 0 1 5.6 0M14 10h4m-4 4h4"/>'
 };
 function icon(name, cls='') {return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.info}</svg>`;}
 const navStrokeGlyphs=new Set(['pulse']);
@@ -91,7 +91,16 @@ const profile = () => state.profiles[state.personId] || (person()?.baseline ? {p
 const hasWorkingRange = () => !!(person()?.baseline || profile().applied);
 const workingRangeLabel = () => hasWorkingRange() ? profile().percent+'%' : 'Not set';
 const visiblePeople = () => people.filter(p=>state.rosterPolicy==='all'||isAdmin()||p.assigned===state.clinicianId);
-const avatar = (p,cls='') => `<span class="avatar ${p.color || ''} ${cls}">${memberPhoto(p)?`<img src="${memberPhoto(p)}" alt="">`:escapeHTML(p.initials)}</span>`;
+const PROFILE_IMAGE_THEMES = ['red','raspberry','magenta','purple','grape','violet','royal','blue','cyan','teal','aquamarine','green','emerald','yellow','orange'];
+function profileImageTheme(id){
+ if(!id) return 'gray';
+ const parsed = parseInt(id, 10);
+ if(!Number.isNaN(parsed)) return PROFILE_IMAGE_THEMES[parsed % PROFILE_IMAGE_THEMES.length];
+ let hash = 0;
+ for(let i = 0; i < id.length; i++) hash = Math.imul(31, hash) + id.charCodeAt(i) | 0;
+ return PROFILE_IMAGE_THEMES[Math.abs(hash) % PROFILE_IMAGE_THEMES.length];
+}
+const avatar = (p,cls='') => `<span class="avatar avatar-theme-${profileImageTheme(p.id)} ${cls}">${memberPhoto(p)?`<img src="${memberPhoto(p)}" alt="">`:escapeHTML(p.initials)}</span>`;
 function button(label,action,cls='',attrs='') {return `<button class="button ${cls}" data-action="${action}" ${attrs}>${label}</button>`;}
 function backNavButton(label, action, attrs = '', extraClass = '') {
   const cls = ['back', 'press', extraClass].filter(Boolean).join(' ');
