@@ -14,6 +14,7 @@ const PULSE_DAY_MS = 86_400_000;
 let pulseBrushDrag = null;
 const PULSE_ACTIVITY_FILTERS = {
   all: 'All',
+  split: 'By type',
   assessment: 'Assessments',
   session: 'Sessions',
   user_created: 'User created',
@@ -21,7 +22,7 @@ const PULSE_ACTIVITY_FILTERS = {
   program_completed: 'Program completed'
 };
 const PULSE_ACTIVITY_SORTS = {newest: 'Newest first', oldest: 'Oldest first', member: 'Member A–Z'};
-const PULSE_MEMBERS_SORTS = {active: 'Most active', newest: 'Newest first', oldest: 'Oldest first', member: 'Member A–Z'};
+const PULSE_MEMBERS_SORTS = {newest: 'Newest first', oldest: 'Oldest first', active: 'Most active', member: 'Member A–Z'};
 const PULSE_MEDIAN_SORTS = {largest: 'Largest Δ', newest: 'Newest first', oldest: 'Oldest first', member: 'Member A–Z'};
 const PULSE_CHART_BUCKETS = {day: 'Day', week: 'Week', month: 'Month'};
 const PULSE_CHART_BUCKET_LIMITS = {min: 2, max: 40};
@@ -34,7 +35,7 @@ function teamOverviewUI() {
   if (!TEAM_OVERVIEW_PERIODS[ui.period] && ui.period !== 'custom') ui.period = 'last-1m';
   if (!PULSE_ACTIVITY_FILTERS[ui.activityFilter]) ui.activityFilter = 'all';
   if (ui.pulseScreen === 'members') {
-    if (!PULSE_MEMBERS_SORTS[ui.activitySort]) ui.activitySort = 'active';
+    if (!PULSE_MEMBERS_SORTS[ui.activitySort]) ui.activitySort = 'newest';
   } else if (!PULSE_ACTIVITY_SORTS[ui.activitySort]) {
     ui.activitySort = 'newest';
   }
@@ -121,16 +122,24 @@ function pulseMedianValue(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+function pulseCompareRangePhrase(ui, window) {
+  const period = typeof ui === 'string' ? ui : ui?.period;
+  if (period === 'today') return 'yesterday';
+  const days = window?.days ?? PULSE_PERIOD_DAY_COUNT[period] ?? 30;
+  if (days === 1) return 'yesterday';
+  return `last ${days} days`;
+}
+
 function teamKpiDeltaForce(current, previous, options) {
   if (options?.comparePrior === false) return 'All time';
   if (current == null && previous == null) return 'No paired visits';
   if (current == null) return 'No paired visits';
   if (previous == null) return 'No prior data';
+  const vs = options?.vsLabel || 'prior';
   const diff = current - previous;
-  if (Math.abs(diff) < 0.05) return 'Flat vs prior';
+  if (Math.abs(diff) < 0.05) return `Flat vs ${vs}`;
   const sign = diff > 0 ? '+' : '−';
-  const pct = previous !== 0 ? (diff / Math.abs(previous)) * 100 : 0;
-  return `${sign}${Math.abs(diff).toFixed(1)} kg (${sign}${Math.abs(pct).toFixed(0)}%) vs prior`;
+  return `${sign}${Math.abs(diff).toFixed(1)} kg vs ${vs}`;
 }
 
 function pulseMedianForceDisplay(kg) {
@@ -300,7 +309,8 @@ function pulseActivityChartSeries(rows, window, mode) {
   }
   const buckets = keys.map(key => {
     const item = map.get(key);
-    return {...item, total: item.session + item.assessment};
+    const visits = item.session + item.assessment;
+    return {...item, visits, total: visits};
   });
   const maxTotal = Math.max(1, ...buckets.map(bucket => bucket.total));
   return {buckets, maxTotal, mode};
@@ -340,10 +350,26 @@ function pulseActivityChartBucketPopover(ui, window) {
 }
 
 const PULSE_CHART_SEGMENTS = {
-  activity: [{id: 'session', label: 'Sessions'}, {id: 'assessment', label: 'Assessments'}],
+  activity: [{id: 'visits', label: 'Visits'}],
+  activitySplit: [{id: 'session', label: 'Sessions'}, {id: 'assessment', label: 'Assessments'}],
   members: [{id: 'existing', label: 'Members'}, {id: 'joined', label: 'Joined'}],
   strength: [{id: 'up', label: 'Up'}, {id: 'flat', label: 'Flat'}, {id: 'down', label: 'Down'}]
 };
+
+function pulseActivityChartSegments(filter) {
+  if (filter === 'session') return [{id: 'session', label: 'Sessions'}];
+  if (filter === 'assessment') return [{id: 'assessment', label: 'Assessments'}];
+  if (filter === 'split') return PULSE_CHART_SEGMENTS.activitySplit;
+  return PULSE_CHART_SEGMENTS.activity;
+}
+
+function pulseChartSeriesForSegments(series, segments) {
+  const buckets = series.buckets.map(bucket => {
+    const total = segments.reduce((sum, seg) => sum + (Number(bucket[seg.id]) || 0), 0);
+    return {...bucket, total};
+  });
+  return {buckets, maxTotal: Math.max(1, ...buckets.map(bucket => bucket.total)), mode: series.mode};
+}
 
 function pulseChartTooltipMarkup(bucket, mode, segments) {
   const title = pulseChartBucketTitle(bucket.key, mode);
@@ -364,6 +390,7 @@ function pulseChartYTicks(maxTotal) {
 function pulseChartCard(model, {title, series, segments}) {
   const {ui, window} = model;
   const mode = series.mode;
+  const selectedKey = Number(ui.chartBucketKey);
   let peakIndex = -1;
   let peakTotal = 0;
   series.buckets.forEach((bucket, index) => {
@@ -377,13 +404,14 @@ function pulseChartCard(model, {title, series, segments}) {
     const label = pulseChartAxisLabel(bucket.key, mode, index, series.buckets.length);
     const tooltip = pulseChartTooltipMarkup(bucket, mode, segments);
     const peak = index === peakIndex && total > 0;
+    const selected = Number.isFinite(selectedKey) && bucket.key === selectedKey;
     const spoken = segments.map(seg => `${bucket[seg.id]} ${seg.label.toLowerCase()}`).join(', ');
     const stack = [...segments].reverse().map(seg => {
       const height = total ? (bucket[seg.id] / series.maxTotal) * 100 : 0;
       return height > 0 ? `<span class="pulse-activity-chart-seg pulse-activity-chart-seg--${seg.id}" style="height:${height.toFixed(2)}%"></span>` : '';
     }).join('');
     return `<div class="pulse-activity-chart-bar-col" role="listitem">
-      <button type="button" class="pulse-activity-chart-bar${total ? '' : ' is-empty'}${peak ? ' is-peak' : ''}" data-pulse-chart-index="${index}" aria-label="${escapeHTML(pulseChartBucketTitle(bucket.key, mode))}, ${escapeHTML(spoken)}">
+      <button type="button" class="pulse-activity-chart-bar${total ? '' : ' is-empty'}${peak ? ' is-peak' : ''}${selected ? ' is-selected' : ''}" data-action="pulse-chart-bar" data-key="${bucket.key}" data-pulse-chart-index="${index}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseChartBucketTitle(bucket.key, mode))}, ${escapeHTML(spoken)}${selected ? ', selected' : ''}">
         <span class="pulse-activity-chart-bar-stack">${stack}</span>
       </button>
       <span class="pulse-activity-chart-x-label tabular">${escapeHTML(label)}</span>
@@ -519,6 +547,19 @@ function pulseChartBucketEndMs(key, mode, windowEnd) {
   return Math.min(next - 1, windowEnd);
 }
 
+function pulseChartBucketRange(ui, window) {
+  const key = Number(ui.chartBucketKey);
+  if (!Number.isFinite(key) || !window) return null;
+  const mode = ui.activityChartBucket;
+  if (!pulseChartBucketKeys(window, mode).includes(key)) return null;
+  return {start: Math.max(key, window.start), end: pulseChartBucketEndMs(key, mode, window.end)};
+}
+
+function pulseRowInChartBucket(at, range) {
+  if (!range) return true;
+  return at >= range.start && at <= range.end;
+}
+
 function pulseMembersChartSeries(roster, window, mode) {
   const joinedAt = pulseMemberJoinedAtMap(roster);
   const buckets = pulseChartBucketKeys(window, mode).map(key => {
@@ -573,10 +614,22 @@ function pulseKpiStrengthLineValues(activityAll, window, mode) {
 function pulseKpiMiniChartScale(values, {step = false} = {}) {
   const min = Math.min(...values);
   const max = Math.max(...values);
-  if (!step) return {floor: Math.min(0, min), ceil: Math.max(max, min < 0 ? 0 : 1)};
   const span = max - min;
-  const pad = span === 0 ? Math.max(1, Math.ceil(max * 0.08)) : Math.max(1, Math.ceil(span * 0.15));
-  return {floor: Math.max(0, min - pad), ceil: max + pad};
+  if (step) {
+    const pad = span === 0 ? Math.max(1, Math.ceil(max * 0.08)) : Math.max(1, Math.ceil(span * 0.15));
+    return {floor: Math.max(0, min - pad), ceil: max + pad};
+  }
+  const pad = span === 0 ? Math.max(Math.abs(max) * 0.2, 1) : span * 0.15;
+  let floor = min - pad;
+  let ceil = max + pad;
+  if (min >= 0) floor = Math.max(0, floor);
+  else if (max <= 0) ceil = Math.min(0, ceil);
+  else {
+    floor = Math.min(floor, 0);
+    ceil = Math.max(ceil, 0);
+  }
+  if (floor === ceil) ceil = floor + 1;
+  return {floor, ceil};
 }
 
 function pulseKpiMiniChartCoords(values, scale) {
@@ -620,10 +673,15 @@ function pulseKpiMiniChartMarkup(values, {step = false} = {}) {
   const kind = step ? 'step' : 'line';
   const x1 = PULSE_KPI_MINI_CHART.padX;
   const x2 = x1 + PULSE_KPI_MINI_CHART.plotW;
+  const last = coords[coords.length - 1];
+  const endX = !step && coords.length === 1
+    ? last.x + Math.min(8, PULSE_KPI_MINI_CHART.plotW / 2)
+    : last.x;
   const {width, height} = PULSE_KPI_MINI_CHART;
   return `<svg class="pulse-kpi-mini-chart pulse-kpi-mini-chart--${kind}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">
     <line class="pulse-kpi-mini-chart-base" x1="${x1}" y1="${baseline}" x2="${x2}" y2="${baseline}"/>
     <path class="pulse-kpi-mini-chart-path" d="${path}" fill="none"/>
+    <circle class="pulse-kpi-mini-chart-end" cx="${endX.toFixed(2)}" cy="${last.y.toFixed(2)}" r="2.5"/>
   </svg>`;
 }
 
@@ -871,13 +929,13 @@ function teamKpiDelta(current, previous, options) {
     if (current === 0) return 'No activity recorded';
     return 'All time';
   }
+  const vs = options?.vsLabel || 'prior';
   if (previous === 0 && current === 0) return 'No sessions in either period';
   if (previous === 0) return `${current} this period · none prior`;
-  if (current === previous) return `Unchanged from ${previous}`;
+  if (current === previous) return `Unchanged vs ${vs}`;
   const diff = current - previous;
   const sign = diff > 0 ? '+' : '';
-  const pct = (diff / previous) * 100;
-  return `${sign}${diff} (${sign}${pct.toFixed(0)}%) vs prior`;
+  return `${sign}${diff} vs ${vs}`;
 }
 
 function teamActivityTimeLabel(record) {
@@ -1024,7 +1082,7 @@ function teamOverviewKpis(roster, periodKey) {
     {id: 'membersActive', label: 'Active members', value: current.membersActive, footnote: 'Members with at least one session', previous: previous.membersActive}
   ].map(kpi => ({
     ...kpi,
-    deltaLabel: teamKpiDelta(kpi.value, kpi.previous),
+    deltaLabel: teamKpiDelta(kpi.value, kpi.previous, {vsLabel: pulseCompareRangePhrase(periodKey, window)}),
     trend: teamKpiTrend(kpi.value, kpi.previous)
   }));
 }
@@ -1048,7 +1106,7 @@ function pulseIsVisitRow(row) {
 }
 
 function pulseActivityMatchesFilter(row, filter) {
-  if (filter === 'all') return true;
+  if (filter === 'all' || filter === 'split') return true;
   if (filter === 'assessment') return row.purpose === 'assessment' && pulseIsVisitRow(row);
   if (filter === 'session') return row.purpose === 'session' && pulseIsVisitRow(row);
   if (filter === 'user_created') return row.activityType === 'user_created';
@@ -1368,6 +1426,7 @@ function pulseModel() {
   const medianForce = pulseMedianValue(currentForceDeltas);
   const medianForcePrior = pulseMedianValue(priorForceDeltas);
   const comparePrior = ui.period !== 'all';
+  const vsLabel = pulseCompareRangePhrase(ui, window);
   const members = pulseTeamMembers(roster, window.end);
   const newMembers = members.filter(member => member.joinedAt != null && member.joinedAt >= window.start).length;
   const performanceCurrent = pulsePerformanceCounts(currentRows);
@@ -1377,7 +1436,7 @@ function pulseModel() {
       id: 'totalActivity',
       label: 'Total activity',
       value: current.totalActivity,
-      deltaLabel: teamKpiDelta(current.totalActivity, previous.totalActivity, {comparePrior})
+      deltaLabel: teamKpiDelta(current.totalActivity, previous.totalActivity, {comparePrior, vsLabel})
     },
     {id: 'membersTotal', label: 'Total members', value: members.length, ...pulseNewMembersDelta(members.length, newMembers, comparePrior)},
     {
@@ -1385,12 +1444,18 @@ function pulseModel() {
       label: 'Strength trend',
       value: medianForce,
       displayValue: pulseMedianForceDisplay(medianForce),
-      deltaLabel: teamKpiDeltaForce(medianForce, medianForcePrior, {comparePrior}),
+      deltaLabel: teamKpiDeltaForce(medianForce, medianForcePrior, {comparePrior, vsLabel}),
       performance: performanceCurrent
     }
   ];
+  const bucketRange = pulseChartBucketRange(ui, window);
+  if (ui.chartBucketKey != null && !bucketRange) ui.chartBucketKey = null;
   const activity = sortPulseActivity(
-    currentRows.filter(row => pulseActivityMatchesFilter(row, ui.activityFilter) && pulseActivityMatchesSearch(row, ui.activitySearch.trim().toLowerCase())),
+    currentRows.filter(row =>
+      pulseRowInChartBucket(row.at, bucketRange) &&
+      pulseActivityMatchesFilter(row, ui.activityFilter) &&
+      pulseActivityMatchesSearch(row, ui.activitySearch.trim().toLowerCase())
+    ),
     ui.activitySort
   );
   const performance = {
@@ -1818,13 +1883,14 @@ function pulseSortValue(ui) {
 }
 
 function pulseActivityFiltersActive(ui) {
+  const bucketOn = ui.chartBucketKey != null;
   if (ui.pulseScreen === 'medianForce') {
-    return ui.medianForceSort !== 'largest' || ui.activitySearch.trim() !== '';
+    return ui.medianForceSort !== 'largest' || ui.activitySearch.trim() !== '' || bucketOn;
   }
   if (ui.pulseScreen === 'members') {
-    return ui.activitySort !== 'active' || ui.activitySearch.trim() !== '';
+    return ui.activitySort !== 'newest' || ui.activitySearch.trim() !== '' || bucketOn;
   }
-  return ui.activityFilter !== 'all' || ui.activitySearch.trim() !== '' || ui.activitySort !== 'newest';
+  return ui.activityFilter !== 'all' || ui.activitySearch.trim() !== '' || ui.activitySort !== 'newest' || bucketOn;
 }
 
 function pulseActivityFilterButtonLabel(ui) {
@@ -1873,7 +1939,7 @@ function pulseSubScreenHead(model, title) {
 function pulseActivityToolbar(ui, options = {}) {
   const {showTitle = true, hideType = false} = options;
   const sortKey = pulseSortValue(ui);
-  const sortDefault = ui.pulseScreen === 'medianForce' ? 'largest' : ui.pulseScreen === 'members' ? 'active' : 'newest';
+  const sortDefault = ui.pulseScreen === 'medianForce' ? 'largest' : 'newest';
   const typeControl = hideType ? '' : `<div class="pulse-activity-filter-anchor">
     <button type="button" class="pulse-activity-bar-button${ui.activityFilter !== 'all' ? ' is-active' : ''}" data-action="pulse-activity-type-toggle" aria-haspopup="menu" aria-expanded="${ui.activityTypeOpen}" aria-label="Visit type, ${pulseActivityFilterButtonLabel(ui)}"${ui.activityTypeOpen ? ' aria-controls="pulse-activity-type-popover"' : ''}>
       <span class="muted">Type</span> ${escapeHTML(pulseActivityFilterButtonLabel(ui))}
@@ -2041,11 +2107,16 @@ function pulseOperationsTable(model, options = {}) {
 }
 
 function pulseMedianForceRows(model) {
-  const {ui, activityAll} = model;
+  const {ui, activityAll, window} = model;
   const term = ui.activitySearch.trim().toLowerCase();
+  const bucketRange = pulseChartBucketRange(ui, window);
   const rows = activityAll
     .map(row => ({...row, forceDelta: pulseRowForceDelta(row)}))
-    .filter(row => row.forceDelta != null && pulseActivityMatchesSearch(row, term));
+    .filter(row =>
+      row.forceDelta != null &&
+      pulseRowInChartBucket(row.at, bucketRange) &&
+      pulseActivityMatchesSearch(row, term)
+    );
   return sortPulseMedianForce(rows, ui.medianForceSort);
 }
 
@@ -2088,25 +2159,36 @@ function pulseMedianForceTable(model) {
 }
 
 function pulseActivityScreen(model) {
-  const series = pulseActivityChartSeries(model.activityAll, model.window, model.ui.activityChartBucket);
-  return `${pulseChartCard(model, {title: 'Activity over time', series, segments: PULSE_CHART_SEGMENTS.activity})}${pulseOperationsTable(model, {showTitle: false})}`;
+  const segments = pulseActivityChartSegments(model.ui.activityFilter);
+  const series = pulseChartSeriesForSegments(
+    pulseActivityChartSeries(model.activityAll, model.window, model.ui.activityChartBucket),
+    segments
+  );
+  return `${pulseChartCard(model, {title: 'Activity over time', series, segments})}${pulseOperationsTable(model, {showTitle: false})}`;
 }
 
 function pulseMembersRows(model) {
   const {ui, window, activityAll} = model;
   const term = ui.activitySearch.trim().toLowerCase();
+  const bucketRange = pulseChartBucketRange(ui, window);
   const sessions = new Map();
   for (const row of activityAll) {
-    if (!pulseIsVisitRow(row) || row.at < window.start || row.at > window.end) continue;
+    if (!pulseIsVisitRow(row) || !pulseRowInChartBucket(row.at, bucketRange)) continue;
+    if (row.at < window.start || row.at > window.end) continue;
     sessions.set(row.memberId, (sessions.get(row.memberId) || 0) + 1);
   }
   const rows = model.members
-    .filter(({person}) => person.name.toLowerCase().includes(term))
+    .filter(({person, joinedAt}) => {
+      if (!person.name.toLowerCase().includes(term)) return false;
+      if (!bucketRange) return true;
+      const onTeam = joinedAt == null || joinedAt <= bucketRange.end;
+      return onTeam;
+    })
     .map(({person, joinedAt}) => ({
       person,
       joinedAt,
       sessions: sessions.get(person.id) || 0,
-      isNew: joinedAt != null && joinedAt >= window.start
+      isNew: joinedAt != null && joinedAt >= (bucketRange ? bucketRange.start : window.start) && (!bucketRange || joinedAt <= bucketRange.end)
     }));
   const byName = (a, b) => a.person.name.localeCompare(b.person.name);
   const joined = row => row.joinedAt ?? 0;
@@ -2198,7 +2280,7 @@ const teamOverviewActions = {
     if (!screen) return;
     const ui = teamOverviewUI();
     ui.pulseScreen = screen;
-    if (screen === 'members') ui.activitySort = 'active';
+    if (screen === 'members') ui.activitySort = 'newest';
     ui.activityTypeOpen = false;
     ui.activitySortOpen = false;
     ui.activityChartBucketOpen = false;
@@ -2236,9 +2318,10 @@ const teamOverviewActions = {
     const ui = teamOverviewUI();
     ui.pulseGrouping = 'visits';
     ui.activityFilter = 'all';
-    ui.activitySort = ui.pulseScreen === 'members' ? 'active' : 'newest';
+    ui.activitySort = 'newest';
     ui.medianForceSort = 'largest';
     ui.activitySearch = '';
+    ui.chartBucketKey = null;
     ui.activityTypeOpen = false;
     ui.activitySortOpen = false;
     render();
@@ -2276,12 +2359,22 @@ const teamOverviewActions = {
       ? document.querySelector('#pulse-chart-bucket-popover .pulse-activity-filter-option')
       : document.querySelector('[data-action="pulse-chart-bucket-toggle"]'))?.focus({preventScroll: true});
   },
+  'pulse-chart-bar': el => {
+    if (el.classList.contains('is-empty')) return;
+    const key = Number(el.dataset.key);
+    if (!Number.isFinite(key)) return;
+    const ui = teamOverviewUI();
+    ui.chartBucketKey = ui.chartBucketKey === key ? null : key;
+    render();
+    document.querySelector(`[data-action="pulse-chart-bar"][data-key="${key}"]`)?.focus({preventScroll: true});
+  },
   'pulse-chart-bucket': el => {
     const value = el.dataset.value;
     if (!PULSE_CHART_BUCKETS[value]) return;
     const ui = teamOverviewUI();
     ui.activityChartBucket = value;
     pulseClampRangeForChartBucket(ui, value);
+    ui.chartBucketKey = null;
     ui.activityChartBucketOpen = false;
     render();
     document.querySelector('[data-action="pulse-chart-bucket-toggle"]')?.focus({preventScroll: true});
@@ -2300,6 +2393,7 @@ const teamOverviewActions = {
     if (!pulseChartBucketEnabled(window, ui.activityChartBucket)) {
       ui.activityChartBucket = pulseDefaultChartBucket(window);
     }
+    ui.chartBucketKey = null;
     ui.rangePickerOpen = false;
     render();
     document.querySelector(`[data-action="pulse-period"][data-value="${value}"]`)?.focus({preventScroll: true});

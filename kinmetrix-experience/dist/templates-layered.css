@@ -346,7 +346,7 @@
  --staff-pane-head-block:32px;
  --staff-head-controls-gap:8px;
  --pulse-range-control-h:32px;
- gap:var(--staff-head-controls-gap);
+ gap:0;
 }
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{gap:0}
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head,

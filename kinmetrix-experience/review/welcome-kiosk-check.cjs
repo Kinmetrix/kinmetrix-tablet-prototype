@@ -33,6 +33,7 @@ const context = vm.createContext({
   clearTimeout() {},
   setInterval() {},
   clearInterval() {},
+  Date,
 });
 
 for (const name of [
@@ -74,10 +75,40 @@ function staffEntryCount(html) {
 state.defaultEntry = 'member';
 const memberFirst = welcomeView();
 assert.equal(staffEntryCount(memberFirst), 1, 'member default: exactly one clinician control');
+assert.ok(memberFirst.includes('class="eyebrow enter delay-1"'), 'idle shows clinic chip');
+assert.ok(!memberFirst.includes('The Future of Neck Performance'));
+assert.ok(!memberFirst.includes('Neck strength, measured in every direction'));
 assert.match(memberFirst, /welcome-sign-in-cta/);
-assert.ok(memberFirst.includes('button primary welcome-sign-in-cta'));
+assert.ok(memberFirst.includes('welcome-sign-in-cta is-primary'));
+assert.match(memberFirst, /class="welcome-clock/);
+assert.match(memberFirst, /<time datetime="/);
+assert.ok(
+  memberFirst.indexOf('data-action="staff-entry"') < memberFirst.indexOf('welcome-sign-in-cta'),
+  'idle staff door is the clinic chip, before the member CTA',
+);
+assert.ok(!memberFirst.includes('welcome-sign-in-alt'), 'member sign-in is not a second staff link on idle');
+state.nav = 'member-sign-in';
+state.stationSignIn = { step: 'identity', pairToken: '123456', pendingPersonId: null };
+const memberSignIn = memberSignInView();
+assert.match(memberSignIn, /staff-door/);
+assert.match(memberSignIn, /data-action="staff-entry"/);
+assert.match(memberSignIn, /Staff access/);
+assert.match(memberSignIn, /<svg class="icon/);
+state.nav = 'welcome';
+state.stationSignIn = null;
+const clock = welcomeClockParts(new Date(2026, 11, 2, 21, 12, 0));
+assert.equal(clock.time, '21:12');
+assert.equal(clock.date, 'Wednesday, December 2nd');
+assert.equal(welcomeDayOrdinal(1), '1st');
+assert.equal(welcomeDayOrdinal(3), '3rd');
+assert.equal(welcomeDayOrdinal(11), '11th');
+assert.equal(welcomeDayOrdinal(22), '22nd');
+assert.equal(clock.iso, '2026-12-02T21:12');
+assert.ok(!memberFirst.includes('Start an assessment at this station.'));
+assert.ok(!memberFirst.includes('>Continue<'));
 assert.ok(!/<button[^>]*primary[^>]*data-action="staff-entry"/.test(memberFirst));
 assert.ok(!memberFirst.includes('data-action="code-entry"'), 'member code is not a welcome button');
+assert.match(memberFirst, /class="welcome welcome-landing night" data-action="phone-entry"/);
 assert.match(memberFirst, /data-action="phone-entry"/);
 assert.ok(!memberFirst.includes('member-welcome'), 'welcome must not toggle member-welcome');
 assert.ok(
@@ -87,11 +118,10 @@ assert.ok(
 
 state.defaultEntry = 'coach';
 const coachFirst = welcomeView();
-assert.equal(staffEntryCount(coachFirst), 1, 'coach default: exactly one clinician control');
-assert.match(coachFirst, /staff-door/);
-assert.ok(/<button[^>]*primary[^>]*data-action="staff-entry"/.test(coachFirst));
-assert.ok(!coachFirst.includes('button primary welcome-sign-in-cta'));
-assert.ok(coachFirst.includes('data-action="phone-entry"'), 'coach desk still offers member sign-in');
+assert.equal(staffEntryCount(coachFirst), 1, 'coach default: idle still has one chip door');
+assert.ok(coachFirst.includes('welcome-sign-in-cta is-primary'));
+assert.ok(coachFirst.includes('data-action="phone-entry"'), 'idle still offers member sign-in');
+assert.ok(!coachFirst.includes('staff-door'));
 
 const fresh = initialState();
 assert.equal(fresh.defaultEntry, 'member', 'fresh station should default to member self-service');

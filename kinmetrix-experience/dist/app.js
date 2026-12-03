@@ -16,7 +16,7 @@ const icons = {
  check:'<path d="m5 12 4 4L19 6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
  endurance:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3"/>',rom:'<path d="M4 18a8 8 0 0 1 16 0M12 18l5-9m-13 9h16"/><circle cx="12" cy="18" r="2"/>',eccentric:'<path d="m7 4-4 4 4 4M3 8h11a5 5 0 0 1 5 5v7m-4-4 4 4 4-4"/>',
  isometric:'<path d="M4 4v16m16-16v16M4 12h16m-13-3-3 3 3 3m10-6 3 3-3 3"/>',isokinetic:'<path d="M4 12h16m-4-4 4 4-4 4M8 8l-4 4 4 4"/>',pause:'<path d="M8 5v14M16 5v14"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',pulse:'<path d="M4 12h3l2-6 3 12 2-6h3l2 6 3-12 2 6h3"/>',
- print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/>',compare:'<path d="M5 4v16m14-16v16M2 7h6m8 10h6M9 4l6 16"/>',columns:'<path d="M9 3v18M4 3v18M15 3v18M20 3v18"/>',filter:'<path d="M4 6h16l-6 7v7l-4-2v-5Z"/>',filterFilled:'<path d="M4 6h16l-6 7v7l-4-2v-5Z" fill="currentColor" stroke="none"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',logout:'<path d="M9 4H4v16h5m4-12 4 4-4 4m-5-4h13"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',home:'<path d="M5 10.5 12 4l7 6.5V19a1 1 0 0 1-1 1h-4v-6H10v6H6a1 1 0 0 1-1-1z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>'
+ print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/>',compare:'<path d="M5 4v16m14-16v16M2 7h6m8 10h6M9 4l6 16"/>',columns:'<path d="M9 3v18M4 3v18M15 3v18M20 3v18"/>',filter:'<path d="M4 6h16l-6 7v7l-4-2v-5Z"/>',filterFilled:'<path d="M4 6h16l-6 7v7l-4-2v-5Z" fill="currentColor" stroke="none"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',logout:'<path d="M9 4H4v16h5m4-12 4 4-4 4m-5-4h13"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',home:'<path d="M5 10.5 12 4l7 6.5V19a1 1 0 0 1-1 1h-4v-6H10v6H6a1 1 0 0 1-1-1z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>',idCard:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M6.2 15a3 3 0 0 1 5.6 0M14 10h4m-4 4h4"/>'
 };
 function icon(name, cls='') {return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.info}</svg>`;}
 const navStrokeGlyphs=new Set(['pulse']);
@@ -74,7 +74,7 @@ function modeIntro(type,purpose){
  return modeGuidance[type];
 }
 const initialState = () => ({nav:'pulse',tab:'overview',personId:null,clinicianId:'sam',actor:'coach',pendingSetup:null,search:'',helpArticle:false,memberOrigin:'pulse',rosterPolicy:'all',defaultEntry:'member',deviceReady:true,stage:null,session:null,result:null,profiles:{},memberDetails:{},memberWaivers:{},memberPhotos:{alex:'assets/profiles/alex-v1.png',maya:'assets/profiles/maya-v1.png',daniel:'assets/profiles/daniel-v1.png'},profileDrafts:{},history:[],pulseEvents:[],pulseEventsSeeded:false,overlay:null,stationSignIn:null,staffSignIn:null,waiverResume:null,guided:false,showCompare:true,reportDetails:false,setup:{purpose:'assessment',type:'strength',positions:4,reps:3,weight:12,accepted:true}});
-let state=initialState(), timer=null, toastTimer=null, modalReturnFocus=null;
+let state=initialState(), timer=null, toastTimer=null, welcomeClockTimer=null, modalReturnFocus=null;
 let theme='light';
 try { theme=localStorage.getItem('kinmetrix-theme')==='dark'?'dark':'light'; } catch {}
 function applyTheme(){
@@ -129,7 +129,41 @@ function breadcrumbMember(tab='overview'){
  $('.member-chrome-head h1')?.focus({preventScroll:true});
 }
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500);}
-function stopTimer(){if(timer){clearInterval(timer);timer=null;}clearStationSignInTimers();}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}clearStationSignInTimers();stopWelcomeClock();}
+function welcomeDayOrdinal(day){
+ const mod10=day%10,mod100=day%100;
+ if(mod100>=11&&mod100<=13)return day+'th';
+ if(mod10===1)return day+'st';
+ if(mod10===2)return day+'nd';
+ if(mod10===3)return day+'rd';
+ return day+'th';
+}
+function welcomeClockParts(now=new Date()){
+ const pad=n=>String(n).padStart(2,'0');
+ const time=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+ const weekday=now.toLocaleDateString('en-US',{weekday:'long'});
+ const month=now.toLocaleDateString('en-US',{month:'long'});
+ const date=`${weekday}, ${month} ${welcomeDayOrdinal(now.getDate())}`;
+ const iso=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${time}`;
+ return {time,date,iso};
+}
+function welcomeClockMarkup(){
+ const {time,date,iso}=welcomeClockParts();
+ return `<p class="welcome-clock enter delay-2"><time datetime="${iso}">${time}</time><span>${escapeHTML(date)}</span></p>`;
+}
+function stopWelcomeClock(){if(welcomeClockTimer){clearInterval(welcomeClockTimer);welcomeClockTimer=null;}}
+function startWelcomeClock(){
+ stopWelcomeClock();
+ if(state.nav!=='welcome')return;
+ welcomeClockTimer=setInterval(()=>{
+  const el=$('.welcome-clock');
+  if(!el){stopWelcomeClock();return;}
+  const {time,date,iso}=welcomeClockParts();
+  const t=el.querySelector('time'),d=el.querySelector('span');
+  if(t){t.textContent=time;t.setAttribute('datetime',iso);}
+  if(d)d.textContent=date;
+ },1000);
+}
 function clearStationSignInTimers(){const s=state.stationSignIn;if(!s)return;if(s.pollTimer){clearTimeout(s.pollTimer);s.pollTimer=null;}if(s.successTimer){clearTimeout(s.successTimer);s.successTimer=null;}s.successScheduled=false;}
 function stationSignInStartPoll(defaultPersonId){const s=state.stationSignIn;if(!s||s.pollTimer)return;if(!s.pendingPersonId&&defaultPersonId)s.pendingPersonId=defaultPersonId;s.pollTimer=setTimeout(()=>{s.pollTimer=null;if(state.nav!=='member-sign-in'||!state.stationSignIn)return;commitIdentity({actor:'member',id:s.pendingPersonId||'alex'});},2000);}
 function stationSignInAfterRender(){
@@ -180,8 +214,9 @@ function appRootView(){
  if(state.stage&&state.stage!=='team-assessment-edit')return sessionView();
  return shell();
 }
-function memberSignInView(){const s=state.stationSignIn||{step:'identity',pairToken:stationSignInPairToken()};if(!state.stationSignIn)state.stationSignIn=s;const backAction=s.step==='identity'?'member-signin-back-welcome':s.step==='scan'?'member-signin-use-identity':s.step==='waiting'?'member-signin-cancel-wait':'member-signin-back-welcome';const showBack=s.step!=='success';return `<main class="member-sign-in screen day"><div class="day-shell"><div class="day-core"><header class="day-head">${showBack?`<button type="button" class="text-back" data-action="${backAction}">Back</button>`:'<span></span>'}<p class="day-kicker">Member</p></header>${stationSignInStepContent(s)}</div></div></main>`;}
+function memberSignInView(){const s=state.stationSignIn||{step:'identity',pairToken:stationSignInPairToken()};if(!state.stationSignIn)state.stationSignIn=s;const backAction=s.step==='identity'?'member-signin-back-welcome':s.step==='scan'?'member-signin-use-identity':s.step==='waiting'?'member-signin-cancel-wait':'member-signin-back-welcome';const showBack=s.step!=='success';const staffDoor=`<button type="button" class="staff-door" data-action="staff-entry">${icon('lock')}<span>Staff access</span></button>`;return `<main class="member-sign-in screen day"><div class="day-shell"><div class="day-core"><header class="day-head">${showBack?`<button type="button" class="text-back" data-action="${backAction}">Back</button>`:'<span></span>'}${showBack?staffDoor:'<span></span>'}</header>${stationSignInStepContent(s)}</div></div></main>`;}
 function render(){
+ const pulseScroll=state.nav==='pulse'?document.querySelector('.pulse-scroll-body')?.scrollTop:null;
  $('#app').innerHTML = appRootView();
  renderOverlay();
  if(typeof placeSetupValuePopover==='function')placeSetupValuePopover();
@@ -192,8 +227,11 @@ function render(){
   if(typeof pulseRangePickerTeardown==='function'&&!teamOverviewUI().rangePickerOpen) pulseRangePickerTeardown();
   if(typeof pulseRangePickerAfterRender==='function'&&teamOverviewUI().rangePickerOpen) pulseRangePickerAfterRender();
   if(typeof pulseHeadScrollAfterRender==='function') pulseHeadScrollAfterRender();
+  const body=document.querySelector('.pulse-scroll-body');
+  if(body&&pulseScroll!=null) body.scrollTop=pulseScroll;
  }
  stationSignInAfterRender();
+ startWelcomeClock();
 }
 function focusFindInput(){
  const input=$('#roster-search');
@@ -339,7 +377,7 @@ function exampleValues(cfgOrType,count){
 function finishSession(partial=false){stopTimer();const cfg=state.setup,s=state.session;const entryTask=cfg.programId?'program':cfg.purpose==='assessment'&&cfg.type==='rom'?'assessment-rom':cfg.purpose==='assessment'?'assessment-standard':'session';const sessionSettings=JSON.parse(JSON.stringify(cfg));sessionSettings.entryTask=entryTask;const record={id:'session-'+Date.now(),personId:state.personId,clinicianId:state.actor==='coach'?state.clinicianId:null,clinicianName:state.actor==='coach'?clinician().name:'Member self-service',type:cfg.type,purpose:cfg.purpose,positions:cfg.positions,reps:cfg.reps,weight:cfg.weight,holdStyle:cfg.holdStyle,sessionSettings,repRecords:s?.completed.map(rep=>({...rep}))||[],tiltByDirection:s?.tiltByDirection||null,values:exampleValues(cfg,cfg.positions),partial,date:'Today',completedAt:Date.now(),completed:s?.completed.length||0,total:s?.total||cfg.positions*cfg.reps,applied:false,fixture:false};completedProgramSession(record,cfg);state.history.unshift(record);state.result=record;state.stage='review';state.showCompare=person().baseline;state.reportDetails=false;state.overlay=null;if(cfg.type==='rom'&&!partial)state.profiles[state.personId]={...profile(),pending:record.id};render();window.scrollTo(0,0);}
 function fastForward(){const s=state.session;if(!s)return;stopTimer();s.completed=Array.from({length:s.total},(_,i)=>isMovementMode(state.setup.type)?modeExampleRep({type:state.setup.type,weight:state.setup.weight,sessionSettings:state.setup,tiltByDirection:s.tiltByDirection},s.angles[Math.floor(i/state.setup.reps)],i%state.setup.reps+1):({angle:s.angles[Math.floor(i/state.setup.reps)],rep:i%state.setup.reps+1,seconds:isIsometricEndurance(state.setup)?24.5:6,value:(state.setup.targets?.[s.angles[Math.floor(i/state.setup.reps)]]??state.setup.weight)*.96,method:'Timed hold'}));finishSession(false);toast('Session complete.');}
 function reviewView(){return reportView();}
-function welcomeSpotlight(){const rays=[1,2,3,4,5].map(n=>`<span class="chamber-ray r${n}"></span>`).join('');const motes=Array.from({length:22},(_,i)=>{const a=(i*47)%100,b=(i*73)%100;return `<span class="chamber-mote" style="--x:${46+a*.28}%;--y:${6+b*.52}%;--dx:${-24-(a%80)}px;--dy:${80+(b%110)}px;--dur:${12+i%8}s;--delay:${-(i*1.17)}s"></span>`;}).join('');return `<div class="chamber-spotlight" aria-hidden="true">${rays}<span class="chamber-dust">${motes}</span></div>`;}
+function welcomeSpotlight(){const rays=[1,2,3,4,5].map(n=>`<span class="chamber-ray r${n}"></span>`).join('');const motes=Array.from({length:22},(_,i)=>{const a=(i*47)%100,b=(i*73)%100;return `<span class="chamber-mote" style="--x:${28+a*.34}%;--y:${-2+b*.36}%;--dx:${-48-(a%90)}px;--dy:${70+(b%100)}px;--dur:${12+i%8}s;--delay:${-(i*1.17)}s"></span>`;}).join('');return `<div class="chamber-spotlight" aria-hidden="true">${rays}<span class="chamber-dust">${motes}</span></div>`;}
 function welcomeChamber(compact=false){return `<div class="chamber${compact?' dim':''}" aria-hidden="true"><div class="viridian"></div><div class="chamber-lume" aria-hidden="true"></div></div>${welcomeSpotlight()}`;}
 function welcomeCtaArrow(){return `<span class="cta-icon" aria-hidden="true">${icon('arrow')}</span>`;}
 const CLINICIAN_PIN_LEN=4;
@@ -360,7 +398,7 @@ function staffSignInView(){
  return `<main class="welcome-landing night staff-sign-in">${welcomeChamber(true)}<div class="pin-layout"><header class="night-head"><button type="button" class="text-back on-dark" data-action="staff-signin-back">Back</button><p class="eyebrow tight"><img src="${teamMark}" width="20" height="20" alt=""><span>${teamName}</span></p></header><div class="pin-copy"><h2 id="pin-title">${title}</h2><p>${lede}</p></div>${body}</div></main>`;
 }
 function welcomeChamberPhoto(){const one=assetUrl('assets/landing-chamber-bg-welcome.png'),two=assetUrl('assets/landing-chamber-bg-welcome@2x.png');return `<div class="landing-chamber-photo" aria-hidden="true"><img src="${one}" srcset="${one} 1x, ${two} 2x" alt="" width="1180" height="820" decoding="async" fetchpriority="low"></div>`;}
-function welcomeView(){const team=teamSettings(),teamMark=assetUrl(team.logo||'assets/team-northside.png'),teamName=escapeHTML(team.name);const coachFirst=state.defaultEntry==='coach';const memberCls=coachFirst?'cta welcome-sign-in-cta':'cta button primary welcome-sign-in-cta';const staffCls=coachFirst?'staff-door button primary is-primary':'staff-door';return `<main class="welcome welcome-landing night"><div class="grain" aria-hidden="true"></div>${welcomeChamberPhoto()}${welcomeChamber()}<div class="landing-grid"><div class="brand"><p class="eyebrow enter delay-1"><img src="${teamMark}" width="22" height="22" alt=""><span>${teamName}</span></p><h1 class="enter delay-2">Kinmetrix</h1><p class="deck enter delay-3">The Future of Neck Performance</p><p class="whisper enter delay-4">Neck strength, measured in every direction.</p></div><div class="aperture enter delay-3"><div class="aperture-shell"><div class="aperture-core"><div class="alcove-top"><img class="seal" src="${assetUrl('assets/kinmetrix-mark-black.svg')}" width="36" height="36" alt=""><p class="kicker">Member</p></div><div class="alcove-mid"><h2>Sign in</h2><p>Start an assessment at this station.</p></div><button type="button" class="${memberCls}" data-action="phone-entry"><span>Continue</span>${welcomeCtaArrow()}</button></div></div></div></div><button type="button" class="${staffCls}" data-action="staff-entry"><span class="slit" aria-hidden="true"></span> Staff access</button></main>`;}
+function welcomeView(){const team=teamSettings(),teamMark=assetUrl(team.logo||'assets/team-northside.png'),teamName=escapeHTML(team.name);return `<main class="welcome welcome-landing night" data-action="phone-entry"><div class="grain" aria-hidden="true"></div>${welcomeChamberPhoto()}${welcomeChamber()}<div class="brand"><button type="button" class="eyebrow enter delay-1" data-action="staff-entry" aria-label="Staff access"><img src="${teamMark}" width="44" height="44" alt=""><span>${teamName}</span></button></div>${welcomeClockMarkup()}<div class="welcome-cta enter delay-3"><button type="button" class="welcome-sign-in welcome-sign-in-cta is-primary" data-action="phone-entry"><span class="welcome-sign-in-copy"><span>Tap to </span><span>sign in</span></span><span class="welcome-sign-in-go" aria-hidden="true">${icon('arrow')}</span></button></div></main>`;}
 function openModal(type,data={}){modalReturnFocus=document.activeElement;state.overlay={type,...data};renderOverlay();const focusTarget=$('input, select, button',$('#overlay-root'));focusTarget?.focus();}
 function closeModal(){if(state.overlay?.type==='waiver-sign'&&waiverBlocksCurrent()){toast('A signature is required to continue.');return;}if(state.overlay?.previewExpanded){collapseModePreview();return;}destroyWaiverPad();const positions=state.overlay?.type==='protocol-positions',restore=positions&&state.overlay.tiltOverrides;if(restore){state.setup.tiltOverrides=restore;state.setup.angle=state.overlay.angle;}state.overlay=null;if(restore)render();else renderOverlay();(positions?$('.protocol-pad-row'):modalReturnFocus?.isConnected?modalReturnFocus:null)?.focus();}
 function renderOverlay(){modePreviewController?.destroy();modePreviewController=null;const o=state.overlay,root=$('#overlay-root');syncModalSurface();if(o?.type==='session-picker'){root.innerHTML=sessionPickerView(o);mountModePreview();return;}if(o?.type==='waiver-sign'){root.innerHTML=waiverSignDialogMarkup();requestAnimationFrame(()=>mountWaiverSignaturePad());return;}if(!o){root.innerHTML='';destroyWaiverPad();return;}if(o.type==='profile-photo'){root.innerHTML=profilePhotoDialog(o);return;}if(o.type==='mode-rom-limits'){root.innerHTML=modeROMReviewDialog(o);return;}if(o.type==='comparison'){root.innerHTML=comparisonDialog(o);return;}if(o.type==='add-person'){root.innerHTML=addPersonDialog();return;}if(o.type==='roster-import'){root.innerHTML=rosterImportDialog();return;}if(o.type==='roster-columns'){root.innerHTML=rosterColumnsDialog();return;}
@@ -432,8 +470,8 @@ const actions={
  'help':()=>{if(state.session)state.session.paused=true;render();openModal('help');},
  'settings':()=>{if(state.actor==='coach')visitTeamHub(null);},
  'switch-clinician':()=>openModal('clinician',{pinBuffer:'',staffStep:'pick',pendingClinicianId:null}),
- 'staff-entry':()=>{state.nav='staff-sign-in';state.staffSignIn={step:'pick',pinBuffer:'',pendingClinicianId:null};render();},
- 'staff-signin-back':()=>{const s=staffAuthContext();if(!s||state.nav!=='staff-sign-in')return;if(s.step==='pin'){s.step='pick';s.pinBuffer='';render();return;}state.staffSignIn=null;state.nav='welcome';render();},
+ 'staff-entry':()=>{const from=state.nav;state.staffSignIn={step:'pick',pinBuffer:'',pendingClinicianId:null,from};state.nav='staff-sign-in';render();},
+ 'staff-signin-back':()=>{const s=staffAuthContext();if(!s||state.nav!=='staff-sign-in')return;if(s.step==='pin'){s.step='pick';s.pinBuffer='';render();return;}const from=s.from;state.staffSignIn=null;state.nav=from==='member-sign-in'?'member-sign-in':'welcome';render();},
  'clinician-next-step':()=>{const ctx=staffAuthContext();if(!ctx)return;const id=$('#clinician-select')?.value,err=$('#staff-pick-error')||$('#auth-error');if(!id){if(err){err.hidden=false;err.textContent='Choose who is signing in.';}return;}if(err){err.hidden=true;err.textContent='';}ctx.pendingClinicianId=id;ctx.staffStep='pin';ctx.step='pin';ctx.pinBuffer='';refreshStaffAuth();},
  'clinician-back-pick':()=>{const ctx=staffAuthContext();if(!ctx)return;ctx.staffStep='pick';ctx.step='pick';ctx.pinBuffer='';refreshStaffAuth();},
  'clinician-pin-digit':el=>{const ctx=staffAuthContext();if(!ctx)return;const buffer=ctx.pinBuffer||'';if(buffer.length>=CLINICIAN_PIN_LEN)return;ctx.pinBuffer=buffer+el.dataset.digit;refreshStaffAuth();if(ctx.pinBuffer.length===CLINICIAN_PIN_LEN)actions['confirm-clinician']();},
