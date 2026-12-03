@@ -126,9 +126,15 @@ function pulseMedianValue(values) {
 function pulseCompareRangePhrase(ui, window) {
   const period = typeof ui === 'string' ? ui : ui?.period;
   if (period === 'today') return 'yesterday';
+  if (period === 'last-1w') return 'last week';
+  if (period === 'last-1m') return 'last month';
+  if (period === 'last-3m') return 'last 3 months';
   const days = window?.days ?? PULSE_PERIOD_DAY_COUNT[period] ?? 30;
   if (days === 1) return 'yesterday';
-  return `last ${days} days`;
+  if (days === 7) return 'last week';
+  if (days === 30) return 'last month';
+  if (days === 90) return 'last 3 months';
+  return `previous ${days} days`;
 }
 
 function teamKpiDeltaForce(current, previous, options) {
@@ -679,13 +685,17 @@ function pulseKpiMembersSeenLineValues(activityAll, window, mode) {
 
 function pulseKpiStrengthLineValues(activityAll, window, mode) {
   return pulseStrengthChartSeries(activityAll, window, mode).buckets
-    .filter(bucket => bucket.deltas.length)
-    .map(bucket => pulseMedianValue(bucket.deltas));
+    .map(bucket => (bucket.deltas.length ? pulseMedianValue(bucket.deltas) : 0));
+}
+
+function pulseKpiMiniChartFinite(values) {
+  return values.filter(value => Number.isFinite(value));
 }
 
 function pulseKpiMiniChartScale(values, {step = false} = {}) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const finite = pulseKpiMiniChartFinite(values);
+  const min = Math.min(...finite);
+  const max = Math.max(...finite);
   const span = max - min;
   if (step) {
     const pad = span === 0 ? Math.max(1, Math.ceil(max * 0.08)) : Math.max(1, Math.ceil(span * 0.15));
@@ -710,34 +720,39 @@ function pulseKpiMiniChartCoords(values, scale) {
   const count = values.length;
   if (!count) return [];
   const spanX = count > 1 ? plotW / (count - 1) : 0;
-  return values.map((value, index) => ({
-    x: padX + (count > 1 ? spanX * index : plotW / 2),
-    y: padY + plotH - ((value - scale.floor) / range) * plotH
-  }));
+  return values.map((value, index) => {
+    if (!Number.isFinite(value)) return null;
+    return {
+      x: padX + (count > 1 ? spanX * index : plotW / 2),
+      y: padY + plotH - ((value - scale.floor) / range) * plotH
+    };
+  });
 }
 
 function pulseKpiMiniLinePath(coords) {
-  if (coords.length < 2) return '';
-  return coords.map((point, index) => `${index ? 'L' : 'M'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
+  const points = coords.filter(Boolean);
+  if (points.length < 2) return '';
+  return points.map((point, index) => `${index ? 'L' : 'M'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
 }
 
 function pulseKpiMiniStepPath(coords) {
-  if (!coords.length) return '';
-  let path = `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
-  for (let index = 1; index < coords.length; index++) {
-    path += ` H ${coords[index].x.toFixed(2)} V ${coords[index].y.toFixed(2)}`;
+  const points = coords.filter(Boolean);
+  if (!points.length) return '';
+  let path = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+  for (let index = 1; index < points.length; index++) {
+    path += ` H ${points[index].x.toFixed(2)} V ${points[index].y.toFixed(2)}`;
   }
   return path;
 }
 
 function pulseKpiMiniChartMarkup(values, {step = false, chartId = 'pulse-kpi'} = {}) {
-  if (!values || values.length < 2) return '';
+  if (!values || pulseKpiMiniChartFinite(values).length < 2) return '';
   const scale = pulseKpiMiniChartScale(values, {step});
   const coords = pulseKpiMiniChartCoords(values, scale);
   const path = step ? pulseKpiMiniStepPath(coords) : pulseKpiMiniLinePath(coords);
   if (!path) return '';
   const kind = step ? 'step' : 'line';
-  const last = coords[coords.length - 1];
+  const last = [...coords].reverse().find(Boolean);
   const endX = last.x;
   const {width, height} = PULSE_KPI_MINI_CHART;
   const id = escapeHTML(chartId);
@@ -1478,7 +1493,7 @@ function pulseModel() {
   const medianForce = pulseMedianValue(currentForceDeltas);
   const medianForcePrior = pulseMedianValue(priorForceDeltas);
   const comparePrior = ui.period !== 'all';
-  const vsLabel = 'prior';
+  const vsLabel = pulseCompareRangePhrase(ui, window);
   const members = pulseTeamMembers(roster, window.end);
   const newMembers = members.filter(member => member.joinedAt != null && member.joinedAt >= window.start).length;
   const performanceCurrent = pulsePerformanceCounts(currentRows);
@@ -1940,7 +1955,7 @@ function pulseActivityToolbar(ui, options = {}) {
   const jump = `<button type="button" class="pulse-jump-table" data-action="pulse-jump-table" aria-label="Show activity list" aria-pressed="false">${icon('down')}</button>`;
   return `<header class="pulse-activity-head team-overview-activity-head${showTitle ? '' : ' pulse-activity-head--toolbar-only'}">
     ${title}
-    <div class="pulse-activity-bar team-overview-activity-toolbar">${typeControl}${sortControl}${reset}${search}</div>
+    <div class="pulse-activity-bar team-overview-activity-toolbar">${search}<div class="pulse-activity-bar-tools">${typeControl}${sortControl}${reset}</div></div>
     ${jump}
   </header>`;
 }

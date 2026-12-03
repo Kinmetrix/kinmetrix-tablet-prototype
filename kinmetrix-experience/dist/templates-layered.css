@@ -78,6 +78,10 @@
  border:1px solid var(--templates-nav-wordmark-border);box-sizing:border-box;
  background:#fff;
 }
+.templates-layered-shell .sidebar > button.wordmark-button:hover .brand-mark,
+.templates-layered-shell .sidebar > button.wordmark-button[aria-current="page"] .brand-mark{
+ border-color:var(--templates-nav-ink,var(--ink));
+}
 .templates-layered-shell .side-nav,.templates-layered-shell .side-bottom{align-items:center;gap:4px}
 .templates-layered-shell.member-shell .sidebar > .wordmark{margin-bottom:14px}
 .templates-layered-shell .nav-button{
@@ -226,9 +230,7 @@
 .templates-layered-shell main.people-finder.templates-hub{
  min-height:0;background:transparent;padding:0;
 }
-.templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane,
-.templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane,
-.templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane{
+.templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane{
  padding:24px;
  background:transparent;
  border:0;
@@ -239,6 +241,21 @@
  min-height:0;
  max-height:none;
  overflow:visible;
+}
+.templates-layered-shell main.people-finder.staff-single-pane{
+ overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column;gap:0;
+}
+.templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane.pulse-layout{
+ padding:0;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ corner-shape:unset;
+ height:auto;
+ min-height:0;
+ max-height:none;
+ overflow:hidden;
 }
 .templates-layered-shell main.team-overview.pulse-proto.staff-single-pane>.settings-hub-pane.pulse-layout{
  padding:0;
@@ -259,6 +276,23 @@
  border:0;
  box-shadow:none;
 }
+.templates-layered-shell main.directory-page.roster-workspace.staff-single-pane{
+ overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column;gap:0;
+}
+.templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane.pulse-layout{
+ padding:0;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ corner-shape:unset;
+ height:auto;
+ min-height:0;
+ max-height:none;
+ overflow:hidden;
+ --staff-pane-head-block:44px;
+ --staff-head-controls-gap:0;
+}
 .templates-layered-shell main.device-workspace.templates-hub{
  min-height:0;background:transparent;padding:0;overflow:hidden;
 }
@@ -267,7 +301,10 @@
  overflow:hidden;
 }
 .templates-layered-shell main.device-workspace .settings-pane-head{margin-bottom:14px;flex-shrink:0}
-.templates-layered-shell main.people-finder .settings-hub-pane.is-finder-idle{
+.templates-layered-shell main.people-finder .pulse-scroll-body{
+ padding:16px;
+}
+.templates-layered-shell main.people-finder .pulse-scroll-body.is-finder-idle{
  justify-content:center;
  padding-bottom:20vh;
 }
@@ -297,7 +334,7 @@
 .templates-layered-shell main.people-finder .finder-heading-pending h1{
  font-size:34px;font-weight:620;letter-spacing:-.025em;line-height:1.2;margin:0 0 12px;
 }
-.templates-layered-shell main.people-finder .settings-hub-pane.is-finder-active{
+.templates-layered-shell main.people-finder .pulse-scroll-body.is-finder-active{
  justify-content:flex-start;
 }
 .templates-layered-shell main.people-finder .finder-content{
@@ -349,10 +386,15 @@
  align-items:center;
  flex-wrap:nowrap;
 }
-.templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane,
-.templates-layered-shell main.templates-hub.team-hub-layout .settings-hub-pane.team-hub-pane{
- --staff-pane-head-block:48px;
- --staff-head-controls-gap:12px;
+.templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{
+ --staff-pane-head-block:44px;
+ --staff-head-controls-gap:0;
+}
+.templates-layered-shell main.templates-hub.team-hub-layout .settings-hub-pane.team-hub-pane.pulse-layout{
+ --staff-pane-head-block:44px;
+ --staff-head-controls-gap:8px;
+ gap:0;
+ padding:0;
 }
 .templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{
  --staff-pane-head-block:44px;
@@ -364,26 +406,29 @@
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{gap:0}
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head,
 .templates-layered-shell main.team-overview.pulse-proto .settings-pane-head,
-.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-head{
+.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-head,
+.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-detail-head{
  min-height:var(--staff-pane-head-block);
  flex-shrink:0;
  margin-bottom:0;
 }
-.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-head .settings-pane-head-text > h1:first-child{
- padding-top:calc((var(--staff-pane-head-block) - 1.25em) / 2);
-}
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head{
- margin-bottom:var(--staff-head-controls-gap);
+ margin-bottom:0;
 }
 .templates-layered-shell main.team-overview.pulse-proto .settings-pane-head{margin-bottom:0}
 .templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{flex:1;min-height:0;min-width:0;gap:0}
 .templates-layered-shell main.team-overview.pulse-proto .pulse-operations{flex:0 0 auto;min-height:var(--pulse-table-min-h,0px);overflow:visible}
 .templates-layered-shell main.templates-hub.team-hub-layout{
  flex:1;min-height:0;width:100%;padding:0;max-width:none;margin:0;
- display:flex;flex-direction:column;background:transparent;
+ display:flex;flex-direction:column;background:transparent;overflow:hidden;
 }
 .templates-layered-shell main.templates-hub.team-hub-layout>.settings-hub-pane.team-hub-pane{
  flex:1;width:100%;min-width:0;align-self:stretch;
+}
+.templates-layered-shell main.templates-hub.team-hub-layout .pulse-scroll-clip,
+.templates-layered-shell main.templates-hub.team-hub-layout .pulse-scroll-mask,
+.templates-layered-shell main.templates-hub.team-hub-layout .pulse-scroll-body{
+ flex:1 1 0;min-height:0;min-width:0;
 }
 .templates-layered-shell main.directory-page.roster-workspace{
  flex:1;min-height:0;padding:0;max-width:none;margin:0;width:100%;
@@ -392,11 +437,20 @@
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{
  display:flex;flex-direction:column;flex:1;min-height:0;
 }
+.templates-layered-shell main.directory-page.roster-workspace .pulse-scroll-clip,
+.templates-layered-shell main.directory-page.roster-workspace .pulse-scroll-mask,
+.templates-layered-shell main.directory-page.roster-workspace .pulse-scroll-body{
+ flex:1 1 0;min-height:0;min-width:0;
+}
 .templates-layered-shell main.directory-page.roster-workspace .directory-toolbar.roster-toolbar{
- margin:0 0 var(--staff-head-controls-gap);
+ margin:0;
 }
 .templates-layered-shell main.directory-page.roster-workspace .roster-toolbar .search-wrap.directory-search{margin:0}
 .templates-layered-shell main.directory-page.roster-workspace #roster-results{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-actions{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-actions{gap:0;flex-wrap:nowrap;justify-content:flex-end;align-items:stretch}
+.templates-layered-shell main.directory-page.roster-workspace .pulse-head-compact h1,
+.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head h1{
+ font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25;
+}
 .templates-layered-shell .sidebar{height:var(--templates-card-height)}
 

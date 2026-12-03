@@ -25,9 +25,7 @@
 .session-page>.page-breadcrumbs{padding-left:16px;padding-right:16px}
 html.experience-ipad-viewport .session-page:has(>.page-breadcrumbs) .session-content{max-height:calc(var(--experience-vh) - 164px)}
 .settings-hub-pane>.page-breadcrumbs{margin:0 0 16px;padding:0}
-.settings-hub-pane.team-hub-pane>.page-breadcrumbs{margin:-24px -24px 16px;padding:0 16px}
-.team-hub-detail-head.settings-pane-head{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
-.team-hub-detail-head .settings-pane-head-text{width:auto}
+.settings-hub-pane.team-hub-pane .page-breadcrumbs{margin:0;padding:0 16px}
 .help-article-sheet>.page-breadcrumbs{margin-bottom:24px;padding:0}
 .rep-review-heading .rep-angle-heading{margin-right:auto}
 @media print{.page-breadcrumbs{display:none!important}}

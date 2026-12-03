@@ -344,6 +344,38 @@ function assessmentChooserMiniRadial(positions) {
   return `<svg viewBox="0 0 118 118" aria-hidden="true"><circle class="assessment-chooser-orbit" cx="59" cy="59" r="38"/>${spokes}${nodes}</svg>`;
 }
 
+function teamSettingsFormDirty() {
+  const card = teamHubResolveCard();
+  if (card !== 'clinic' && card !== 'station') return false;
+  const team = teamSettings();
+  const name = ($('#team-name')?.value || '').trim().replace(/\s+/g, ' ');
+  return name !== team.name;
+}
+
+function syncTeamSettingsFormFooter() {
+  if (state.actor !== 'coach' || !isTeamHubNav()) return;
+  const card = teamHubResolveCard();
+  if (card !== 'clinic' && card !== 'station') return;
+  const dirty = teamSettingsFormDirty();
+  const bar = document.querySelector('.settings-form-actions');
+  if (!bar) return;
+  bar.hidden = !dirty;
+  const save = bar.querySelector('[data-action="save-settings"]');
+  if (save) {
+    save.disabled = !dirty;
+    save.setAttribute('aria-disabled', dirty ? 'false' : 'true');
+  }
+}
+
+function teamSettingsFormFooter() {
+  return `<div class="settings-form-actions" hidden>
+    <div class="save-area">
+      <span class="save-status is-dirty" role="status" aria-live="polite">Unsaved changes</span>
+      ${button('Save settings', 'save-settings', 'primary')}
+    </div>
+  </div>`;
+}
+
 function teamAssessmentProtocolSaveAction() {
   const dirty = assessmentWorkspaceTab() === 'rom' ? teamAssessmentRomDirty() : teamAssessmentProtocolDirty();
   const status = dirty
@@ -705,18 +737,16 @@ function teamHubCardButton(item) {
 }
 
 function teamHubCardsMarkup() {
-  const team = teamSettings();
   const lookup = Object.fromEntries(settingsHubCards().map(item => [item.id, item]));
   const cards = SETTINGS_HUB_SECTIONS.flatMap(section => section.cardIds).map(id => lookup[id]).filter(Boolean).map(teamHubCardButton).join('');
-  return `<header class="settings-pane-head team-hub-head">
+  return `<header class="settings-pane-head team-hub-head pulse-head-compact">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text">
         <h1>Settings</h1>
-        <p class="settings-pane-desc">${escapeHTML(team.name)}</p>
       </div>
     </div>
   </header>
-  <div class="settings-hub-grid settings-hub-directory" aria-label="Settings">${cards}</div>`;
+  <div class="team-hub-board-body"><div class="settings-hub-grid settings-hub-directory" aria-label="Settings">${cards}</div></div>`;
 }
 
 function teamHubDetailHead(activeItem, cardId) {
@@ -738,9 +768,7 @@ function teamHubDetailHead(activeItem, cardId) {
   };
   const create = createByLibrary[library];
   const showCreate = create && !(library === 'sessions' && (sessionWorkspaceTab() === 'session-plan' || state.sessionTemplateFocusId));
-  const action = cardId === 'preferences' || cardId === 'clinic' || cardId === 'station'
-    ? button('Save settings', 'save-settings', 'primary')
-    : saveAssessment || saveSessionPlan || (showCreate ? button(icon('plus', 'icon-sm') + ' New template', create.action, 'primary', `aria-label="${create.ariaLabel}"`) : '');
+  const action = saveAssessment || saveSessionPlan || (showCreate ? button(icon('plus', 'icon-sm') + ' New template', create.action, 'primary', `aria-label="${create.ariaLabel}"`) : '');
   const title = assessmentEditor
     ? (assessmentTab === 'rom' ? 'Range of motion' : 'Protocol')
     : activeItem.label;
@@ -751,15 +779,20 @@ function teamHubDetailHead(activeItem, cardId) {
   const crumbs=[{label:'Settings',action:'team-hub-back'}];
   if(assessmentEditor)crumbs.push({label:activeItem.label,action:'assessment-back-chooser'});
   crumbs.push({label:assessmentEditor?title:activeItem.label});
-  return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head">
-    <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>
-    ${action ? `<div class="settings-pane-head-actions">${action}</div>` : ''}
+  return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head pulse-head-compact">
+    <div class="settings-pane-head-row">
+      <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>
+      ${action ? `<div class="settings-pane-head-actions">${action}</div>` : ''}
+    </div>
   </header>`;
 }
 
 function teamHubDetailBody(cardId) {
   if (cardId === 'device') return devicePageBody();
-  if (TEAM_HUB_POLICY_IDS.has(cardId)) return settingsRailPane(cardId);
+  if (TEAM_HUB_POLICY_IDS.has(cardId)) {
+    const body = settingsRailPane(cardId);
+    return (cardId === 'clinic' || cardId === 'station') ? `${body}${teamSettingsFormFooter()}` : body;
+  }
   if (cardId === 'assessments') return assessmentWorkspaceBody();
   if (cardId === 'sessions') return teamSessionWorkspaceMarkup();
   if (cardId === 'programs') {
@@ -774,16 +807,15 @@ function teamHubPage() {
   const card = teamHubResolveCard();
   if (!card) {
     return `<main class="directory-page settings-page settings-hub templates-hub team-hub-layout staff-single-pane" aria-label="Settings">
-      <div class="settings-hub-pane team-hub-pane" aria-label="Settings">
-        ${teamHubCardsMarkup()}
+      <div class="settings-hub-pane team-hub-pane pulse-layout" aria-label="Settings">
+        ${boardPaneShell(teamHubCardsMarkup())}
       </div>
     </main>`;
   }
   const activeItem = teamHubCardMeta(card) || SETTINGS_RAIL_SECTIONS[0];
   return `<main class="directory-page settings-page settings-hub templates-hub team-hub-layout staff-single-pane" aria-label="${escapeHTML(activeItem.label)}">
-    <div class="settings-hub-pane team-hub-pane" aria-label="${escapeHTML(activeItem.label)}">
-      ${teamHubDetailHead(activeItem, card)}
-      ${teamHubDetailBody(card)}
+    <div class="settings-hub-pane team-hub-pane pulse-layout" aria-label="${escapeHTML(activeItem.label)}">
+      ${boardPaneShell(`${teamHubDetailHead(activeItem, card)}<div class="team-hub-board-body">${teamHubDetailBody(card)}</div>`)}
     </div>
   </main>`;
 }
@@ -954,7 +986,7 @@ function settingsPage() {
 
 function saveTeamSettingsHome() {
   const card = teamHubResolveCard();
-  if (state.actor !== 'coach' || !isTeamHubNav() || (card !== 'clinic' && card !== 'preferences' && card !== 'station')) return;
+  if (state.actor !== 'coach' || !isTeamHubNav() || (card !== 'clinic' && card !== 'station')) return;
   const team = teamSettings();
   if (card === 'clinic' || card === 'station') {
     const name = ($('#team-name')?.value || '').trim().replace(/\s+/g, ' ');
@@ -964,14 +996,6 @@ function saveTeamSettingsHome() {
       return;
     }
     team.name = name;
-  }
-  if (card === 'preferences' || card === 'station') {
-    if (isAdmin()) {
-      const policy = $('input[name="roster-policy"]:checked')?.value;
-      const entry = $('input[name="default-entry"]:checked')?.value;
-      if (policy === 'all' || policy === 'assigned') state.rosterPolicy = policy;
-      if (entry === 'coach' || entry === 'member') state.defaultEntry = entry;
-    }
   }
   render();
   toast('Settings saved.');
@@ -983,6 +1007,7 @@ const teamSettingsActions = {
     toast('Photo saved.');
   },
   'nav-team': () => visitTeamHub(null),
+  'open-team-settings': () => visitTeamHub('clinic'),
   'nav-settings': () => visitTeamHub(null),
   'team-hub-card': el => {
     if (!isTeamHubCardId(el.dataset.card)) return;

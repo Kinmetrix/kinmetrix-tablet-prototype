@@ -22,6 +22,12 @@ const hostHtml = fs.readFileSync(path.join(dist, 'station-host.html'), 'utf8');
 if (!hostHtml.includes('station=inner')) errors.push('station-host must load index.html?station=inner');
 if (!stageCss.includes('--experience-logical-width: 1180px')) errors.push('experience-stage.css must define logical width');
 if (!stageCss.includes('body.experience-presentation')) errors.push('experience-stage.css must style presentation mode');
+if (!stageCss.includes(':has(.member-sign-in.screen.day)')) {
+  errors.push('experience-stage.css must style light member sign-in station chrome');
+}
+if (stageCss.includes('#station-canvas:has(.member-sign-in),')) {
+  errors.push('member sign-in must not share kiosk black canvas with welcome');
+}
 if (stageJs.includes('experience-canvas')) errors.push('experience-stage.js must not mount a clipping canvas wrapper');
 
 if (errors.length) {

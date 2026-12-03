@@ -1,6 +1,6 @@
 ---
 name: Kinmetrix Experience
-description: Landscape clinic-iPad station UI, shadcn/ui visual system
+description: Landscape clinic-iPad station UI, Geist hairline-box visual system
 colors:
   background: "oklch(1 0 0)"
   foreground: "oklch(0.145 0 0)"
@@ -37,22 +37,22 @@ colors:
 typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.875rem"
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.025em"
-  headline:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.375rem"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
   title:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: "-0.01em"
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
@@ -66,10 +66,10 @@ typography:
     lineHeight: 1.3
     letterSpacing: "0em"
 rounded:
-  sm: "0.375rem"
-  md: "0.5rem"
-  lg: "0.625rem"
-  xl: "0.875rem"
+  sm: "0"
+  md: "0"
+  lg: "0"
+  xl: "0"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -80,50 +80,46 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.md}"
+    rounded: "0"
     padding: "8px 16px"
     height: "44px"
     typography: "{typography.body}"
-  button-primary-hover:
+  button-primary-press:
     backgroundColor: "oklch(0.205 0 0 / 90%)"
     textColor: "{colors.primary-foreground}"
   button-outline:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.md}"
+    rounded: "0"
     padding: "8px 16px"
     height: "44px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.md}"
+    rounded: "0"
     padding: "8px 16px"
     height: "44px"
-  card:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.card-foreground}"
-    rounded: "{rounded.xl}"
-    padding: "16px"
-  settings-card:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.card-foreground}"
-    rounded: "{rounded.xl}"
-    padding: "16px"
-  kpi-tile:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.card-foreground}"
-    rounded: "0"
-    padding: "16px"
-  pulse-board:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.card-foreground}"
+  board:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
     rounded: "0"
     padding: "0"
+  kpi-tile:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "0"
+    padding: "16px"
   value-row:
     backgroundColor: "transparent"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.md}"
+    rounded: "0"
     padding: "12px 16px"
+    height: "44px"
+  segment:
+    backgroundColor: "transparent"
+    textColor: "{colors.foreground}"
+    rounded: "0"
+    padding: "0 16px"
     height: "44px"
 ---
 
@@ -133,21 +129,27 @@ components:
 
 **Creative North Star: "The Clinic Console"**
 
-This is a shared landscape iPad station, drawn as a shadcn/ui product console, not as iOS Settings. Surfaces are white cards with a hairline border. Type is Geist. Actions are near-black filled buttons, outline buttons, and ghost buttons. Floating choices are popovers and sheets. The kit is closed: new screens compose these parts and do not invent a ninth control.
+This is a shared landscape iPad station. The look is Geist / Vercel-style hairline boxes, not shadcn Cards and not iOS Settings. Type is Geist. Surfaces are one **board**: an outer 1px `--border`, 0 radius, flat fill, no lift. Cells, charts, lists, and filters share interior 1px edges (no gutter). Actions are near-black filled buttons, outline buttons, and ghost buttons. Floating choices are popovers and sheets. Pulse is the reference screen; other screens follow it.
 
-The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills on tappable rows, native `<select>`. Pulse radials, mode-picker renders, and live session canvases stay custom. Pulse chrome sits on the shell — no wrapping pane Card and no pane padding. KPI cells, chart, and list share 1px edges (no gutter). 0 radius, flat fills, no lift shadows. The Pulse title and table head stick while the board scrolls. Other screens still sit on Card surfaces and use the chart tokens.
+The kit is closed: new screens compose these parts and do not invent a ninth control.
+
+The incumbent Apple-like chrome is an anti-reference. Do not use San Francisco as the intended face, blue Back tints, inset grouped lists, gray pill fills, native `<select>`. Do not wrap a pane in a Card, do not use `xl` radius or squircle clip on boards, and do not use a muted-track ToggleGroup. Pulse radials, mode-picker renders, and live session canvases stay custom **inside** the board.
 
 **Key Characteristics:**
 
-- Neutral shadcn tokens (`background` / `foreground` / `primary` / `muted` / `border`)
-- Bordered cards, not grouped iOS lists
-- 4px spacing grid; common gaps are 8 / 12 / 16
+- Neutral token names (`background` / `foreground` / `primary` / `muted` / `border`)
+- Hairline boards of shared boxes, not floating Cards and not grouped iOS lists
+- 4px spacing grid; common **inner** padding is 8 / 12 / 16. Shared-edge regions use gap **0**
 - One filled primary button per obvious action; everything else is outline or ghost
 - Touch targets stay at least 44px on the iPad canvas (1180×820)
+- Shared landscape **tablet** (no mouse). Rest, press (`:active`), and selected. No hover
+- Selected in a board: font-weight 600 plus an inset bottom edge. Not `--accent` fill
 
 ## Colors
 
-Semantic shadcn pairs. Light values live on `:root`. Dark values override the same names under `.dark`. Frontmatter lists light. Do not introduce a second palette.
+Semantic pairs. Light values live on `:root`. Dark values override the same names under `.dark`. Frontmatter lists light. Do not introduce a second palette.
+
+`--card` is a leftover token name. Use it only as an alias of the page fill if a sheet already references it. Do not treat it as a Card component.
 
 ### Primary
 
@@ -155,12 +157,11 @@ Semantic shadcn pairs. Light values live on `:root`. Dark values override the sa
 
 ### Neutral
 
-- **Page** (`oklch(1 0 0)`): app background.
+- **Page** (`oklch(1 0 0)`): app background and board fill.
 - **Ink** (`oklch(0.145 0 0)`): default text.
-- **Card** (`oklch(1 0 0)`): panels, settings cards, KPI tiles.
-- **Wash** (`oklch(0.97 0 0)`): secondary, muted, and accent fills (hover rows, ghost active, ToggleGroup track).
+- **Wash** (`oklch(0.97 0 0)`): `--muted` / `--secondary` only. Not a selected fill, not a period fill, not a ToggleGroup track.
 - **Quiet text** (`oklch(0.556 0 0)`): descriptions, placeholders, helper text, values on rows.
-- **Line** (`oklch(0.922 0 0)`): card borders, input borders, separators.
+- **Line** (`oklch(0.922 0 0)`): board borders, input borders, shared cell edges.
 - **Ring** (`oklch(0.708 0 0)`): focus rings.
 
 ### Secondary
@@ -170,16 +171,18 @@ Semantic shadcn pairs. Light values live on `:root`. Dark values override the sa
 
 ### Tertiary
 
-- **Plots** `--plot` / `--plot-fill`: data marks (radar fill, stroke, and dots; default plot strokes; Pulse KPI mini-charts with no up/down delta). These alias `--foreground`. `chart-1` … `chart-5` are unused shadcn leftovers, not plot marks.
-- **Analysis types** (`--km-assessment-*`, `--km-session-*`, `--km-program-*`): match KinmetrixApp `ANALYSIS_THEME_TOKEN` — cyan, aquamarine, grape. Use on template library cards and analysis chrome only. Settings hub cards and icons are neutral; colour there is reserved for device status.
+- **Plots** `--plot` / `--plot-fill`: data marks (radar fill, stroke, and dots; default plot strokes; KPI mini-charts with no up/down delta). These alias `--foreground`. `chart-1` … `chart-5` are unused leftovers, not plot marks.
+- **Analysis types** (`--km-assessment-*`, `--km-session-*`, `--km-program-*`): match KinmetrixApp `ANALYSIS_THEME_TOKEN` — cyan, aquamarine, grape. Use on template library cells and analysis chrome only. Settings hub cells and icons are neutral; colour there is reserved for device status.
 
-Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch(0.205 0 0)`, primary `oklch(0.922 0 0)`, borders `oklch(1 0 0 / 10%)`.
+Dark mode uses the `.dark` scaffold: page `oklch(0.145 0 0)`, primary `oklch(0.922 0 0)`, borders `oklch(1 0 0 / 10%)`.
 
 ### Named Rules
 
 **The Closed Token Rule.** New CSS uses these names (`--background`, `--primary`, `--border`, …). Do not add `--page`, `--ink`, `--soft`, `--signal`, or a one-off hex.
 
-**The Accent Is Hover Rule.** `--accent` is a hover/selected wash. It is not a second brand color and not a disabled fill.
+**The Accent Is Not Selected Rule.** `--accent` is not a selected fill, not a hover color, and not a period chip. This station is a tablet. Selected chrome is the inset bottom edge.
+
+**The Selected Edge.** `box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--foreground) 55%, var(--background))` plus weight 600. Use it on KPI cells, period segments, filter chips, and the rail. Transparent fill.
 
 ## Typography
 
@@ -187,15 +190,15 @@ Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch
 **Body Font:** Geist (same stack)
 **Label/Mono Font:** Geist Mono for tabular metrics only
 
-**Character:** Product UI type. Medium-tight tracking on titles. Body is 14px. No optical-size SF Back labels.
+**Character:** Product UI type. Compact pane titles. Body is 14px. No optical-size SF Back labels.
 
 ### Hierarchy
 
-- **Display** (600, 30px / `1.875rem`, 1.15): screen titles (Pulse, Roster, Settings).
-- **Headline** (600, 22px / `1.375rem`, 1.25): card and section titles.
-- **Title** (600, 17px / `1.0625rem`, 1.3): row labels, KPI names, dialog titles.
+- **Display** (600, 22px / `1.375rem`, 1.25): drill-in screen titles (member identity, Pulse sub-screens).
+- **Headline** (600, 16px / `1rem`, 1.2): chart titles, list titles, sticky table context.
+- **Title** (500, 16px / `1rem`, 1.25): compact pane titles in a board header (Pulse, Roster, Settings). Not 30px.
 - **Body** (400, 14px / `0.875rem`, 1.45): copy, table cells, button labels.
-- **Label** (500, 13px / `0.8125rem`): helper text, status, quiet period control.
+- **Label** (500, 13px / `0.8125rem`): helper text, status, quiet control captions.
 
 ### Named Rules
 
@@ -203,94 +206,111 @@ Dark mode uses the shadcn `.dark` scaffold: page `oklch(0.145 0 0)`, card `oklch
 
 ## Layout
 
-Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sidebar tokens. Main pane scrolls; the rail does not. Content width is the remaining column, not a marketing max-width. Host viewports narrower than 1180 scale the whole canvas; do not add responsive layout breakpoints for phone widths on this surface.
+Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sidebar tokens. Main pane is the board; it scrolls. The rail does not. Content width is the remaining column, not a marketing max-width. Host viewports narrower than 1180 scale the whole canvas; do not add responsive layout breakpoints for phone widths on this surface.
 
-Spacing is a **4px grid**. Default inner gaps: **8 / 12 / 16**. Section stacks use **24px**. Do not invent 10px, 11px, 13px, or 15px gaps.
+Spacing is a **4px grid**. Padding inside a cell: **8 / 12 / 16**. Section stacks that are **not** a shared-edge board use **24px**. Shared-edge boards use **gap 0**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
-Settings is a **grid of equal Cards** (icon, title, status, chevron). Protocol is a **Card of value rows**, not a form of gray chips. Pulse is the **main column**, not a Card: no pane radius or shadow. Title and period sit in a compact header. Below that, **one 1px board** with an outer hairline; KPI cells, chart, and list share interior edges. Header and filters use 44px kiosk hit targets.
+Every staff pane is a **board**, not a Card: no pane padding, no pane radius, no shadow. Title and trailing controls sit in a compact 44px header with a bottom hairline. Below that, one outer hairline; inner regions share 1px edges. Title and table head stick while the board scrolls.
+
+Settings hub is a **grid of equal cells** (icon, title, status, chevron) that share edges. Protocol is **value rows in a board**, not a form of gray chips and not a wrapping Card.
+
+### Named Rules
+
+**The Tablet Pointer Rule.** The product is a shared landscape iPad. There is no hover. Do not style `:hover` as a real state. `:hover` after a tap can stick as a gray flash. Use rest, `:active` (press), and selected only.
+
+**The Shared Edge Rule.** Adjacent cells do not sit in a gutter. They share a 1px `--border`. No floating island Cards.
 
 Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets; the current location is plain text. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail.
 
 ## Elevation & Depth
 
-Flat by default. Depth is a **1px border** on cards, popovers, and inputs. The only shadow is a light popover lift (`0 4px 24px oklch(0.145 0 0 / 0.12)`). No iOS material blur, no large modal drop shadows, no gray well behind grouped rows.
+Flat. Depth is a **1px border**. The only shadow is a light popover lift (`0 4px 24px oklch(0.145 0 0 / 0.12)`). No iOS material blur, no large modal drop shadows, no gray well behind grouped rows, no card lift.
 
 ### Shadow Vocabulary
 
 - **Popover lift** (`box-shadow: 0 4px 24px oklch(0.145 0 0 / 0.12)`): DropdownMenu, Popover, Sheet overlay panel.
+- **Selected edge:** inset bottom 2px, as in Named Rules. Not a drop shadow.
 
 ### Named Rules
 
-**The Border Not Fill Rule.** Interactive rows are transparent at rest. Hover uses `--accent`. A gray fill on a control at rest reads as disabled; do not use it.
+**The Border Not Fill Rule.** Interactive rows are transparent at rest and when selected. A gray fill on a control at rest or as a selected chip reads as disabled; do not use it. Press is `:active`, not hover.
 
 ## Shapes
 
-Base `--radius` is **0.625rem** (10px). Derived: `sm` 0.375rem, `md` 0.5rem, `lg` 0.625rem, `xl` 0.875rem. Buttons and inputs use `md`. Cards and sheets use `xl`. **Pulse** uses `--pulse-radius: 0` on the board, KPI cells, chart, list, and Pulse controls. Do not mix 11px / 12px / 16px one-off radii.
+Station chrome is **0 radius**: boards, cells, KPI tiles, segments, inputs in a board, lists, sheets that match the board. Do not mix 11px / 12px / 16px one-off radii. Do not use `corner-shape: squircle` on the board clip.
+
+Popovers stay 0 radius as well; lift comes from the shadow, not the corner.
 
 ## Components
 
-Closed kit. Need a ninth piece? Add it here first, then use it. Map to shadcn names even in vanilla HTML.
+Closed kit. Need a ninth piece? Add it here first, then use it. Map names even in vanilla HTML. **Card** and **ToggleGroup** are retired.
 
 ### Buttons
 
-- **Shape:** medium radius (`0.5rem`), height 44px, 14px medium label, 16px horizontal padding.
-- **Primary:** `--primary` fill, `--primary-foreground` text. Hover at 90% opacity. One per obvious action.
+- **Shape:** 0 radius, height 44px, 14px medium label, 16px horizontal padding.
+- **Primary:** `--primary` fill, `--primary-foreground` text. Press at 90% opacity. One per obvious action.
+- **Form commit vs toolbar:** Ink primary belongs on toolbars for create flows (New template, Continue program) and on dirty-gated save rows beside assessment editors. Sparse settings forms do not park a filled primary in the compact pane header — toggles and radios apply on change; text fields show a hairline footer with “Unsaved changes” and Save only while dirty.
 - **Outline:** transparent fill, `--border` stroke, `--foreground` text. Secondary actions.
-- **Ghost:** no stroke. Hover `--accent`. Back, icon buttons, quiet period text, tertiary actions.
+- **Ghost:** no stroke. No hover wash. Back, icon buttons, quiet period text, tertiary actions.
 - **Destructive:** `--destructive` for discard only.
 - **Focus:** 3px ring using `--ring`, offset 2px.
 - **Press:** scale 0.97 on `:active` (100ms).
 
 Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal` blue.
 
-### Cards / Containers
+### Board / Containers
 
-- **Corner Style:** extra-large radius (`0.875rem`) except Pulse (`0`)
-- **Background:** `--card`
+- **Corner Style:** 0
+- **Background:** `--background`
 - **Shadow Strategy:** none at rest
-- **Border:** 1px `--border`
-- **Internal Padding:** 16px
-- **Settings card:** equal tiles in a hub grid. Icon, title, status in `--muted-foreground`, chevron. The whole card is the hit target.
-- **Pulse board:** no wrapping Card and no pane padding. KPI cells, chart, and list share 1px edges with no gutter. Title and table head are sticky in the board scroll.
-- **KPI tile:** Pulse board cell. Title, value, sparkline. Selected cell uses `--accent` wash only — no underline, no second boxed outline. Tapping swaps the chart and list below in place.
+- **Border:** 1px `--border` on the outer clip; interior rules only between cells
+- **Internal Padding:** 0 on the board. Cells pad themselves (16px typical)
+- **Settings cell:** equal tiles in a hub grid that share edges. Icon, title, status in `--muted-foreground`, chevron. The whole cell is the hit target.
+- **KPI tile:** board cell. Title, value, sparkline. Selected cell uses the Selected Edge. Tapping swaps the chart and list below in place.
 
 ### Inputs / Fields
 
-- **Style:** 1px `--input` border, `--background` fill, `md` radius, 44px height, 14px text.
+- **Style:** 1px `--input` border, `--background` fill, 0 radius, 44px height, 14px text.
 - **Focus:** `--ring` ring. No glow.
 - **Error:** `--destructive` border.
-- **Value row:** inside a Card. Label on the left (title), value in `--muted-foreground`, chevron. Transparent at rest. Opens a Popover, never a native select.
+- **Value row:** inside a board. Label on the left (title), value in `--muted-foreground`, chevron. Transparent at rest. Opens a Popover, never a native select.
 
 ### Navigation
 
-Sidebar uses `--sidebar` tokens. Items are ghost rows, `md` radius, `--muted-foreground` at rest, `--sidebar-accent` when active. Icon above or beside label as the rail already does. Settings in the rail may show the online dot. Find, Pulse, Roster, clinician, and Lock stay; Team and Device move into Settings.
+Sidebar uses `--sidebar` tokens. Items are ghost rows, 0 radius, `--muted-foreground` at rest. Selected is weight 600 plus the Selected Edge, not `--sidebar-accent` fill. Icon above or beside label as the rail already does. Settings in the rail may show the online dot. Find, Pulse, Roster, clinician, and Lock stay; Team and Device move into Settings.
 
 ### Popover / Sheet
 
-Popover and DropdownMenu: `--popover` surface, 1px border, popover lift, `lg` radius. Keyboard: Escape closes, click outside closes. Sheet is the same language for Edit (team profile) and longer pickers. Exercise-mode picker is a Popover with a list plus pad preview, plus Don’t show again for the compact list.
+Popover and DropdownMenu: `--popover` surface, 1px border, popover lift, 0 radius. Keyboard: Escape closes, click outside closes. Sheet is the same language for Edit (team profile) and longer pickers. Exercise-mode picker is a Popover with a list plus pad preview, plus Don’t show again for the compact list.
 
-### Toggle Group
+### Segment (replaces ToggleGroup)
 
-Replaces iOS segmented gray bars. Bordered group, `--muted` track, selected item `--background` with a light shadow. Period on Pulse is ghost text, not a ToggleGroup and not a gray bar.
+Hairline group: 1px `--border`, transparent track, 0 radius, 44px items, interior vertical rules. Unselected text is slightly quiet. Selected is weight 600 plus the Selected Edge — not `--accent`, not `--muted` track, not a sliding pill.
 
-### Signature: Pulse chart + list
+Use this for period presets, Sessions / Assessments filters, and any other exclusive choice in a board.
 
-Custom plot inside the Pulse board, under the KPI row. One series for the selected KPI. Matching list under the chart in the same board. Combined activity by default; optional Sessions / Assessments split as 1px outline filters, not a third copy of the chart.
+### Signature: chart + list
+
+Custom plot inside the board, under the KPI row. One series for the selected KPI. Matching list under the chart in the same board. Combined activity by default; optional Sessions / Assessments split as Segment filters, not a third copy of the chart.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** compose screens from Button, Card, value row, Popover/Sheet, ToggleGroup, Sidebar, and KPI tile only.
-- **Do** use shadcn token names and the 8 / 12 / 16 gaps.
-- **Do** put Settings and protocol chrome on bordered Cards. Pulse chrome is the 1px board.
-- **Do** keep Pulse radials, mode renders, and live canvases custom on those Cards.
+- **Do** compose screens from Button, board, value row, Popover/Sheet, Segment, Sidebar, and KPI tile only.
+- **Do** use token names, 8 / 12 / 16 padding, and gap 0 on shared-edge boards.
+- **Do** put Settings, protocol, Roster, and Pulse on the same 1px board language. Pulse is the reference, not an exception.
+- **Do** keep radials, mode renders, and live canvases custom inside the board.
 - **Do** keep 44px minimum hit targets on the iPad canvas.
+- **Do** use rest, press (`:active`), and selected. This is a tablet station; there is no hover.
 
 ### Don't:
 
 - **Don't** add Apple grouped-list chrome, blue Back tints, or San Francisco as the design face.
-- **Don't** put a gray fill on a tappable row or period control at rest.
+- **Don't** wrap a pane in a Card (`xl` radius, 16px pane padding, gutter between islands).
+- **Don't** use a muted-track ToggleGroup or a gray selected fill.
+- **Don't** put a gray fill on a tappable row or period control (rest or selected).
+- **Don't** style `:hover` as a real state. Taps on iPad can leave a hover wash stuck.
 - **Don't** use native `<select>` or an undocumented control invented in the feature file.
 - **Don't** restyle one screen with leftover `--page` / `--ink` / `--soft` tokens.
 - **Don't** drop shadcn/React into this vanilla `dist/` app as a side effect of matching the look. Match tokens and parts in CSS. A React rebuild is a separate decision.

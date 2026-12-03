@@ -18,7 +18,12 @@ body{padding-bottom:var(--prototype-footer-height)}
 
 @media print{body{padding-bottom:0}.app-shell,.session-page,.welcome,.people-finder,.member-workspace{min-height:0}}
 
-/* Team logo in the sidebar wordmark (img.brand-mark; square slot). */
+/* Team logo in the sidebar wordmark (img.brand-mark; square slot). Opens Team settings. */
+.sidebar button.wordmark-button{
+ appearance:none;border:0;background:transparent;cursor:pointer;
+ font:inherit;color:inherit;text-align:inherit;
+}
+.sidebar button.wordmark-button:focus-visible{outline:2px solid var(--ring,var(--ink));outline-offset:3px}
 .sidebar .nav-button.wordmark-button{border:0;cursor:pointer}
 .sidebar .nav-button.wordmark-button .brand-text{display:none}
 .wordmark-glyph-wrap .brand-mark{width:28px;height:28px;flex:0 0 28px;border-radius:6px;object-fit:contain}

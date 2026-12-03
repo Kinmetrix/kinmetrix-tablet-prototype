@@ -208,9 +208,8 @@ function directorySearch(id,label,value,placeholder){return `<div class="search-
 function rosterPage(){
  if(state.actor!=='coach')return peopleView();
  const permitted=visiblePeople();
- return `<main class="directory-page roster-workspace templates-hub staff-single-pane"><div class="settings-hub-pane" aria-label="Roster"><header class="settings-pane-head"><div class="settings-pane-head-row"><div class="settings-pane-head-text"><h1>Roster</h1></div><div class="settings-pane-head-actions">${rosterHeadToolsMarkup()}${button('Import','roster-import-open','small-button')}${button(icon('plus','icon-sm')+' Add person','add-person','primary','aria-haspopup="dialog"')}</div></div></header>
- ${rosterFilterToolbar(permitted)}
- <div id="roster-results">${rosterResults()}</div></div></main>`;
+ const inner=`<header class="settings-pane-head pulse-head-compact"><div class="settings-pane-head-row"><div class="settings-pane-head-text"><h1>Roster</h1></div><div class="settings-pane-head-actions">${rosterHeadToolsMarkup()}${button('Import','roster-import-open','small-button')}${button(icon('plus','icon-sm')+' Add person','add-person','primary','aria-haspopup="dialog"')}</div></div></header>${rosterFilterToolbar(permitted)}<div id="roster-results">${rosterResults()}</div>`;
+ return `<main class="directory-page roster-workspace templates-hub staff-single-pane"><div class="settings-hub-pane pulse-layout" aria-label="Roster">${typeof boardPaneShell==='function'?boardPaneShell(inner):inner}</div></main>`;
 }
 function rosterCell(row,key){
  const missing='<span class="muted" aria-label="Not recorded">—</span>';
