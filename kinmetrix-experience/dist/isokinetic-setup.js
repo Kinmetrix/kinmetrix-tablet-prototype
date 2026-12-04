@@ -9,7 +9,7 @@ function isokTiltSummary(){
  if(groups.size===1)return [...groups.keys()][0]+' in every direction';
  const changed=angles.filter(a=>setupTilt(a).changed).length;
  if(changed)return `${changed} direction${changed===1?'':'s'} adjusted`;
- return angles.some(a=>setupTilt(a).source==='Coach applied')?'Coach-applied ranges':setupTiltKind()==='fixed'?'Default':'5–33° · Rear directions 10–33°';
+ return angles.some(a=>setupTilt(a).source==='Stored range')?`${sessionRangePercent()}% of stored range`:setupTiltKind()==='fixed'?'Default':'5–35° · Rear directions 10–35°';
 }
 function splitRangeSummaryLabel(){const kind=setupTiltKind();return kind==='fixed'?'Pad position':kind==='limit'?'Range limits':'Tilt range';}
 function splitNodeDetail(){const kind=setupTiltKind();return setupHasFixedTilt()||kind==='limit'?angle=>setupTiltText(angle):angle=>isokForceText(isokForce(angle));}
@@ -108,9 +108,9 @@ function isokTiltPanel(options={}){
 function splitModeFieldsBlock(forceHelp){
  const c=state.setup;
  if(c.type==='rom')return `<input id="target-weight" type="hidden" value="${c.weight}">`;
- if(c.type==='strength')return setupHoldStyleField()+setupForceField(isometricHoldStyle(c)==='timed'?(forceHelp||''):'A guide to aim for. The result is how long they hold.')+setupChallengeField('Counting starts above this, so noise can’t start a rep.');
- if(c.type==='eccentric')return setupForceField(forceHelp||'The line to stay near while resisting.')+setupChallengeField('Safety stop, always on: the device stops if force falls below this.')+`<div class="setup-field"><span class="setup-label" id="speed-label">Speed</span><div class="segmented" role="group" aria-labelledby="speed-label">${Object.entries(eccentricSpeeds).map(([key,speed])=>`<button id="setup-speed-${key}" class="${c.eccSpeed===key?'active':''}" data-action="setup-speed" data-value="${key}" aria-pressed="${c.eccSpeed===key}">${speed.label}</button>`).join('')}</div><p class="setup-help">How fast the device moves the pad.</p></div>`+setupNumberField('eccCap','Force cap',' kg',Math.ceil(c.weight)||1,75,1,'The rep stops if force goes above this.');
- return c.programLoad?`<div class="isok-program-source"><span class="setup-label">Target force</span><strong>Set by program, per direction</strong><p class="setup-help">${programLoadLabel({load:c.programLoad})}. Targets shown on the diagram.</p>${programTargetsValid()?'':'<p class="tilt-error">Targets are missing for one or more directions. Review the program before starting.</p>'}</div>`:setupForceField(forceHelp);
+ if(c.type==='strength')return setupHoldStyleField()+setupRangePercentField()+setupForceField(isometricHoldStyle(c)==='timed'?(forceHelp||''):'A guide to aim for. The result is how long they hold.')+setupChallengeField('Counting starts above this, so noise can’t start a rep.');
+ if(c.type==='eccentric')return setupRangePercentField()+setupForceField(forceHelp||'The line to stay near while resisting.')+setupChallengeField('Safety stop, always on: the device stops if force falls below this.')+`<div class="setup-field"><span class="setup-label" id="speed-label">Speed</span><div class="segmented" role="group" aria-labelledby="speed-label">${Object.entries(eccentricSpeeds).map(([key,speed])=>`<button id="setup-speed-${key}" class="${c.eccSpeed===key?'active':''}" data-action="setup-speed" data-value="${key}" aria-pressed="${c.eccSpeed===key}">${speed.label}</button>`).join('')}</div><p class="setup-help">How fast the device moves the pad.</p></div>`+setupNumberField('eccCap','Force cap',' kg',Math.ceil(c.weight)||1,75,1,'The rep stops if force goes above this.');
+ return setupRangePercentField()+(c.programLoad?`<div class="isok-program-source"><span class="setup-label">Target force</span><strong>Set by program, per direction</strong><p class="setup-help">${programLoadLabel({load:c.programLoad})}. Targets shown on the diagram.</p>${programTargetsValid()?'':'<p class="tilt-error">Targets are missing for one or more directions. Review the program before starting.</p>'}</div>`:setupForceField(forceHelp));
 }
 function splitDuringRepSection(){
  const c=state.setup;

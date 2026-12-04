@@ -50,7 +50,7 @@ Stub **data** here; keep **copy** neutral and complete-looking (e.g. “Coming s
 
 | Area | Pages | What’s stubbed (behavior) |
 | --- | --- | --- |
-| Personal working range by direction | Experience Profile → Details | Per-rep travel, last-session delta, and 3D pad cue are fixtures. Working percent uses the member profile. Device rotator is illustrative, not live telemetry. |
+| Personal working range by direction | Experience Profile → Details | Per-rep travel, last-session delta, and 3D pad cue are fixtures. Saved max degrees come from the member’s confirmed ROM map. Device rotator is illustrative, not live telemetry. |
 
 ## Ignored routes (not shipped as pages)
 

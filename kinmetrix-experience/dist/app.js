@@ -97,9 +97,15 @@ const memberStaffIds = person => Array.isArray(person?.staffIds) ? person.staffI
 const staffCanWorkWith = (person, staffId) => !!staffId && memberStaffIds(person).includes(staffId);
 const hasJob = jobId => state.actor==='coach' && Array.isArray(clinician()?.jobs) && clinician().jobs.includes(jobId);
 const memberStaffNames = person => memberStaffIds(person).map(id=>clinicians.find(c=>c.id===id)?.name).filter(Boolean).join(', ');
-const profile = () => state.profiles[state.personId] || (person()?.baseline ? {percent:80,date:'9 Nov',reviewer:'Sam Rivera',pending:null,applied:true} : {percent:null,date:null,reviewer:null,pending:null,applied:false});
-const hasWorkingRange = () => !!(person()?.baseline || profile().applied);
-const workingRangeLabel = () => hasWorkingRange() ? profile().percent+'%' : 'Not set';
+const emptyRomProfile = () => ({romMap:null,date:null,reviewer:null,pending:null,applied:false});
+const profile = () => state.profiles[state.personId] || emptyRomProfile();
+const hasWorkingRange = () => hasRomMap();
+const workingRangeLabel = () => {
+ if(!hasRomMap())return 'Not set';
+ const vals=ROM_PAD_ANGLES.map(angle=>romMapEntry(profile(),angle)?.max).filter(Number.isFinite);
+ if(!vals.length)return 'Not set';
+ return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)+'° avg';
+};
 const visiblePeople = () => people.filter(p=>staffCanWorkWith(p,state.clinicianId));
 const PROFILE_IMAGE_THEMES = ['red','raspberry','magenta','purple','grape','violet','royal','blue','cyan','teal','aquamarine','green','emerald','yellow','orange'];
 function profileImageTheme(id){
@@ -369,11 +375,11 @@ function beginSetup(purpose='assessment',type='strength',continuing=false){
  const teamRom=purpose==='assessment'&&!program&&type==='rom'?teamRomConfig():null;
  const setupType=program?.type||type;
  stopTimer();state.stage='setup';state.reportReturnTab=state.tab==='programs'?'programs':'overview';state.guided=state.actor==='member';state.session=null;state.result=null;
- state.setup={purpose,type:setupType,holdStyle:setupType==='strength'?(program?.holdStyle||teamProto?.holdStyle||'timed'):undefined,holdSeconds:setupType==='strength'?(program?.holdSeconds??teamProto?.holdSeconds):undefined,positions:program?.positions||(setupType==='rom'?teamRom?.positions:teamProto?.positions)||4,reps:program?.reps||(setupType==='rom'?1:teamProto?.reps)||3,weight:person().target??teamProto?.weight??8,accepted:false,angle:0,isokTab:'session',tiltOverrides:{},forceEdited:false,continuing:!!program,programId:program?.id,programName:program?.name,programSession:program?program.completed+1:null,programTotal:program?.total};
+ state.setup={purpose,type:setupType,holdStyle:setupType==='strength'?(program?.holdStyle||teamProto?.holdStyle||'timed'):undefined,holdSeconds:setupType==='strength'?(program?.holdSeconds??teamProto?.holdSeconds):undefined,positions:program?.positions||(setupType==='rom'?teamRom?.positions:teamProto?.positions)||4,reps:program?.reps||(setupType==='rom'?1:teamProto?.reps)||3,weight:person().target??teamProto?.weight??8,accepted:false,angle:0,isokTab:'session',tiltOverrides:{},forceEdited:false,continuing:!!program,programId:program?.id,programName:program?.name,programSession:program?program.completed+1:null,programTotal:program?.total,rangePercent:setupType==='rom'?undefined:clampSessionRangePercent(program?.rangePercent??teamProto?.rangePercent??50)};
  if(teamRom&&!program){
   state.setup.romStillOn=teamRom.romStillOn;state.setup.romStill=teamRom.romStill;state.setup.romDropOn=teamRom.romDropOn;state.setup.romDrop=teamRom.romDrop;state.setup.challenge=teamRom.challenge;state.setup.challengeFor='rom';
  }
- if(teamProto&&!program){
+ if(teamProto&&!program&&!hasRomMap()){
   const kind=setupTiltKind(setupType);
   state.setup.tiltOverrides??={};
   state.setup.tiltOverrides[setupType]??={};

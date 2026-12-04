@@ -1,6 +1,61 @@
 /* Session preparation. One row per direction; the middle of each row changes with the mode.
    All limits, thresholds and speeds are placeholders for the prototype, not validated values. */
 const SETUP_MAX_TILT=45;
+const ROM_PAD_ANGLES=[0,45,90,135,180,225,270,315];
+const ROM_DEFAULT_END=35;
+function clampSessionRangePercent(value){
+ const n=Number(value);
+ if(!Number.isFinite(n))return 50;
+ return Math.max(10,Math.min(100,Math.round(n)));
+}
+function sessionRangePercent(cfg=state.setup){
+ if(!cfg||cfg.type==='rom')return null;
+ return clampSessionRangePercent(cfg.rangePercent);
+}
+function romMapEntry(pr,angle){
+ const map=pr?.romMap;
+ if(!map)return null;
+ return map[angle]||map[String(angle)]||null;
+}
+function hasRomMap(pr=profile()){
+ return ROM_PAD_ANGLES.some(angle=>Number.isFinite(romMapEntry(pr,angle)?.max));
+}
+function romMaxForAngle(angle,pr=profile()){
+ const max=romMapEntry(pr,angle)?.max;
+ return Number.isFinite(max)?max:ROM_DEFAULT_END;
+}
+function romFarEnd(angle,percent,pr=profile()){
+ const p=clampSessionRangePercent(percent);
+ return Math.max(0,Math.min(SETUP_MAX_TILT,Math.round(romMaxForAngle(angle,pr)*p/100)));
+}
+function interpolateRomMap(measured){
+ const result={};
+ for(const angle of ROM_PAD_ANGLES){
+  if(Number.isFinite(measured[angle])){result[angle]={max:Number(measured[angle]),source:'measured'};continue;}
+  const prev=(angle+315)%360,next=(angle+45)%360;
+  const a=Number.isFinite(measured[prev])?measured[prev]:null,b=Number.isFinite(measured[next])?measured[next]:null;
+  if(a!=null&&b!=null)result[angle]={max:(a+b)/2,source:'estimated'};
+  else if(a!=null)result[angle]={max:a,source:'estimated'};
+  else if(b!=null)result[angle]={max:b,source:'estimated'};
+  else result[angle]={max:ROM_DEFAULT_END,source:'default'};
+ }
+ return result;
+}
+function proposedRomMapFromReport(r){
+ const measured={};
+ for(const d of reportData(r).directions){
+  if(Number.isFinite(d.range)&&d.range>d.startTilt)measured[d.angle]=d.range;
+ }
+ return interpolateRomMap(measured);
+}
+function rangeDerivedTilt(angle,type=state.setup.type){
+ const near=defaultStartingTilt(angle),far=romFarEnd(angle,sessionRangePercent()),kind=setupTiltKind(type);
+ if(kind==='fixed')return {start:far};
+ const end=Math.max(near+1,Math.min(SETUP_MAX_TILT,far));
+ if(kind==='return')return {start:end,end:near};
+ if(kind==='travel')return {start:near,end};
+ return defaultTilt(angle,type);
+}
 function isSetupStageContext(){return state.stage==='setup'||state.stage==='team-assessment-edit';}
 function isTeamAssessmentSetupContext(){return state.stage==='team-assessment-edit';}
 const setupDirectionNames={0:'Forward',45:'Forward right',90:'Right',135:'Rear right',180:'Rear',225:'Rear left',270:'Left',315:'Forward left'};
@@ -24,11 +79,12 @@ function setupModeDefaults(){
  // Isokinetic follows the existing product habit: challenge sits just under the target unless set by hand.
  if(cfg.type!=='rom'&&Number.isFinite(cfg.weight)&&cfg.weight>=1)cfg.challenge=cfg.challengeAuto?setupAutoChallenge(cfg.weight):Math.max(.5,Math.min(cfg.challenge,cfg.weight-.5));
  if(cfg.repsFor!==cfg.type){if(!cfg.continuing)cfg.reps=({eccentric:2,rom:1})[cfg.type]||3;cfg.repsFor=cfg.type;}
+ if(cfg.type!=='rom')cfg.rangePercent=clampSessionRangePercent(cfg.rangePercent);
 }
 function defaultStartingTilt(angle){return [135,180,225].includes(Number(angle))?10:5;}
 function defaultTilt(angle,type=state.setup.type){
  const near=defaultStartingTilt(angle),kind=setupTiltKind(type);
- return kind==='fixed'?{start:near}:kind==='travel'?{start:near,end:33}:kind==='return'?{start:33,end:near}:{start:state.setup.romStart??0,end:state.setup.romMax??SETUP_MAX_TILT};
+ return kind==='fixed'?{start:near}:kind==='travel'?{start:near,end:ROM_DEFAULT_END}:kind==='return'?{start:ROM_DEFAULT_END,end:near}:{start:state.setup.romStart??0,end:state.setup.romMax??SETUP_MAX_TILT};
 }
 function validTilt(tilt,type=state.setup.type){
  const ok=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=SETUP_MAX_TILT,kind=setupTiltKind(type);
@@ -40,8 +96,10 @@ function tiltValues(tilt,type=state.setup.type){return setupHasTiltRange(type)?{
 function setupTilt(angle){
  const cfg=state.setup,custom=cfg.tiltOverrides?.[cfg.type]?.[angle];
  if(custom)return {...custom,source:'This session',changed:true};
- const personal=cfg.type!=='rom'&&profile().applied&&profile().tiltLimits?.[cfg.type]?.[angle];
- if(validTilt(personal))return {...tiltValues(personal),source:'Coach applied'};
+ if(cfg.type!=='rom'&&hasRomMap()){
+  const derived=rangeDerivedTilt(angle);
+  if(validTilt(derived))return {...tiltValues(derived),source:'Stored range'};
+ }
  return {...defaultTilt(angle),source:cfg.type==='rom'?'Same as above':'Default'};
 }
 function setupTiltText(angle){const tilt=setupTilt(angle),kind=setupTiltKind();return !validTilt(tilt)?'Check tilt':kind==='fixed'?`${tilt.start}°`:kind==='return'?`${tilt.start}→${tilt.end}°`:`${tilt.start}–${tilt.end}°`;}
@@ -154,11 +212,15 @@ function setupModeFields(){
  const cfg=state.setup;
  if(cfg.type==='strength'){
   const timed=isometricHoldStyle(cfg)==='timed';
-  return setupHoldStyleField()+setupForceField(timed?'':'A guide to aim for. The result is how long they hold.')+setupChallengeField('Counting starts above this, so noise can’t start a rep.');
+  return setupHoldStyleField()+setupRangePercentField()+setupForceField(timed?'':'A guide to aim for. The result is how long they hold.')+setupChallengeField('Counting starts above this, so noise can’t start a rep.');
  }
- if(cfg.type==='eccentric')return setupForceField('The line to stay near while resisting.')+setupChallengeField('Safety stop, always on: the device stops if force falls below this.')+`<div class="setup-field"><span class="setup-label" id="speed-label">Speed</span><div class="segmented" role="group" aria-labelledby="speed-label">${Object.entries(eccentricSpeeds).map(([key,speed])=>`<button id="setup-speed-${key}" class="${cfg.eccSpeed===key?'active':''}" data-action="setup-speed" data-value="${key}" aria-pressed="${cfg.eccSpeed===key}">${speed.label}</button>`).join('')}</div><p class="setup-help">How fast the device moves the pad.</p></div>`+setupNumberField('eccCap','Force cap',' kg',Math.ceil(cfg.weight)||1,75,1,'The rep stops if force goes above this.');
+ if(cfg.type==='eccentric')return setupRangePercentField()+setupForceField('The line to stay near while resisting.')+setupChallengeField('Safety stop, always on: the device stops if force falls below this.')+`<div class="setup-field"><span class="setup-label" id="speed-label">Speed</span><div class="segmented" role="group" aria-labelledby="speed-label">${Object.entries(eccentricSpeeds).map(([key,speed])=>`<button id="setup-speed-${key}" class="${cfg.eccSpeed===key?'active':''}" data-action="setup-speed" data-value="${key}" aria-pressed="${cfg.eccSpeed===key}">${speed.label}</button>`).join('')}</div><p class="setup-help">How fast the device moves the pad.</p></div>`+setupNumberField('eccCap','Force cap',' kg',Math.ceil(cfg.weight)||1,75,1,'The rep stops if force goes above this.');
  if(cfg.type==='rom')return `<input id="target-weight" type="hidden" value="${cfg.weight}">`;
- return setupForceField()+setupChallengeField(cfg.challengeAuto?'<span id="challenge-auto-note">Auto: 1 kg under target.</span> The pad moves only while they push above this.':'Set by hand. <button class="text-button" data-action="challenge-auto" id="challenge-auto">Back to auto</button>')+setupNumberField('challengeHold','Stop if below for',' s',1,5,1,'The pad stops after this long under the challenge weight.');
+ return setupRangePercentField()+setupForceField()+setupChallengeField(cfg.challengeAuto?'<span id="challenge-auto-note">Auto: 1 kg under target.</span> The pad moves only while they push above this.':'Set by hand. <button class="text-button" data-action="challenge-auto" id="challenge-auto">Back to auto</button>')+setupNumberField('challengeHold','Stop if below for',' s',1,5,1,'The pad stops after this long under the challenge weight.');
+}
+function setupRangePercentField(){
+ if(state.setup.type==='rom')return '';
+ return setupNumberField('rangePercent','Range of stored travel','%',10,100,5,hasRomMap()?'Far end or hold is this percent of their saved range.':'No saved range yet. Uses the 5–35° default until a range test is confirmed.');
 }
 function setupFinishRules(){return '';}
 function setupDirectionGlyph(angle){
@@ -206,6 +268,7 @@ function applySetupKeyValue(key,raw){
   setTiltOverride(angle,{...tiltValues(current),[field]:next});
   return true;
  }
+ if(key==='rangePercent'){cfg.rangePercent=clampSessionRangePercent(n);return true;}
  if(!['weight','endDrop','endCap','romStart','romMax','romStill','romDrop','eccCap','challenge','challengeHold'].includes(key)||!Number.isFinite(n))return false;
  if(key==='challenge')cfg.challengeAuto=false;
  if(key==='weight'){

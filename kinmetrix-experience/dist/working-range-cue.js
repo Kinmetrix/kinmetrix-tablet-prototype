@@ -3,9 +3,10 @@ import {GLTFLoader} from './vendor/three/GLTFLoader.js';
 import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
 
 const ANGLES=[0,45,90,135,180,225,270,315];
-const LOOK=new THREE.Vector3(0,1.15,0);
+const LOOK=new THREE.Vector3(0,1.10,0.14);
 const CAM={pos:[-4.2,1.24,0.02],zoom:0.54};
-const VIEW_VERTICAL=0.72;
+const VIEW_VERTICAL=0.84;
+const THUMB_HALF=VIEW_VERTICAL*0.4;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 const engine={
@@ -76,10 +77,10 @@ async function captureThumbs(){
   if(!engine.renderer||Object.keys(engine.thumbs).length) return;
   if(engine.headSprite) engine.headSprite.visible=true;
   engine.renderer.setSize(160,160,false);
-  engine.camera.left=-0.29;
-  engine.camera.right=0.29;
-  engine.camera.top=0.29;
-  engine.camera.bottom=-0.29;
+  engine.camera.left=-THUMB_HALF;
+  engine.camera.right=THUMB_HALF;
+  engine.camera.top=THUMB_HALF;
+  engine.camera.bottom=-THUMB_HALF;
   engine.camera.position.set(...CAM.pos);
   engine.camera.zoom=CAM.zoom;
   engine.camera.updateProjectionMatrix();
@@ -199,9 +200,10 @@ async function initEngine(){
     new THREE.MeshBasicMaterial({map:punched,transparent:true,depthWrite:true,side:THREE.DoubleSide})
   );
   headSprite.rotation.order='YXZ';
-  headSprite.rotation.set(0,-Math.PI/2,0);
-  headSprite.position.set(0,1.07,0.19);
-  headSprite.scale.setScalar(0.86);
+  // Source art slumps toward the pad; slight pitch back for neutral standing range.
+  headSprite.rotation.set(-0.17,-Math.PI/2,0.04);
+  headSprite.position.set(0,1.11,0.17);
+  headSprite.scale.setScalar(0.75);
   scene.add(headSprite);
   engine.headSprite=headSprite;
   engine.renderer=renderer;

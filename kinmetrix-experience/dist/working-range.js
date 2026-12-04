@@ -14,8 +14,7 @@ function workingRangeUI(){
  return state.workingRangeUI;
 }
 function workingRangePercent(){
- const value=profile().percent;
- return Number.isFinite(value)?value:80;
+ return romMaxForAngle(WORKING_RANGE_DIRS[workingRangeUI().dir]?.angle??0);
 }
 function workingRangeMean(ns){return ns.reduce((a,b)=>a+b,0)/ns.length;}
 function workingRangeRound(n){return Math.round(n);}
@@ -40,8 +39,8 @@ function workingRangeSweep(deg){return (deg/80)*90;}
 function analyzeWorkingRange(dir){
  const avg=workingRangeMean(dir.reps);
  const max=Math.max(...dir.reps);
- const pct=workingRangePercent();
- const working=dir.start+(max-dir.start)*pct/100;
+ const entry=romMapEntry(profile(),dir.angle);
+ const working=Number.isFinite(entry?.max)?entry.max:max;
  const outliers=dir.reps.map((v,i)=>{
   const gap=Math.abs(v-workingRangeMean(dir.reps.filter((_,j)=>j!==i)));
   return {i,v,gap,flag:gap>=8};
@@ -50,7 +49,7 @@ function analyzeWorkingRange(dir){
  const insight=outliers[0]
   ?`R${outliers[0].i+1} is ${workingRangeRound(outliers[0].gap)}° off the others. Without it the average is ${workingRangeRound(without)}°.`
   :'';
- return {avg,max,working,outliers,insight};
+ return {avg,max,working,outliers,insight,entry};
 }
 
 function workingRangeGauge(dir,focus){
@@ -94,8 +93,8 @@ function workingRangeChips(d,focus){
 
 function workingRangeMeta(d,a){
  const delta=workingRangeRound(a.avg-d.lastAvg);
- const pct=workingRangePercent();
- return `<div class="working-range-stat"><strong>${workingRangeRound(a.working)}°</strong><span>working travel · ${pct}% of ${workingRangeRound(a.max)}° measured</span></div>
+ const edit=state.actor==='coach'&&!state.guided?`<label class="working-range-edit">Saved max <input type="number" min="1" max="${SETUP_MAX_TILT}" step="0.1" value="${Number(a.working).toFixed(1)}" data-action="working-range-max" data-angle="${d.angle}"></label>`:'';
+ return `<div class="working-range-stat"><strong>${workingRangeRound(a.working)}°</strong><span>${a.entry?.source==='estimated'?'Estimated from neighboring angles':hasRomMap()?'Saved max':'No saved range yet'}</span>${edit}</div>
   <span class="working-range-delta">${delta>=0?'+':'−'}${Math.abs(delta)}° avg vs last</span>`;
 }
 
@@ -112,9 +111,9 @@ function workingRangeRail(ui){
 }
 
 function workingRangeView(){
- const ui=workingRangeUI(),d=WORKING_RANGE_DIRS[ui.dir],a=analyzeWorkingRange(d),pr=profile(),pct=workingRangePercent();
+ const ui=workingRangeUI(),d=WORKING_RANGE_DIRS[ui.dir],a=analyzeWorkingRange(d),pr=profile();
  const name=setupDirectionNames[d.angle];
- const badge=hasWorkingRange()?`Coach applied · ${pct}%`:'Not set';
+ const badge=hasRomMap()?(a.entry?.source==='estimated'?'Estimated':`Saved · ${workingRangeRound(a.working)}°`):'Not set';
  return `<section class="working-range-board" aria-label="Personal working range">
   <header class="working-range-head"><h2 tabindex="-1">Personal working range</h2><span class="badge neutral">${badge}</span></header>
   ${workingRangeRail(ui)}
@@ -165,7 +164,18 @@ Object.assign(actions,{
  'open-working-range':()=>{if(!person())return;state.tab='profile';state.workingRangeOpen=true;state.workingRangeUI={dir:0,focus:null};render();window.scrollTo(0,0);$('.working-range-head h2')?.focus({preventScroll:true});},
  'close-working-range':()=>{state.workingRangeOpen=false;state.tab='profile';render();window.scrollTo(0,0);$('[data-action="open-working-range"]')?.focus({preventScroll:true});},
  'working-range-dir':el=>{const i=Number(el.dataset.i);if(!Number.isInteger(i)||i<0||i>=WORKING_RANGE_DIRS.length)return;workingRangeUI().dir=i;workingRangeUI().focus=null;paintWorkingRange({turn:true});},
- 'working-range-rep':el=>{const i=Number(el.dataset.i);if(!Number.isInteger(i))return;const ui=workingRangeUI();ui.focus=ui.focus===i?null:i;paintWorkingRange();}
+ 'working-range-rep':el=>{const i=Number(el.dataset.i);if(!Number.isInteger(i))return;const ui=workingRangeUI();ui.focus=ui.focus===i?null:i;paintWorkingRange();},
+ 'working-range-max':()=>{}
+});
+document.addEventListener('change',event=>{
+ const el=event.target;if(el.dataset.action!=='working-range-max'||state.actor!=='coach'||state.guided||!person())return;
+ const angle=Number(el.dataset.angle),max=Number(el.value);
+ if(!ROM_PAD_ANGLES.includes(angle)||!Number.isFinite(max))return;
+ const prior=profile(),romMap={...(prior.romMap||{})};
+ ROM_PAD_ANGLES.forEach(a=>{if(!romMap[a])romMap[a]={max:ROM_DEFAULT_END,source:'default'};});
+ romMap[angle]={max:Math.max(1,Math.min(SETUP_MAX_TILT,max)),source:'measured'};
+ state.profiles[state.personId]={...prior,romMap,applied:true,reviewer:clinician().name,date:prior.date||'Today'};
+ paintWorkingRange();
 });
 
 ['member-tab','breadcrumb-member','breadcrumb-directory','lock-station','signout'].forEach(key=>{

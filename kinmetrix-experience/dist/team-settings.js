@@ -115,7 +115,8 @@ const TEAM_ASSESSMENT_DEFAULTS = {
   reps: 3,
   weight: 12,
   tiltStart: 5,
-  tiltEnd: 33,
+  tiltEnd: 35,
+  rangePercent: 50,
 };
 
 function normalizeTeamAssessment(raw) {
@@ -131,6 +132,7 @@ function normalizeTeamAssessment(raw) {
   assessment.weight = Math.min(50, Math.max(1, Number(assessment.weight) || TEAM_ASSESSMENT_DEFAULTS.weight));
   assessment.tiltStart = Math.min(SETUP_MAX_TILT, Math.max(0, Number(assessment.tiltStart) ?? TEAM_ASSESSMENT_DEFAULTS.tiltStart));
   assessment.tiltEnd = Math.min(SETUP_MAX_TILT, Math.max(assessment.tiltStart + 1, Number(assessment.tiltEnd) ?? TEAM_ASSESSMENT_DEFAULTS.tiltEnd));
+  assessment.rangePercent = clampSessionRangePercent(assessment.rangePercent ?? TEAM_ASSESSMENT_DEFAULTS.rangePercent);
   delete assessment.romStart;
   delete assessment.romMax;
   if (assessment.tiltOverrides && typeof assessment.tiltOverrides === 'object') {
@@ -165,7 +167,8 @@ function syncTeamAssessmentEditor() {
     challengeAuto: type === 'isokinetic',
     challengeHold: 1,
     eccSpeed: 'slow',
-    eccCap: Math.ceil((a.weight || 12) * 1.5)
+    eccCap: Math.ceil((a.weight || 12) * 1.5),
+    rangePercent: a.rangePercent
   };
   setupModeDefaults();
 }
@@ -184,6 +187,7 @@ function teamAssessmentFromSetup(cfg) {
   a.positions = cfg.positions;
   a.reps = cfg.reps;
   a.weight = cfg.weight;
+  if (cfg.type !== 'rom') a.rangePercent = clampSessionRangePercent(cfg.rangePercent);
   const overrides = cfg.tiltOverrides?.[cfg.type];
   if (overrides && Object.keys(overrides).length) {
     const first = overrides[Object.keys(overrides).map(Number).sort((x, y) => x - y)[0]];

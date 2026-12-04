@@ -16,7 +16,7 @@ function sessionTemplateStepId() {
   return 'step-' + (crypto.randomUUID?.() || String(Date.now() + Math.random()));
 }
 
-function makeSessionTemplateStep({ type = 'isokinetic', proportion = 0.5, reps = 10, start = 1, end = 30, duration = null, rotator = 0 } = {}) {
+function makeSessionTemplateStep({ type = 'isokinetic', proportion = 0.5, reps = 10, start = 1, end = 35, duration = null, rotator = 0 } = {}) {
   const isometric = type === 'strength';
   return {
     id: sessionTemplateStepId(),
@@ -61,6 +61,7 @@ function normalizeSessionTemplate(raw) {
   template.is_active = template.is_active !== false;
   template.ordinal = Number(template.ordinal) || 0;
   template.description = template.description || '';
+  template.rangePercent = clampSessionRangePercent(template.rangePercent ?? 50);
   syncSessionTemplateDerived(template);
   return template;
 }
