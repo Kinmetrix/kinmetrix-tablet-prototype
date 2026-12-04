@@ -48,6 +48,10 @@ Most surfaces use **fixtures** (hardcoded lists, charts via `data-chart`, defaul
 
 Stub **data** here; keep **copy** neutral and complete-looking (e.g. “Coming soon” instead of “not wired in the prototype”).
 
+| Area | Pages | What’s stubbed (behavior) |
+| --- | --- | --- |
+| Personal working range by direction | Experience Profile → Details | Per-rep travel, last-session delta, and 3D pad cue are fixtures. Working percent uses the member profile. Device rotator is illustrative, not live telemetry. |
+
 ## Ignored routes (not shipped as pages)
 
 See `.screenignore` / `screen-ignore.md`. Common reasons: dead route, duplicate hub, or hardware-heavy surface left out of the mirror. Inventory may still list them in `screens.json`.

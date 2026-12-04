@@ -99,6 +99,13 @@ components:
     rounded: "0"
     padding: "8px 16px"
     height: "44px"
+  button-pane-control:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "999px"
+    padding: "0 14px"
+    height: "32px"
+    typography: "{typography.label}"
   board:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
@@ -210,7 +217,7 @@ Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sideb
 
 Spacing is a **4px grid**. Padding inside a cell: **8 / 12 / 16**. Section stacks that are **not** a shared-edge board use **24px**. Shared-edge boards use **gap 0**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
-Every staff pane is a **board**, not a Card: no pane padding, no pane radius, no shadow. Title and trailing controls sit in a compact 44px header with a bottom hairline. Below that, one outer hairline; inner regions share 1px edges. Title and table head stick while the board scrolls.
+Every staff pane is a **board**, not a Card: no pane padding, no pane radius, no shadow. Title and trailing controls sit in a compact 44px header with a bottom hairline. Below that, one outer hairline; inner regions share 1px edges. Title and table head stick while the board scrolls. Sticky heads keep their divider with `box-shadow: 0 1px 0 var(--line)` (tables: `border-collapse: separate` on the grid; do not rely on collapsed `border-bottom`). List and table **rows use a bottom hairline only** — never sibling `border-top` plus `border-bottom`.
 
 Settings hub is a **grid of equal cells** (icon, title, status, chevron) that share edges. Protocol is **value rows in a board**, not a form of gray chips and not a wrapping Card.
 
@@ -219,6 +226,8 @@ Settings hub is a **grid of equal cells** (icon, title, status, chevron) that sh
 **The Tablet Pointer Rule.** The product is a shared landscape iPad. There is no hover. Do not style `:hover` as a real state. `:hover` after a tap can stick as a gray flash. Use rest, `:active` (press), and selected only.
 
 **The Shared Edge Rule.** Adjacent cells do not sit in a gutter. They share a 1px `--border`. No floating island Cards.
+
+**The Bottom Hairline Rule.** Pulse lists, Roster tables, and any board list: each row’s divider is `border-bottom: 1px solid var(--line)` only. Do not pair that with `tr + tr` / `.row + .row { border-top }` or with `border-collapse: collapse` — those double at rest and the head line vanishes when body rows slide under a sticky header. Sticky column heads own the line (`thead` or `.pulse-operations-sticky` `box-shadow: 0 1px 0 var(--line)`). Do not add a footer `border-top` against the last row.
 
 Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets; the current location is plain text. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail.
 
@@ -247,10 +256,12 @@ Closed kit. Need a ninth piece? Add it here first, then use it. Map names even i
 
 ### Buttons
 
-- **Shape:** 0 radius, height 44px, 14px medium label, 16px horizontal padding.
-- **Primary:** `--primary` fill, `--primary-foreground` text. Press at 90% opacity. One per obvious action.
-- **Form commit vs toolbar:** Ink primary belongs on toolbars for create flows (New template, Continue program) and on dirty-gated save rows beside assessment editors. Sparse settings forms do not park a filled primary in the compact pane header — toggles and radios apply on change; text fields show a hairline footer with “Unsaved changes” and Save only while dirty.
-- **Outline:** transparent fill, `--border` stroke, `--foreground` text. Secondary actions.
+- **Shape (board):** 0 radius, height 44px, 14px medium label, 16px horizontal padding. Use on dialogs, shared-edge toolbars, and form rows inside a board.
+- **Pane control (`button.pane-control`):** Inset pill on a flat header or section heading — not a shared-edge cell. `border-radius: 999px`, 32px tall, 13px label, 14px horizontal padding, 8px gap between siblings. Outline default; ink fill with `.primary`; transparent with `.ghost`. Parent row centers controls vertically in a 44px band. Use in compact pane headers (Roster actions; Settings: Save, New template; member chrome: New, Continue program), section headings (Profile Edit / Save / Cancel), and anywhere else in a header bar — not in dialog footers. Boards and table toolbars stay square; pane controls are the exception.
+- **Primary:** `--primary` fill, `--primary-foreground` text. Press at 90% opacity. One per obvious action in a group.
+- **Pane header rule:** Every primary (and outline secondary) control in a compact pane header or member identity header uses **pane-control** — never square `.button.primary` alone. Dialog footers and in-board toolbars keep square 44px buttons unless listed above.
+- **Form commit:** Toggles and radios apply on change. Text-field saves use a header **pane-control** (visible always; disabled until dirty, with “Unsaved changes” when dirty).
+- **Outline:** transparent fill, `--border` stroke, `--foreground` text. Secondary actions (or use `pane-control` without `.primary`).
 - **Ghost:** no stroke. No hover wash. Back, icon buttons, quiet period text, tertiary actions.
 - **Destructive:** `--destructive` for discard only.
 - **Focus:** 3px ring using `--ring`, offset 2px.
@@ -300,6 +311,7 @@ Custom plot inside the board, under the KPI row. One series for the selected KPI
 - **Do** compose screens from Button, board, value row, Popover/Sheet, Segment, Sidebar, and KPI tile only.
 - **Do** use token names, 8 / 12 / 16 padding, and gap 0 on shared-edge boards.
 - **Do** put Settings, protocol, Roster, and Pulse on the same 1px board language. Pulse is the reference, not an exception.
+- **Do** use bottom-only hairlines on list/table rows and a sticky-head `box-shadow` divider (Bottom Hairline Rule).
 - **Do** keep radials, mode renders, and live canvases custom inside the board.
 - **Do** keep 44px minimum hit targets on the iPad canvas.
 - **Do** use rest, press (`:active`), and selected. This is a tablet station; there is no hover.
@@ -308,6 +320,7 @@ Custom plot inside the board, under the KPI row. One series for the selected KPI
 
 - **Don't** add Apple grouped-list chrome, blue Back tints, or San Francisco as the design face.
 - **Don't** wrap a pane in a Card (`xl` radius, 16px pane padding, gutter between islands).
+- **Don't** use collapsed table borders or sibling `border-top` plus `border-bottom` on the same list.
 - **Don't** use a muted-track ToggleGroup or a gray selected fill.
 - **Don't** put a gray fill on a tappable row or period control (rest or selected).
 - **Don't** style `:hover` as a real state. Taps on iPad can leave a hover wash stuck.

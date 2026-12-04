@@ -150,8 +150,8 @@ console.log('PASS — assessment and program sessions honor chosen mode with spl
 state.setup={type:'eccentric',weight:12,challenge:3,eccCap:5,eccSpeed:'slow',reps:1};
 const stopped={armed:true,force:6,below:0,progress:.25,tiltNow:26};
 assert.match(liveEndReason(stopped),/force cap/);
-// A clinician cannot compare an inaccessible roster identity.
-state.actor='coach';state.clinicianId='sam';state.rosterPolicy='assigned';
+// A staff member cannot compare a member they were not given.
+state.actor='coach';state.clinicianId='sam';
 directoryUI().roster.compareSelected=['alex','daniel'];
 assert.deepEqual(Array.from(rosterCompareSelection()),['alex']);
 console.log('PASS — mode rendering, finish rules, ROM approval/inheritance, degree export, safety stop and comparison access.');

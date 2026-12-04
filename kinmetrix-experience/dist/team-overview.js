@@ -1066,7 +1066,7 @@ function teamActivityMeta(record, memberRecords) {
   if (programName && programTotal && sessionNum === programTotal) {
     return {
       purpose: 'session',
-      badge: {label: 'Program complete', tone: 'notable'},
+      badge: {label: 'Program complete', tone: 'program'},
       kindLabel: `Completed “${programName}”`
     };
   }
@@ -1090,7 +1090,7 @@ function teamActivityMeta(record, memberRecords) {
   if (programName && sessionNum) {
     return {
       purpose: 'session',
-      badge: {label: 'Session', tone: 'session'},
+      badge: {label: 'Session', tone: 'program'},
       kindLabel: `${programName} · session ${sessionNum}`
     };
   }
@@ -1374,7 +1374,7 @@ function pulseLifecycleEventCatalog(roster) {
         programId: plan.id,
         programName: plan.name,
         at,
-        actorId: member.assigned
+        actorId: memberStaffIds(member)[0] || null
       });
     }
   }
@@ -1416,7 +1416,7 @@ function pulseLifecycleRows(roster, start, end) {
   const rows = [];
   for (const event of pulseLifecycleEventCatalog(roster)) {
     if (event.at < start || event.at > end) continue;
-    const member = roster.find(person => person.id === event.memberId) || people.find(person => person.id === event.memberId);
+    const member = roster.find(person => person.id === event.memberId);
     if (!member) continue;
     const meta = pulseLifecycleMeta(event);
     if (!meta) continue;

@@ -366,12 +366,38 @@
 .templates-layered-shell main.workspace.member-workspace{
  max-width:none;margin:0;min-height:0;padding:0;background:transparent;
 }
-.templates-layered-shell.member-shell main.workspace.member-workspace>.settings-hub-pane,
-.templates-layered-shell main.workspace.member-workspace.member-chrome-host>.settings-hub-pane{
- overflow:hidden;padding:0;display:flex;flex-direction:column;
+.templates-layered-shell main.workspace.member-workspace.staff-single-pane{
+ overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column;gap:0;
+}
+.templates-layered-shell main.workspace.member-workspace.staff-single-pane>.settings-hub-pane.pulse-layout,
+.templates-layered-shell.member-shell main.workspace.member-workspace>.settings-hub-pane.pulse-layout,
+.templates-layered-shell main.workspace.member-workspace.member-chrome-host>.settings-hub-pane.pulse-layout{
+ padding:0;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ corner-shape:unset;
+ height:auto;
+ min-height:0;
+ max-height:none;
+ overflow:hidden;
+ flex:1;width:100%;min-width:0;align-self:stretch;
+ display:flex;flex-direction:column;
 }
 .templates-layered-shell main.workspace.member-workspace.member-chrome-host{
  padding-top:0;
+}
+.templates-layered-shell main.workspace.member-workspace .member-chrome{
+ flex:1;min-height:0;
+}
+.templates-layered-shell main.workspace.member-workspace .pulse-scroll-clip,
+.templates-layered-shell main.workspace.member-workspace .pulse-scroll-mask,
+.templates-layered-shell main.workspace.member-workspace .pulse-scroll-body{
+ flex:1 1 0;min-height:0;min-width:0;
+}
+:root[data-theme="dark"] .templates-layered-shell main.workspace.member-workspace.staff-single-pane>.settings-hub-pane.pulse-layout{
+ background:transparent;border:0;box-shadow:none;
 }
 .templates-layered-shell main.team-overview.templates-hub.staff-single-pane{
  min-height:0;gap:0;
@@ -447,10 +473,12 @@
 }
 .templates-layered-shell main.directory-page.roster-workspace .roster-toolbar .search-wrap.directory-search{margin:0}
 .templates-layered-shell main.directory-page.roster-workspace #roster-results{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-actions{gap:0;flex-wrap:nowrap;justify-content:flex-end;align-items:stretch}
+.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-actions.roster-head-actions{
+ gap:8px;flex-wrap:nowrap;justify-content:flex-end;align-items:center;padding-top:0;
+}
 .templates-layered-shell main.directory-page.roster-workspace .pulse-head-compact h1,
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head h1{
- font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25;
+ font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25;margin:0;
 }
 .templates-layered-shell .sidebar{height:var(--templates-card-height)}
 

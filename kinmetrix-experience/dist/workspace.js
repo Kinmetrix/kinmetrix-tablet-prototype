@@ -27,18 +27,20 @@ function memberTabNav(){
  return `<nav class="member-tabs" aria-label="Member workspace">${['overview','history','programs','profile'].map(tab=>{const locked=(tab==='history'||tab==='programs')&&!memberHasSessionData(),current=state.tab===tab;return `<button class="member-tab ${current?'active':''}" data-action="member-tab" data-tab="${tab}" ${locked?'disabled':''} ${current?'aria-current="page"':''}>${tab[0].toUpperCase()+tab.slice(1)}</button>`;}).join('')}</nav>`;
 }
 function memberSessionActions(continuing,waiverNext){
- return `${button(icon('plus','icon-sm')+' New…','new-session',continuing||waiverNext?'':'primary','aria-haspopup="dialog"')}${continuing?button('<span>Continue program</span>'+icon('arrow','icon-sm'),'continue-program','primary continue-program-button',`data-program-id="${continuing.id}" aria-label="Continue program, session ${continuing.completed+1} of ${continuing.total}"`):''}`;
+ if(state.actor==='coach'&&!hasJob('run-sessions'))return '';
+ return `${button(icon('plus','icon-sm')+' New','new-session',continuing||waiverNext?'pane-control':'pane-control primary','aria-haspopup="dialog" aria-label="New session"')}${continuing?button('<span>Continue program</span>'+icon('arrow','icon-sm'),'continue-program','pane-control primary continue-program-button',`data-program-id="${continuing.id}" aria-label="Continue program, session ${continuing.completed+1} of ${continuing.total}"`):''}`;
 }
 function memberWorkspaceView(){
  const p=person(),selected=selectedPersonProgram(),continuing=selected&&selected.completed<selected.total?selected:activeProgram();
  if((state.tab==='history'||state.tab==='programs')&&!memberHasSessionData())state.tab='overview';
  const waiverNext=waiverBlocksCurrent();
- const body=state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
+ const body=state.workingRangeOpen&&typeof workingRangeView==='function'?workingRangeView():state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
  const visitLine=state.history.some(h=>h.personId===p.id)?'Last visit Today':p.last?'Last visit '+p.last:'First visit';
  const context=continuing?`<button type="button" class="member-program-context" data-action="member-program-details" data-program-id="${continuing.id}" aria-label="View ${escapeHTML(continuing.name)} program"><span>${escapeHTML(continuing.name)}</span><span class="member-program-next">Next: session ${continuing.completed+1} of ${continuing.total}</span></button>`:`<p class="member-visit-context">${escapeHTML(visitLine)}</p>`;
  const who=`${photoAvatar(p,'large')}<div class="member-identity"><h1 tabindex="-1">${escapeHTML(p.name)}</h1>${context}</div>`;
  const actions=`<div class="member-header-actions" role="group" aria-label="Session actions">${state.actor==='member'?button(icon('logout','icon-sm')+' Leave','signout','ghost','aria-label="Leave station"'):''}${memberSessionActions(continuing,waiverNext)}</div>`;
- return `<div class="member-chrome">${memberBreadcrumbs()}<header class="member-chrome-head"><div class="member-chrome-who">${who}</div>${actions}</header>${memberTabNav()}<div class="member-chrome-body">${body}</div></div>`;
+ const chrome=`<div class="member-chrome">${memberBreadcrumbs()}<header class="member-chrome-head"><div class="member-chrome-who">${who}</div>${actions}</header>${memberTabNav()}<div class="member-chrome-body">${body}</div></div>`;
+ return typeof boardPaneShell==='function'?boardPaneShell(chrome):chrome;
 }
 
 function memberHistoryView(){return `<div class="member-history">${sessionHistoryView(state.history.filter(r=>r.personId===state.personId))}</div>`;}
@@ -54,7 +56,15 @@ function overviewDirectionDetails(r){
  const viewer={selected:null,visible:d.reps.map(rep=>rep.number),average:true,target:false,cursor:null,canvasWidth:360,canvasHeight:300,preview:true};
  return `<button type="button" class="overview-rep-chart" data-action="overview-open-reps" aria-label="Open detailed rep charts for ${d.angle} degrees, ${escapeHTML(d.name)}">${repForceChart(r,d,viewer)}</button><div class="overview-rep-heading" aria-live="polite"><div class="overview-rep-title"><h3>${d.angle}° · ${escapeHTML(d.name)}</h3><span class="overview-rep-unit">${r.type==='rom'?'Tilt · °':'Force · kg'}</span></div><p>${d.reps.length} repetitions · Tap chart for details</p>${backNavButton('Summary','overview-clear-direction','id="overview-clear-direction" aria-label="Back to summary"')}</div>`;
 }
-function overviewRadialView(r){const index=overviewState(r).direction,lowest=overviewLowestDirection(r);return `${reportRadial(r,{overlay:r.type==='rom'?'working':'stability',scaleLabels:true,direction:index??lowest?.index??null,directionAction:'overview-direction',pointCallout:index!==null})}<p class="overview-chart-hint">Tap a direction to see its reps.</p>`;}
+function overviewRadialLegend(r){
+ const metric=reportMetric(r),theme=historyRecordThemeKey(r);
+ const showStability=r.type!=='rom';
+ return `<ul class="chart-legend overview-radial-legend overview-radial-legend--${theme}" aria-hidden="true">
+ <li><span class="overview-radial-legend-swatch overview-radial-legend-swatch--force"></span>${metric.short} · ${metric.unit}</li>
+ ${showStability?'<li><span class="overview-radial-legend-swatch overview-radial-legend-swatch--stability"></span>Stability · %</li>':''}
+ </ul>`;
+}
+function overviewRadialView(r){const index=overviewState(r).direction,lowest=overviewLowestDirection(r);return `${overviewRadialLegend(r)}${reportRadial(r,{overlay:r.type==='rom'?'working':'stability',scaleLabels:true,direction:index??lowest?.index??null,directionAction:'overview-direction',pointCallout:index!==null})}<p class="overview-chart-hint">Tap a direction to see its reps.</p>`;}
 // The Overview points at one thing to look at: the direction with the lowest value on the session's main measure.
 // This is a plain lowest-value rule for the prototype, not a clinical judgement.
 function overviewLowestDirection(r){
@@ -118,7 +128,9 @@ function overviewView(){
  if(!latest&&waiverBlocksCurrent())return `${pending}<section class="overview-empty" role="status"><h2>Waiver required</h2><p>A signed waiver is required before this member can start an assessment.</p>${button('Sign waiver','open-waiver-sign','primary')}</section>`;
  if(!latest)return `${pending}<section class="overview-empty"><h2>No completed sessions yet</h2><p>Start with an assessment. Results and comparisons will appear here.</p>${button('Start an assessment '+icon('arrow','icon-sm'),'assess','primary')}</section>`;
  const modeName=latest.purpose==='session'&&latest.type==='strength'?'Isometric':protocols[latest.type].name;
- return `${pending}<section class="overview-latest" aria-label="Latest completed session"><header class="overview-latest-head"><div><p class="overview-eyebrow">Latest ${latest.purpose==='assessment'?'assessment':'session'}</p><h2>${modeName} · ${latest.positions} directions</h2><p class="overview-when">${sessionStamp(latest)}${latest.clinicianName?' · with '+escapeHTML(latest.clinicianName):''}</p></div>${button('View full report '+icon('chevron','icon-sm'),'overview-open-report','small-button')}</header>
+ const overviewTheme=historyRecordThemeKey(latest);
+ const overviewEyebrow=overviewTheme==='assessment'?'Assessment':overviewTheme==='program'?'Program session':'Session';
+ return `${pending}<section class="overview-latest overview-latest--${overviewTheme}" aria-label="Latest completed session"><header class="overview-latest-head"><div><p class="overview-eyebrow team-overview-activity-badge team-overview-activity-badge--${overviewTheme}">${overviewEyebrow}</p><h2>${modeName} · ${latest.positions} directions</h2><p class="overview-when">${sessionStamp(latest)}${latest.clinicianName?' · with '+escapeHTML(latest.clinicianName):''}</p></div>${button('View full report '+icon('chevron','icon-sm'),'overview-open-report','small-button')}</header>
  <div class="overview-latest-body"><div class="overview-radial" id="overview-radial">${overviewRadialView(latest)}</div>
  <div class="overview-side ${overviewState(latest).direction===null?'':'has-direction'}"><div class="overview-stats">${overviewStats(latest)}</div><section class="overview-direction" id="overview-direction" aria-label="Reps for the selected direction">${overviewDirectionDetails(latest)}</section>${sessionNoteTop(latest)}</div></div></section>`;
 }
@@ -168,6 +180,7 @@ function mountModePreview(){
  }});
 }
 function openSessionPicker(mode=null,purpose=null){
+ if(state.actor==='coach'&&!hasJob('run-sessions'))return;
  if(!person())return;
  if(gateWaiver({kind:'picker',mode:mode||'strength',purpose:purpose||'assessment'}))return;
  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

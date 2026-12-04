@@ -1,0 +1,30 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'../dist'),context=vm.createContext({assert,console,structuredClone,URL,Blob,crypto:require('node:crypto').webcrypto,document:{baseURI:'http://localhost/experience/',addEventListener(){},querySelector(){return null},querySelectorAll(){return []},documentElement:{dataset:{}}},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem(){return null}},matchMedia(){return {matches:false}},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){}});
+for(const name of ['workspace','report','photos','profile','reps','setup','isokinetic-setup','live-rules','export','session-templates','directory','comparison','mode-experience','session-tools','person-programs','team-settings','team-overview','session-plan','device','waiver','nav-icons','app','working-range']){let source=fs.readFileSync(path.join(root,name+'.js'),'utf8');if(name==='app')source=source.replace(/\nrender\(\);\s*$/,'\n');vm.runInContext(source,context,{filename:name+'.js'});}
+vm.runInContext(`
+render=()=>{};renderOverlay=()=>{};toast=()=>{};
+state.actor='coach';state.clinicianId='sam';state.nav='people';state.personId='alex';state.tab='profile';
+assert.match(memberProfileView(), /data-action="open-working-range"/);
+assert.match(memberProfileView(), />Details</);
+assert.doesNotMatch(memberProfileView(), /prototype|demo|synthetic|simulated/i);
+assert.equal(state.workingRangeOpen, false);
+actions['open-working-range']();
+assert.equal(state.workingRangeOpen, true);
+assert.equal(state.tab, 'profile');
+assert.match(workingRangeView(), /working-range-board/);
+assert.match(workingRangeView(), /Personal working range/);
+assert.match(workingRangeView(), /Forward/);
+assert.match(workingRangeView(), /working-range-cue/);
+assert.match(memberBreadcrumbs(), /close-working-range/);
+assert.match(memberBreadcrumbs(), /Personal working range/);
+assert.doesNotMatch(workingRangeView(), /prototype|demo|synthetic|simulated/i);
+actions['working-range-dir']({dataset:{i:'2'}});
+assert.equal(workingRangeUI().dir, 2);
+actions['close-working-range']();
+assert.equal(state.workingRangeOpen, false);
+actions['open-working-range']();
+actions['member-tab']({dataset:{tab:'overview'}});
+assert.equal(state.workingRangeOpen, false);
+assert.equal(state.tab, 'overview');
+`,context);
+console.log('PASS — Profile Details opens personal working range; breadcrumb and tab close it.');

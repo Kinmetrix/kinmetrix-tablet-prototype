@@ -46,7 +46,9 @@ Product vocabulary for the Kinmetrix clinic tablet prototype. Use these terms in
 | Term | Definition |
 | --- | --- |
 | **Team** | Clinic / org roster the shared iPad is signed into. |
-| **Member / user** | Athlete or patient on the team. |
-| **Team settings** | Admin area for roster, columns, and templates. |
+| **Member** | Athlete or patient on the team. _Avoid_: user, athlete (as the product noun). |
+| **Staff** | Person who runs the shared station (sign-in, roster, sessions). _Avoid_: clinician, coach, operator (as the product noun). |
+| **Admin** | **Staff** role that can set who may work with which **Members** and what those staff may do. Casey Patel is an admin in Experience. _Avoid_: clinic admin, team admin. |
+| **Team settings** | Station area for roster, columns, templates, waiver, and device. |
 | **Waiver** | Consent step before some member flows. |
 | **Device** | Hardware station (calibration, control, live run). Prototype screens are placeholders. |

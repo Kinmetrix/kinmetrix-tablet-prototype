@@ -464,12 +464,12 @@ function openSessionTemplateEditor(extra = {}) {
 
 const sessionTemplateActions = {
   'new-session-template': () => {
-    if (state.actor !== 'coach') return;
+    if (state.actor !== 'coach' || !hasJob('edit-templates')) return;
     openSessionTemplateEditor();
     $('#stmpl-name')?.focus();
   },
   'edit-session-template': el => {
-    if (state.actor !== 'coach') return;
+    if (state.actor !== 'coach' || !hasJob('edit-templates')) return;
     const template = clinicSessionTemplate(el.dataset.id);
     if (!template) return;
     openSessionTemplateEditor({ id: template.id });

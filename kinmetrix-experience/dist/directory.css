@@ -101,25 +101,26 @@
 .roster-import-upload{cursor:pointer}
 .roster-import-preview-scroll{max-height:min(52vh,420px);margin:12px 0}
 
-.roster-workspace .pulse-head-compact .settings-pane-head-actions{
- gap:0;align-items:stretch;padding:0;
+.roster-workspace .pulse-head-compact .settings-pane-head-row{
+ align-items:center;min-height:44px;margin-bottom:0;
 }
-.roster-workspace .pulse-head-compact .settings-pane-head-actions > * + *,
-.roster-workspace .roster-head-tools > * + *{
- border-left:1px solid var(--border);
+.roster-workspace .pulse-head-compact .settings-pane-head-text{
+ display:flex;align-items:center;min-height:44px;padding-left:16px;
+}
+.roster-workspace .pulse-head-compact .settings-pane-head-text h1{
+ min-height:0;line-height:1.25;
+}
+.roster-workspace .settings-pane-head-actions.roster-head-actions{
+ gap:8px;align-items:center;align-self:stretch;padding:0 8px 0 0;flex-shrink:0;
+ min-height:44px;
 }
 .roster-workspace .roster-head-tools{
- gap:0;align-items:stretch;align-self:stretch;
+ display:flex;align-items:center;gap:8px;
 }
-.roster-workspace .pulse-head-compact .button,
-.roster-workspace .roster-head-tools .button{
- border-radius:0;min-height:44px;height:44px;box-shadow:none;
-}
-.roster-workspace .pulse-head-compact .button.primary{border-color:var(--primary)}
 .roster-workspace .directory-toolbar.roster-toolbar{
  display:flex;align-items:stretch;gap:0;margin:0;padding:0;
  min-height:44px;flex-shrink:0;
- border:0;border-bottom:1px solid var(--border);
+ border:0;border-bottom:1px solid var(--line);
  background:var(--background);
 }
 .roster-workspace .roster-toolbar .search-wrap.directory-search{
@@ -167,12 +168,22 @@
  border-radius:0;min-height:44px;
 }
 .roster-workspace .roster-table-scroll{
- border:0;border-radius:0;background:transparent;
+ border:0;border-top:0;border-radius:0;background:transparent;
+}
+.roster-workspace .roster-grid{
+ border-collapse:separate;
+ border-spacing:0;
+}
+.roster-workspace .roster-grid thead{
+ position:sticky;top:0;z-index:3;
+ background:var(--background);
+ box-shadow:0 1px 0 var(--line);
 }
 .roster-workspace .roster-table-scroll .roster-grid thead th.roster-sticky-head{
+ position:static;z-index:auto;
  background:var(--background);
  box-shadow:none;
- border-bottom:1px solid var(--border);
+ border-bottom:0;
 }
 .roster-workspace .directory-table thead th{
  height:auto;min-height:44px;padding:8px 14px;
@@ -191,12 +202,11 @@
 .roster-workspace .directory-table td:last-child,
 .roster-workspace .directory-table th:last-child{padding-right:14px}
 .roster-workspace .roster-grid tbody tr{height:auto;background:transparent}
-.roster-workspace .roster-grid tbody tr + tr td,
-.roster-workspace .roster-grid tbody tr + tr th{
- border-top:1px solid var(--line);
-}
 .roster-workspace .roster-grid tbody td,
-.roster-workspace .roster-grid tbody th{padding-top:12px;padding-bottom:12px}
+.roster-workspace .roster-grid tbody th{
+ padding-top:12px;padding-bottom:12px;
+ border-top:0;border-bottom:1px solid var(--line);
+}
 .roster-workspace .directory-table tbody tr:hover,
 .roster-workspace .roster-grid tr.is-selected{
  background:transparent;
@@ -216,7 +226,7 @@
  outline:3px solid var(--ring);outline-offset:-3px;border-radius:0;
 }
 .roster-workspace .roster-table-footer{
- margin:0;padding:12px 16px;border-top:1px solid var(--border);background:var(--background);
+ margin:0;padding:12px 16px;border-top:0;background:var(--background);
 }
 .roster-workspace .directory-empty{
  padding:16px 14px;border-top:1px solid var(--line);

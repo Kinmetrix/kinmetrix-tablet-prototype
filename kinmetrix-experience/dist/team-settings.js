@@ -19,8 +19,9 @@ const SETTINGS_HUB_PANES = [
   {id: 'onboarding', label: 'User setup', description: 'Fields collected for a new person.'},
   {id: 'waiver', label: 'Waiver', description: 'Policy and on-file signatures for this team.'},
   {id: 'device', label: 'Device', description: 'Connection, calibration, and help for the paired unit.'},
-  {id: 'preferences', label: 'Preferences', description: 'Units, theme, and clinic access.'},
-  {id: 'clinic', label: 'Team', description: 'Clinic name shown on this station.'}
+  {id: 'preferences', label: 'Preferences', description: 'Units, theme, and default station entry.'},
+  {id: 'clinic', label: 'Team', description: 'Clinic name shown on this station.'},
+  {id: 'staff-access', label: 'Staff access', description: 'Choose who each staff member may work with, and which jobs they may do.'}
 ];
 const SETTINGS_RAIL_SECTIONS = SETTINGS_HUB_PANES.filter(item => item.id !== 'device');
 const SETTINGS_HUB_ICONS = {
@@ -31,11 +32,12 @@ const SETTINGS_HUB_ICONS = {
   waiver: 'check',
   device: 'device',
   preferences: 'settings',
-  clinic: 'people'
+  clinic: 'people',
+  'staff-access': 'people'
 };
 const SETTINGS_HUB_SECTIONS = [
   {id: 'templates', label: 'Templates', cardIds: ['assessments', 'sessions', 'programs']},
-  {id: 'team', label: 'Team & compliance', cardIds: ['onboarding', 'waiver', 'clinic']},
+  {id: 'team', label: 'Team & compliance', cardIds: ['onboarding', 'waiver', 'clinic', 'staff-access']},
   {id: 'station', label: 'Station', cardIds: ['device', 'preferences']}
 ];
 
@@ -352,27 +354,26 @@ function teamSettingsFormDirty() {
   return name !== team.name;
 }
 
-function syncTeamSettingsFormFooter() {
+function syncTeamSettingsSaveUi() {
   if (state.actor !== 'coach' || !isTeamHubNav()) return;
   const card = teamHubResolveCard();
   if (card !== 'clinic' && card !== 'station') return;
   const dirty = teamSettingsFormDirty();
-  const bar = document.querySelector('.settings-form-actions');
-  if (!bar) return;
-  bar.hidden = !dirty;
-  const save = bar.querySelector('[data-action="save-settings"]');
+  const area = document.querySelector('.team-settings-save-header');
+  if (!area) return;
+  const save = area.querySelector('[data-action="save-settings"]');
+  const status = area.querySelector('.save-status');
+  if (status) status.hidden = !dirty;
   if (save) {
     save.disabled = !dirty;
     save.setAttribute('aria-disabled', dirty ? 'false' : 'true');
   }
 }
 
-function teamSettingsFormFooter() {
-  return `<div class="settings-form-actions" hidden>
-    <div class="save-area">
-      <span class="save-status is-dirty" role="status" aria-live="polite">Unsaved changes</span>
-      ${button('Save settings', 'save-settings', 'primary')}
-    </div>
+function teamSettingsSaveHeaderAction() {
+  return `<div class="save-area team-settings-save-header">
+    <span class="save-status is-dirty" role="status" aria-live="polite" hidden>Unsaved changes</span>
+    ${button('Save', 'save-settings', 'pane-control primary', 'disabled aria-disabled="true"')}
   </div>`;
 }
 
@@ -382,7 +383,7 @@ function teamAssessmentProtocolSaveAction() {
     ? `<span class="save-status is-dirty" id="save-status" role="status" aria-live="polite">Unsaved changes</span>`
     : '';
   const saveAttrs = !dirty || !setupIsValid() ? 'disabled aria-disabled="true"' : '';
-  const save = button('Save', 'save-assessment-workspace', 'primary assessment-toolbar-save', saveAttrs);
+  const save = button('Save', 'save-assessment-workspace', 'pane-control primary assessment-toolbar-save', saveAttrs);
   return `<div class="save-area">${status}${save}</div>`;
 }
 
@@ -618,6 +619,14 @@ function isTeamHubCardId(id) {
   return TEAM_HUB_POLICY_IDS.has(card) || isTeamHubLibraryId(card) || card === 'device';
 }
 
+function settingsHubCardVisible(id) {
+  const card = normalizeSettingsCard(id);
+  if (card === 'staff-access') return isAdmin();
+  if (['assessments', 'sessions', 'programs'].includes(card)) return hasJob('edit-templates');
+  if (['onboarding', 'waiver', 'clinic', 'device', 'preferences'].includes(card)) return hasJob('clinic-settings');
+  return true;
+}
+
 function isTeamHubNav() {
   return state.actor === 'coach' && (state.nav === 'team' || state.nav === 'settings' || state.nav === 'programs' || state.nav === 'device');
 }
@@ -663,6 +672,7 @@ function teamHubCardHint(cardId) {
   if (id === 'assessments') return 'Protocol, ROM, and session plan defaults';
   if (id === 'sessions') return `${clinicSessionTemplates().length} templates`;
   if (id === 'programs') return `${clinicProgramTemplates().length} templates · ${assignedPrograms().length} assigned`;
+  if (id === 'staff-access') return `${clinicians.length} staff`;
   return '';
 }
 
@@ -675,6 +685,8 @@ function visitTeamHub(card = null) {
   state.personId = null;
   state.pendingSetup = null;
   state.memberOrigin = 'settings';
+  if (card === 'waiver-signatures' && !settingsHubCardVisible('waiver')) card = null;
+  else if (card && isTeamHubCardId(card) && !settingsHubCardVisible(card)) card = null;
   if (card === 'waiver-signatures') {
     state.teamHubCard = 'waiver';
     state.settingsHubSection = 'waiver';
@@ -721,7 +733,8 @@ function teamHubCardButton(item) {
     waiver: 'Set signing requirements and view saved signatures.',
     clinic: 'Update the clinic name and logo shown on this station.',
     device: 'Check connection, calibration, and device help.',
-    preferences: 'Set units, appearance, and roster access.'
+    preferences: 'Set units, appearance, and default station entry.',
+    'staff-access': 'Choose who each staff member may work with, and which jobs they may do.'
   };
   const hint = descriptions[item.id] || item.description;
   const glyph = SETTINGS_HUB_ICONS[item.id] || 'info';
@@ -738,7 +751,7 @@ function teamHubCardButton(item) {
 
 function teamHubCardsMarkup() {
   const lookup = Object.fromEntries(settingsHubCards().map(item => [item.id, item]));
-  const cards = SETTINGS_HUB_SECTIONS.flatMap(section => section.cardIds).map(id => lookup[id]).filter(Boolean).map(teamHubCardButton).join('');
+  const cards = SETTINGS_HUB_SECTIONS.flatMap(section => section.cardIds).map(id => lookup[id]).filter(item => item && settingsHubCardVisible(item.id)).map(teamHubCardButton).join('');
   return `<header class="settings-pane-head team-hub-head pulse-head-compact">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text">
@@ -761,14 +774,17 @@ function teamHubDetailHead(activeItem, cardId) {
   const saveAssessment = library === 'assessments' && assessmentEditor
     ? teamAssessmentProtocolSaveAction()
     : '';
-  const saveSessionPlan = library === 'sessions' && sessionWorkspaceTab() === 'session-plan' ? button('Save', 'save-session-workspace', 'primary') : '';
+  const saveSessionPlan = library === 'sessions' && sessionWorkspaceTab() === 'session-plan' ? button('Save', 'save-session-workspace', 'pane-control primary') : '';
   const createByLibrary = {
     sessions: {action: 'new-session-template', ariaLabel: 'New session template'},
     programs: {action: 'new-template', ariaLabel: 'New program template'}
   };
   const create = createByLibrary[library];
   const showCreate = create && !(library === 'sessions' && (sessionWorkspaceTab() === 'session-plan' || state.sessionTemplateFocusId));
-  const action = saveAssessment || saveSessionPlan || (showCreate ? button(icon('plus', 'icon-sm') + ' New template', create.action, 'primary', `aria-label="${create.ariaLabel}"`) : '');
+  const settingsSave = cardId === 'clinic' || cardId === 'station' ? teamSettingsSaveHeaderAction() : '';
+  const onboardingSave = cardId === 'onboarding' ? button('Save', 'save-onboarding', 'pane-control primary') : '';
+  const createAction = showCreate ? button(icon('plus', 'icon-sm') + ' New template', create.action, 'pane-control primary', `aria-label="${create.ariaLabel}"`) : '';
+  const action = settingsSave || onboardingSave || saveAssessment || saveSessionPlan || createAction;
   const title = assessmentEditor
     ? (assessmentTab === 'rom' ? 'Range of motion' : 'Protocol')
     : activeItem.label;
@@ -782,7 +798,7 @@ function teamHubDetailHead(activeItem, cardId) {
   return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head pulse-head-compact">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>
-      ${action ? `<div class="settings-pane-head-actions">${action}</div>` : ''}
+      ${action ? `<div class="settings-pane-head-actions team-settings-head-actions">${action}</div>` : ''}
     </div>
   </header>`;
 }
@@ -791,7 +807,7 @@ function teamHubDetailBody(cardId) {
   if (cardId === 'device') return devicePageBody();
   if (TEAM_HUB_POLICY_IDS.has(cardId)) {
     const body = settingsRailPane(cardId);
-    return (cardId === 'clinic' || cardId === 'station') ? `${body}${teamSettingsFormFooter()}` : body;
+    return body;
   }
   if (cardId === 'assessments') return assessmentWorkspaceBody();
   if (cardId === 'sessions') return teamSessionWorkspaceMarkup();
@@ -804,7 +820,13 @@ function teamHubDetailBody(cardId) {
 
 function teamHubPage() {
   if (state.actor !== 'coach') return peopleView();
-  const card = teamHubResolveCard();
+  let card = teamHubResolveCard();
+  if (card && !settingsHubCardVisible(card)) {
+    state.teamHubCard = null;
+    state.settingsHubSection = null;
+    if (isTeamHubLibraryId(card)) directoryUI().programs.library = null;
+    card = null;
+  }
   if (!card) {
     return `<main class="directory-page settings-page settings-hub templates-hub team-hub-layout staff-single-pane" aria-label="Settings">
       <div class="settings-hub-pane team-hub-pane pulse-layout" aria-label="Settings">
@@ -828,7 +850,7 @@ function settingsTeamRail(activeSectionId) {
 }
 
 function settingsPaneHead(activeItem, section) {
-  const actions = section === 'station' ? button('Save settings', 'save-settings', 'primary') : '';
+  const actions = section === 'station' ? button('Save', 'save-settings', 'pane-control primary') : '';
   const desc = activeItem.description ? `<p class="settings-pane-desc">${escapeHTML(activeItem.description)}</p>` : '';
   return `<header class="settings-pane-head">
     <div class="settings-pane-head-row">
@@ -897,18 +919,13 @@ function teamPreferencesBlocks() {
         <button type="button" data-action="settings-theme" data-theme="dark" class="${theme === 'dark' ? 'active' : ''}" aria-pressed="${theme === 'dark'}">Dark</button>
       </div>
     </section>
-    ${isAdmin() ? `<section class="settings-block" aria-labelledby="settings-access-title">
-      <h2 id="settings-access-title">Clinician roster visibility</h2>
-      ${[['all', 'Whole clinic roster', 'Clinicians can find any clinic member.'], ['assigned', 'Assigned members only', 'Each clinician sees their assigned people.']].map(([value, label, desc]) =>
-        `<label class="radio-row"><input type="radio" name="roster-policy" value="${value}" ${state.rosterPolicy === value ? 'checked' : ''}><span><strong>${label}</strong><small>${desc}</small></span></label>`
-      ).join('')}
-      <h2>Default station entry</h2>
+    ${isAdmin() ? `<section class="settings-block" aria-labelledby="settings-entry-title">
+      <h2 id="settings-entry-title">Default station entry</h2>
       <p class="directory-footnote">Member sign-in opens the pairing screen; identity confirmation is on that screen if needed. Choose which path gets the primary button after Lock.</p>
       ${[['coach', 'Clinician access'], ['member', 'Member self-service']].map(([value, label]) =>
         `<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
       ).join('')}
-      <p class="directory-footnote">Clinic admins retain access to the full roster.</p>
-    </section>` : `<section class="settings-block"><h2>Clinic access</h2><p class="directory-footnote">Roster visibility: ${state.rosterPolicy === 'all' ? 'Whole clinic' : 'Assigned members'}. Managed by a clinic admin.</p></section>`}`;
+    </section>` : ''}`;
 }
 
 function teamStationBlocks() {
@@ -918,10 +935,7 @@ function teamStationBlocks() {
 function teamOnboardingBody() {
   const team = teamSettings();
   return `<section class="settings-block" aria-label="New user fields">
-      <div class="settings-hub-pane-toolbar">
-        <div><p class="muted small">First and last name stay required. Other fields can be collected later.</p></div>
-        ${button('Save', 'save-onboarding', 'primary')}
-      </div>
+      <p class="muted small">First and last name stay required. Other fields can be collected later.</p>
       <ul class="settings-toggle-list">
         ${TEAM_ONBOARDING_FIELDS.map(field => `<li><label class="check-label"><input type="checkbox" name="onboarding-field" value="${field.id}" ${team.onboarding[field.id] ? 'checked' : ''}>${field.label}</label></li>`).join('')}
       </ul>
@@ -973,10 +987,78 @@ function teamFollowUpPlanFieldsMarkup() {
   </div>`;
 }
 
+function staffAccessSelectedId() {
+  const id = state.staffAccessStaffId;
+  if (clinicians.some(item => item.id === id)) return id;
+  return clinicians[0]?.id || null;
+}
+
+function teamStaffAccessBody() {
+  const selectedId = staffAccessSelectedId();
+  const staff = clinicians.find(item => item.id === selectedId);
+  const jobs = Array.isArray(staff?.jobs) ? staff.jobs : [];
+  return `<section class="settings-block" aria-label="Staff">
+      <p class="field-label">Staff</p>
+      <div class="staff-access-people" role="group" aria-label="Staff">
+        ${clinicians.map(item => `<button type="button" class="staff-access-person${item.id === selectedId ? ' is-selected' : ''}" data-action="staff-access-select" data-id="${item.id}" aria-pressed="${item.id === selectedId}"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.role)}</small></button>`).join('')}
+      </div>
+    </section>
+    <section class="settings-block" aria-labelledby="staff-jobs-title">
+      <h2 id="staff-jobs-title">Jobs</h2>
+      <ul class="settings-toggle-list">
+        ${STAFF_JOBS.map(job => `<li><label class="check-label"><input type="checkbox" name="staff-job" value="${job.id}" ${jobs.includes(job.id) ? 'checked' : ''}>${escapeHTML(job.label)}</label></li>`).join('')}
+      </ul>
+    </section>
+    <section class="settings-block" aria-labelledby="staff-members-title">
+      <h2 id="staff-members-title">Members</h2>
+      <ul class="settings-toggle-list">
+        ${people.map(item => `<li><label class="check-label"><input type="checkbox" name="staff-member" value="${item.id}" ${staffCanWorkWith(item, selectedId) ? 'checked' : ''}>${escapeHTML(item.name)}</label></li>`).join('')}
+      </ul>
+    </section>`;
+}
+
+function applyStaffAccessChange(el) {
+  if (!isAdmin() || !isTeamHubNav() || teamHubResolveCard() !== 'staff-access') return false;
+  const staffId = staffAccessSelectedId();
+  const staff = clinicians.find(item => item.id === staffId);
+  if (!staff) return false;
+  if (el.name === 'staff-job') {
+    if (!STAFF_JOBS.some(job => job.id === el.value)) return false;
+    const jobs = Array.isArray(staff.jobs) ? staff.jobs.slice() : [];
+    if (el.checked) {
+      if (!jobs.includes(el.value)) jobs.push(el.value);
+    } else {
+      const index = jobs.indexOf(el.value);
+      if (index >= 0) jobs.splice(index, 1);
+    }
+    staff.jobs = jobs;
+    render();
+    toast('Jobs updated.');
+    return true;
+  }
+  if (el.name === 'staff-member') {
+    const member = people.find(item => item.id === el.value);
+    if (!member) return false;
+    const ids = memberStaffIds(member).slice();
+    if (el.checked) {
+      if (!ids.includes(staffId)) ids.push(staffId);
+    } else {
+      const index = ids.indexOf(staffId);
+      if (index >= 0) ids.splice(index, 1);
+    }
+    member.staffIds = ids;
+    render();
+    toast('Members updated.');
+    return true;
+  }
+  return false;
+}
+
 function settingsRailPane(section) {
   if (section === 'onboarding') return teamOnboardingBody();
   if (section === 'waiver') return teamWaiverBody();
   if (section === 'clinic') return teamClinicBlocks();
+  if (section === 'staff-access') return teamStaffAccessBody();
   return teamPreferencesBlocks();
 }
 
@@ -986,7 +1068,7 @@ function settingsPage() {
 
 function saveTeamSettingsHome() {
   const card = teamHubResolveCard();
-  if (state.actor !== 'coach' || !isTeamHubNav() || (card !== 'clinic' && card !== 'station')) return;
+  if (state.actor !== 'coach' || !hasJob('clinic-settings') || !isTeamHubNav() || (card !== 'clinic' && card !== 'station')) return;
   const team = teamSettings();
   if (card === 'clinic' || card === 'station') {
     const name = ($('#team-name')?.value || '').trim().replace(/\s+/g, ' ');
@@ -1003,16 +1085,23 @@ function saveTeamSettingsHome() {
 
 const teamSettingsActions = {
   'change-team-logo': () => {
-    if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'clinic') return;
+    if (state.actor !== 'coach' || !hasJob('clinic-settings') || !isTeamHubNav() || teamHubResolveCard() !== 'clinic') return;
     toast('Photo saved.');
   },
   'nav-team': () => visitTeamHub(null),
   'open-team-settings': () => visitTeamHub('clinic'),
   'nav-settings': () => visitTeamHub(null),
   'team-hub-card': el => {
-    if (!isTeamHubCardId(el.dataset.card)) return;
+    if (!isTeamHubCardId(el.dataset.card) || !settingsHubCardVisible(el.dataset.card)) return;
     visitTeamHub(el.dataset.card);
     $(`[data-action="team-hub-card"][data-card="${el.dataset.card}"]`)?.focus();
+  },
+  'staff-access-select': el => {
+    if (!isAdmin() || !isTeamHubNav() || teamHubResolveCard() !== 'staff-access') return;
+    if (!clinicians.some(item => item.id === el.dataset.id)) return;
+    state.staffAccessStaffId = el.dataset.id;
+    render();
+    $(`[data-action="staff-access-select"][data-id="${el.dataset.id}"]`)?.focus();
   },
   'team-hub-back': () => visitTeamHub(null),
   'assessment-open': el => {
@@ -1067,7 +1156,7 @@ const teamSettingsActions = {
     changeSetupMode(mode);
   },
   'settings-hub-section': el => {
-    if (!SETTINGS_RAIL_SECTIONS.some(item => item.id === el.dataset.section)) return;
+    if (!SETTINGS_RAIL_SECTIONS.some(item => item.id === el.dataset.section) || !settingsHubCardVisible(el.dataset.section)) return;
     visitTeamHub(el.dataset.section);
     $(`[data-action="settings-hub-section"][data-section="${el.dataset.section}"]`)?.focus();
   },
@@ -1079,12 +1168,12 @@ const teamSettingsActions = {
     $(`[data-action="waiver-hub-tab"][data-tab="${el.dataset.tab}"]`)?.focus();
   },
   'settings-unit': el => {
-    if (!exportForceUnits[el.dataset.unit] || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    if (!hasJob('clinic-settings') || !exportForceUnits[el.dataset.unit] || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
     teamSettings().forceUnit = el.dataset.unit;
     render();
   },
   'settings-theme': el => {
-    if (!isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
     if (el.dataset.theme !== 'light' && el.dataset.theme !== 'dark') return;
     theme = el.dataset.theme;
     try { localStorage.setItem('kinmetrix-theme', theme); } catch {}
@@ -1092,14 +1181,14 @@ const teamSettingsActions = {
     render();
   },
   'save-onboarding': () => {
-    if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'onboarding') return;
+    if (state.actor !== 'coach' || !hasJob('clinic-settings') || !isTeamHubNav() || teamHubResolveCard() !== 'onboarding') return;
     const selected = new Set($$('input[name="onboarding-field"]:checked').map(input => input.value));
     const team = teamSettings();
     TEAM_ONBOARDING_FIELDS.forEach(field => { team.onboarding[field.id] = selected.has(field.id); });
     toast('User setup preferences saved.');
   },
   'save-assessment-workspace': () => {
-    if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'assessments') return;
+    if (state.actor !== 'coach' || !hasJob('edit-templates') || !isTeamHubNav() || teamHubResolveCard() !== 'assessments') return;
     if (assessmentWorkspaceView() !== 'editor') return;
     const tab = assessmentWorkspaceTab();
     if (tab === 'protocol') {
@@ -1119,7 +1208,7 @@ const teamSettingsActions = {
     toast('Assessment defaults saved.');
   },
   'save-session-workspace': () => {
-    if (state.actor !== 'coach' || !isTeamHubNav() || teamHubResolveCard() !== 'sessions') return;
+    if (state.actor !== 'coach' || !hasJob('edit-templates') || !isTeamHubNav() || teamHubResolveCard() !== 'sessions') return;
     const sessions = Number($('#plan-sessions')?.value);
     const weeks = Number($('#plan-weeks')?.value);
     const templateId = $('#plan-template')?.value;

@@ -33,26 +33,32 @@ function navGlyph(name,active){
  return icon(name,'nav-glyph');
 }
 function navItem(label,action,glyph,active,extra=''){return `<button class="nav-button${active?' active':''}" data-action="${action}"${active?' aria-current="page"':''}${extra}><span class="nav-glyph-wrap">${navGlyph(glyph,active)}</span><span class="nav-label">${label}</span></button>`;}
+const STAFF_JOBS = [
+ {id:'add-members',label:'Add members'},
+ {id:'run-sessions',label:'Run sessions'},
+ {id:'edit-templates',label:'Edit templates'},
+ {id:'clinic-settings',label:'Clinic settings'}
+];
 const clinicians = [
- {id:'sam',name:'Sam Rivera',initials:'SR',role:'Clinician'},
- {id:'jordan',name:'Jordan Chen',initials:'JC',role:'Clinician'},
- {id:'casey',name:'Casey Patel',initials:'CP',role:'Clinic admin'}
+ {id:'sam',name:'Sam Rivera',initials:'SR',role:'Staff',jobs:STAFF_JOBS.map(job=>job.id)},
+ {id:'jordan',name:'Jordan Chen',initials:'JC',role:'Staff',jobs:STAFF_JOBS.map(job=>job.id)},
+ {id:'casey',name:'Casey Patel',initials:'CP',role:'Admin',jobs:STAFF_JOBS.map(job=>job.id)}
 ];
 const people = [
- {id:'alex',name:'Alex Morgan',initials:'AM',assigned:'sam',color:'',detail:'Return to strength',status:'Program in progress',last:'9 Nov',target:12,program:true,baseline:true},
- {id:'maya',name:'Maya Thompson',initials:'MT',assigned:'sam',color:'lilac',detail:'Performance training',status:'Ready for assessment',last:'8 Nov',target:10,program:false,baseline:true},
- {id:'daniel',name:'Daniel Kim',initials:'DK',assigned:'jordan',color:'blue',detail:'Movement & mobility',status:'Program in progress',last:'7 Nov',target:11,program:true,baseline:true},
- {id:'ella',name:'Ella Wilson',initials:'EW',assigned:'sam',color:'sand',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false},
- {id:'lena',name:'Lena Ortiz',initials:'LO',assigned:'sam',color:'blue',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false},
- {id:'noah',name:'Noah Williams',initials:'NW',assigned:'jordan',color:'',detail:'Performance training',status:'Program in progress',last:'6 Nov',target:14,program:true,baseline:true},
- {id:'sofia',name:'Sofia Garcia',initials:'SG',assigned:'jordan',color:'lilac',detail:'Movement & mobility',status:'Ready for assessment',last:'5 Nov',target:9,program:false,baseline:true},
- {id:'marcus',name:'Marcus Lee',initials:'ML',assigned:'sam',color:'blue',detail:'Return to sport',status:'Program in progress',last:'10 Nov',target:13,program:true,baseline:true},
- {id:'priya',name:'Priya Sharma',initials:'PS',assigned:'sam',color:'',detail:'Performance training',status:'Ready for assessment',last:'4 Nov',target:11,program:false,baseline:true,existingAccount:true},
- {id:'james',name:'James O\'Brien',initials:'JO',assigned:'jordan',color:'sand',detail:'Movement & mobility',status:'Program in progress',last:'3 Nov',target:10,program:true,baseline:true},
- {id:'hannah',name:'Hannah Brooks',initials:'HB',assigned:'jordan',color:'',detail:'Return to strength',status:'Program in progress',last:'11 Nov',target:15,program:true,baseline:true},
- {id:'oliver',name:'Oliver Martinez',initials:'OM',assigned:'sam',color:'lilac',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false},
- {id:'zoe',name:'Zoe Bennett',initials:'ZB',assigned:'jordan',color:'blue',detail:'Performance training',status:'Ready for assessment',last:'1 Nov',target:8,program:false,baseline:true},
- {id:'ethan',name:'Ethan Park',initials:'EP',assigned:'sam',color:'sand',detail:'Movement & mobility',status:'Program in progress',last:'2 Nov',target:11,program:true,baseline:true}
+ {id:'alex',name:'Alex Morgan',initials:'AM',staffIds:['sam','jordan'],color:'',detail:'Return to strength',status:'Program in progress',last:'9 Nov',target:12,program:true,baseline:true},
+ {id:'maya',name:'Maya Thompson',initials:'MT',staffIds:['sam','jordan'],color:'lilac',detail:'Performance training',status:'Ready for assessment',last:'8 Nov',target:10,program:false,baseline:true},
+ {id:'daniel',name:'Daniel Kim',initials:'DK',staffIds:['jordan'],color:'blue',detail:'Movement & mobility',status:'Program in progress',last:'7 Nov',target:11,program:true,baseline:true},
+ {id:'ella',name:'Ella Wilson',initials:'EW',staffIds:['sam'],color:'sand',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false},
+ {id:'lena',name:'Lena Ortiz',initials:'LO',staffIds:['sam'],color:'blue',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false},
+ {id:'noah',name:'Noah Williams',initials:'NW',staffIds:['jordan'],color:'',detail:'Performance training',status:'Program in progress',last:'6 Nov',target:14,program:true,baseline:true},
+ {id:'sofia',name:'Sofia Garcia',initials:'SG',staffIds:['jordan'],color:'lilac',detail:'Movement & mobility',status:'Ready for assessment',last:'5 Nov',target:9,program:false,baseline:true},
+ {id:'marcus',name:'Marcus Lee',initials:'ML',staffIds:['sam'],color:'blue',detail:'Return to sport',status:'Program in progress',last:'10 Nov',target:13,program:true,baseline:true},
+ {id:'priya',name:'Priya Sharma',initials:'PS',staffIds:['sam'],color:'',detail:'Performance training',status:'Ready for assessment',last:'4 Nov',target:11,program:false,baseline:true,existingAccount:true},
+ {id:'james',name:'James O\'Brien',initials:'JO',staffIds:['jordan'],color:'sand',detail:'Movement & mobility',status:'Program in progress',last:'3 Nov',target:10,program:true,baseline:true},
+ {id:'hannah',name:'Hannah Brooks',initials:'HB',staffIds:['jordan'],color:'',detail:'Return to strength',status:'Program in progress',last:'11 Nov',target:15,program:true,baseline:true},
+ {id:'oliver',name:'Oliver Martinez',initials:'OM',staffIds:['sam'],color:'lilac',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false},
+ {id:'zoe',name:'Zoe Bennett',initials:'ZB',staffIds:['jordan'],color:'blue',detail:'Performance training',status:'Ready for assessment',last:'1 Nov',target:8,program:false,baseline:true},
+ {id:'ethan',name:'Ethan Park',initials:'EP',staffIds:['sam'],color:'sand',detail:'Movement & mobility',status:'Program in progress',last:'2 Nov',target:11,program:true,baseline:true}
 ];
 const protocols = {
  strength:{name:'Isometric',mode:'Isometric',icon:'isometric',description:'Steady holds across each direction.',instruction:'Build to the target. Hold steady.',end:'Timed hold',unit:'kg',metric:'Avg peak force'},
@@ -73,7 +79,7 @@ function modeIntro(type,purpose){
  if(type==='strength'&&purpose==='session')return {question:'Practice isometric holds.',why:modePurposeCopy.session.strength,how:'Build to the target. Choose timed seconds or Endurance in setup.'};
  return modeGuidance[type];
 }
-const initialState = () => ({nav:'pulse',tab:'overview',personId:null,clinicianId:'sam',actor:'coach',pendingSetup:null,search:'',helpArticle:false,memberOrigin:'pulse',rosterPolicy:'all',defaultEntry:'member',deviceReady:true,stage:null,session:null,result:null,profiles:{},memberDetails:{},memberWaivers:{},memberPhotos:{alex:'assets/profiles/alex-v1.png',maya:'assets/profiles/maya-v1.png',daniel:'assets/profiles/daniel-v1.png'},profileDrafts:{},history:[],pulseEvents:[],pulseEventsSeeded:false,overlay:null,stationSignIn:null,staffSignIn:null,waiverResume:null,guided:false,showCompare:true,reportDetails:false,setup:{purpose:'assessment',type:'strength',positions:4,reps:3,weight:12,accepted:true}});
+const initialState = () => ({nav:'pulse',tab:'overview',personId:null,clinicianId:'sam',actor:'coach',pendingSetup:null,search:'',helpArticle:false,memberOrigin:'pulse',defaultEntry:'member',deviceReady:true,stage:null,session:null,result:null,profiles:{},memberDetails:{},memberWaivers:{},memberPhotos:{alex:'assets/profiles/alex-v1.png',maya:'assets/profiles/maya-v1.png',daniel:'assets/profiles/daniel-v1.png'},profileDrafts:{},history:[],pulseEvents:[],pulseEventsSeeded:false,overlay:null,stationSignIn:null,staffSignIn:null,waiverResume:null,guided:false,showCompare:true,reportDetails:false,workingRangeOpen:false,setup:{purpose:'assessment',type:'strength',positions:4,reps:3,weight:12,accepted:true}});
 let state=initialState(), timer=null, toastTimer=null, welcomeClockTimer=null, modalReturnFocus=null;
 let theme='light';
 try { theme=localStorage.getItem('kinmetrix-theme')==='dark'?'dark':'light'; } catch {}
@@ -86,11 +92,15 @@ function applyTheme(){
 applyTheme();
 const person = () => people.find(p=>p.id===state.personId);
 const clinician = () => clinicians.find(c=>c.id===state.clinicianId);
-const isAdmin = () => state.actor==='coach' && clinician()?.role==='Clinic admin';
+const isAdmin = () => state.actor==='coach' && clinician()?.role==='Admin';
+const memberStaffIds = person => Array.isArray(person?.staffIds) ? person.staffIds.filter(Boolean) : [];
+const staffCanWorkWith = (person, staffId) => !!staffId && memberStaffIds(person).includes(staffId);
+const hasJob = jobId => state.actor==='coach' && Array.isArray(clinician()?.jobs) && clinician().jobs.includes(jobId);
+const memberStaffNames = person => memberStaffIds(person).map(id=>clinicians.find(c=>c.id===id)?.name).filter(Boolean).join(', ');
 const profile = () => state.profiles[state.personId] || (person()?.baseline ? {percent:80,date:'9 Nov',reviewer:'Sam Rivera',pending:null,applied:true} : {percent:null,date:null,reviewer:null,pending:null,applied:false});
 const hasWorkingRange = () => !!(person()?.baseline || profile().applied);
 const workingRangeLabel = () => hasWorkingRange() ? profile().percent+'%' : 'Not set';
-const visiblePeople = () => people.filter(p=>state.rosterPolicy==='all'||isAdmin()||p.assigned===state.clinicianId);
+const visiblePeople = () => people.filter(p=>staffCanWorkWith(p,state.clinicianId));
 const PROFILE_IMAGE_THEMES = ['red','raspberry','magenta','purple','grape','violet','royal','blue','cyan','teal','aquamarine','green','emerald','yellow','orange'];
 function profileImageTheme(id){
  if(!id) return 'gray';
@@ -117,7 +127,10 @@ function memberBreadcrumbRoot(){
 }
 function memberBreadcrumbs(){
  const tab=['history','programs','profile'].includes(state.tab)?state.tab:'overview';
- return breadcrumbBar([...memberBreadcrumbRoot(),{label:person().name,action:'breadcrumb-member'}, {label:tab[0].toUpperCase()+tab.slice(1)}]);
+ const items=[...memberBreadcrumbRoot(),{label:person().name,action:'breadcrumb-member'}];
+ if(state.workingRangeOpen) items.push({label:'Profile',action:'close-working-range'},{label:'Personal working range'});
+ else items.push({label:tab[0].toUpperCase()+tab.slice(1)});
+ return breadcrumbBar(items);
 }
 function sessionBreadcrumbs(){
  if(state.stage==='live')return '';
@@ -240,7 +253,7 @@ function render(){
   const body=document.querySelector('.pulse-scroll-body');
   if(body&&pulseScroll!=null) body.scrollTop=pulseScroll;
  }
- if(typeof syncTeamSettingsFormFooter==='function') syncTeamSettingsFormFooter();
+ if(typeof syncTeamSettingsSaveUi==='function') syncTeamSettingsSaveUi();
  stationSignInAfterRender();
  startWelcomeClock();
 }
@@ -267,17 +280,18 @@ function peopleView(){
  if(state.actor==='coach'&&!person())return globalFindView();
  const name=person()?.name||'Member workspace';
  const chromeHost=person()&&state.actor==='coach';
- return `<main class="workspace member-workspace templates-hub staff-single-pane${chromeHost?' member-chrome-host':''}"><div class="settings-hub-pane" aria-label="${escapeHTML(name)}">${person()?memberView():''}</div></main>`;
+ return `<main class="workspace member-workspace templates-hub staff-single-pane${chromeHost?' member-chrome-host':''}"><div class="settings-hub-pane pulse-layout" aria-label="${escapeHTML(name)}">${person()?memberView():''}</div></main>`;
 }
 const GLOBAL_FIND_DESTINATIONS = [
  {kind:'template',label:'Assessments',subtitle:'Team assessment protocol and defaults',keywords:'assessments protocol isometric',library:'assessments'},
  {kind:'template',label:'Session templates',subtitle:'Shared session setups',keywords:'session templates esession setup',library:'sessions'},
  {kind:'template',label:'Program templates',subtitle:'Multi-day session plans',keywords:'program templates plans assign',library:'programs'},
  {kind:'settings',label:'Team',subtitle:'Clinic name shown on this station',keywords:'station team name clinic',section:'clinic'},
- {kind:'settings',label:'Preferences',subtitle:'Units, theme, and clinic access',keywords:'preferences unit theme roster access',section:'preferences'},
+ {kind:'settings',label:'Preferences',subtitle:'Units, theme, and default station entry',keywords:'preferences unit theme default entry',section:'preferences'},
  {kind:'settings',label:'Device',subtitle:'Connection, calibration, and help',keywords:'device calibration firmware serial',section:'device'},
  {kind:'settings',label:'User setup',subtitle:'Fields collected for new members',keywords:'onboarding user setup new user fields',section:'onboarding'},
  {kind:'settings',label:'Waiver',subtitle:'Policy and on-file signatures',keywords:'waiver consent sign signature',section:'waiver'},
+ {kind:'settings',label:'Staff access',subtitle:'Who each staff member may work with, and which jobs they may do',keywords:'staff access members jobs assign admin',section:'staff-access'},
  {kind:'template',label:'Session plan',subtitle:'Follow-up cadence after assessment',keywords:'session plan follow up cadence',library:'sessions',sessionTab:'session-plan'}
 ];
 const HELP_ARTICLE={
@@ -298,6 +312,8 @@ function globalFindModel(){
  const permitted=visiblePeople(),query=state.search.trim().toLowerCase(),terms=query?query.split(/\s+/).filter(Boolean):[];
  const members=query?permitted.filter(p=>terms.every(term=>p.name.toLowerCase().includes(term))):[];
  const destinations=GLOBAL_FIND_DESTINATIONS.filter(item=>{
+  const cardId=item.kind==='template'?item.library:item.section;
+  if(cardId&&typeof settingsHubCardVisible==='function'&&!settingsHubCardVisible(cardId))return false;
   if(!query)return true;
   const hay=`${item.label} ${item.subtitle} ${item.keywords}`.toLowerCase();
   return terms.every(term=>hay.includes(term));
@@ -312,7 +328,7 @@ function globalFindModel(){
 function globalFindRows(){
  const {members,destinations,help,query}=globalFindModel();
  const parts=[];
- if(members.length){parts.push(`<div class="finder-results" role="list" aria-label="Members">${members.map(p=>`<div class="finder-person" role="listitem">${photoAvatar(p)}<button class="finder-person-open" data-action="select-person" data-id="${p.id}"><span class="finder-person-name"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(clinicians.find(c=>c.id===p.assigned).name)} · ${state.history.some(h=>h.personId===p.id)?'Last visit Today':p.last?'Last visit '+p.last:'First visit'}</small></span><span class="finder-person-status">${p.last?p.status:''}</span>${icon('chevron')}</button></div>`).join('')}</div>`);}
+ if(members.length){parts.push(`<div class="finder-results" role="list" aria-label="Members">${members.map(p=>`<div class="finder-person" role="listitem">${photoAvatar(p)}<button class="finder-person-open" data-action="select-person" data-id="${p.id}"><span class="finder-person-name"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(memberStaffNames(p)||'Staff')} · ${state.history.some(h=>h.personId===p.id)?'Last visit Today':p.last?'Last visit '+p.last:'First visit'}</small></span><span class="finder-person-status">${p.last?p.status:''}</span>${icon('chevron')}</button></div>`).join('')}</div>`);}
  if(help){parts.push(`<div class="finder-help" role="list" aria-label="Help"><div role="listitem"><button type="button" class="finder-help-open" data-action="open-help-article"><span class="finder-person-name"><strong>${escapeHTML(HELP_ARTICLE.title)}</strong><small>Help</small></span>${icon('chevron')}</button></div></div>`);}
  if(destinations.length){parts.push(`<section class="finder-group" aria-label="Templates and settings"><h2 class="finder-group-title">Templates and settings</h2><div class="finder-destinations" role="list">${destinations.map(item=>`<button type="button" class="finder-destination" role="listitem" data-action="global-find-open" data-find-kind="${item.kind}" data-find-library="${item.library||''}" data-find-section="${item.section||''}" data-find-session-tab="${item.sessionTab||''}"><span class="finder-destination-main"><strong>${escapeHTML(item.label)}</strong><small>${escapeHTML(item.subtitle)}</small></span>${icon('chevron')}</button>`).join('')}</div></section>`);}
  if(!parts.length&&query)return `<div class="finder-no-results"><h2>No matches for “${escapeHTML(state.search.trim())}”</h2><p>Try a member name, template type, or setting such as user setup or waiver.</p>${button('Clear search','clear-people-search','small-button')}</div>`;
@@ -344,6 +360,7 @@ function openGlobalFindTarget(el){
 function memberView(){return memberWorkspaceView();}
 function profileView(){return memberProfileView();}
 function beginSetup(purpose='assessment',type='strength',continuing=false){
+ if(state.actor==='coach'&&!hasJob('run-sessions'))return;
  if(!sessionModeKeys(purpose).includes(type))return;
  if(!person()){state.pendingSetup={purpose,type,continuing};state.nav='find';state.memberOrigin='find';state.search='';state.helpArticle=false;render();window.scrollTo(0,0);return;}
  if(gateWaiver({kind:'setup',purpose,type,continuing}))return;
@@ -429,7 +446,7 @@ if(['program-editor','program-assign'].includes(o.type)){root.innerHTML=director
    content=`<p>Choose who is signing in.</p><label class="field-label" for="clinician-select">Clinician</label><select id="clinician-select">${clinicians.map(c=>`<option value="${c.id}" ${state.clinicianId===c.id?'selected':''}>${c.name} · ${c.role}</option>`).join('')}</select><div id="auth-error" class="form-error" role="alert"></div><div class="button-row">${button('Cancel','close-modal')}${button('Continue','clinician-next-step','primary')}</div>`;
   }
  }else if(o.type==='settings'){
-  title='Settings';wide=isAdmin();content=`<label class="field-label" for="settings-theme">Appearance</label><select id="settings-theme"><option value="light" ${theme==='light'?'selected':''}>Light</option><option value="dark" ${theme==='dark'?'selected':''}>Dark</option></select>${isAdmin()?`<div class="dialog-section"><h3>Clinician roster visibility</h3>${[['all','Whole clinic roster','Clinicians can find any clinic member.'],['assigned','Assigned members only','Each clinician sees their assigned people.']].map(([value,label,desc])=>`<label class="radio-row"><input type="radio" name="roster-policy" value="${value}" ${state.rosterPolicy===value?'checked':''}><span><strong>${label}</strong><small>${desc}</small></span></label>`).join('')}</div><div class="dialog-section"><h3>Default station entry</h3><p class="small muted">Member sign-in opens the pairing screen; identity confirmation is on that screen if needed. Choose which path gets the primary button after Lock.</p>${[['coach','Clinician access'],['member','Member self-service']].map(([value,label])=>`<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry===value?'checked':''}><span><strong>${label}</strong></span></label>`).join('')}</div>`:`<div class="dialog-section"><h3>Clinic access</h3><div class="dialog-stat"><span>Roster visibility</span><strong>${state.rosterPolicy==='all'?'Whole clinic roster':'Assigned members'}</strong></div><p class="small muted">Managed by a clinic admin.</p></div>`}<div class="button-row">${button('Cancel','close-modal')}${button('Save settings','save-settings','primary')}</div>`;
+  title='Settings';wide=isAdmin();content=`<label class="field-label" for="settings-theme">Appearance</label><select id="settings-theme"><option value="light" ${theme==='light'?'selected':''}>Light</option><option value="dark" ${theme==='dark'?'selected':''}>Dark</option></select>${isAdmin()?`<div class="dialog-section"><h3>Default station entry</h3><p class="small muted">Member sign-in opens the pairing screen; identity confirmation is on that screen if needed. Choose which path gets the primary button after Lock.</p>${[['coach','Clinician access'],['member','Member self-service']].map(([value,label])=>`<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry===value?'checked':''}><span><strong>${label}</strong></span></label>`).join('')}</div>`:''}<div class="button-row">${button('Cancel','close-modal')}${button('Save settings','save-settings','primary')}</div>`;
  }else if(o.type==='limits'){
   title='Review working range';content=`<p>Keep the original measurements. Apply a separate working setting to future sessions.</p><div class="range-comparison"><div><span>Current working range</span><strong>${workingRangeLabel()}</strong></div><div><span>Proposed working range</span><strong><output id="range-output">80</output>%</strong></div></div><label class="field-label" for="working-percent">Percentage of assessed range</label><input id="working-percent" type="range" min="50" max="100" step="5" value="80"><div class="dialog-stat"><span>Source</span><strong>Today’s range assessment</strong></div><div class="dialog-stat"><span>Reviewed by</span><strong>${clinician().name}</strong></div><label class="check-label"><input id="review-confirmation" type="checkbox">I’ve reviewed the measurements and settings.</label><div class="button-row">${button('Keep pending','close-modal')}${button('Apply to future sessions','confirm-limits','primary','disabled id="apply-limits-button"')}</div>`;
  }else if(o.type==='end-session'){
@@ -441,7 +458,7 @@ if(['program-editor','program-assign'].includes(o.type)){root.innerHTML=director
 }
 function commitIdentity({actor,id}){
  if(actor==='member'){clearStationSignInTimers();state.stationSignIn=null;state.staffSignIn=null;stopTimer();state.actor='member';state.personId=id;state.nav='people';state.tab='overview';state.guided=true;state.stage=null;state.overlay=null;state.search='';render();toast('Signed in.');if(waiverBlocksCurrent())gateWaiver(null);return;}
- const next=clinicians.find(c=>c.id===id),permitted=state.rosterPolicy==='all'||next.role==='Clinic admin'||person()?.assigned===next.id;if(state.stage&&person()&&!permitted){$('#auth-error').textContent='This clinician is not assigned to the current member. Choose their clinician or a clinic admin.';return;}const fromWelcome=state.nav==='welcome'||state.nav==='staff-sign-in';state.clinicianId=next.id;state.actor='coach';state.guided=false;state.overlay=null;state.staffSignIn=null;if(!permitted||!state.stage){state.personId=null;state.search='';state.pendingSetup=null;}if(!state.personId)state.memberOrigin='pulse';if(fromWelcome){state.nav='pulse';state.stage=null;state.tab='overview';}render();toast('Working as '+next.name);}
+ const next=clinicians.find(c=>c.id===id),permitted=!person()||staffCanWorkWith(person(),next.id);if(state.stage&&person()&&!permitted){$('#auth-error').textContent='This staff member cannot work with the current member.';return;}const fromWelcome=state.nav==='welcome'||state.nav==='staff-sign-in';state.clinicianId=next.id;state.actor='coach';state.guided=false;state.overlay=null;state.staffSignIn=null;if(!permitted||!state.stage){state.personId=null;state.search='';state.pendingSetup=null;}if(!state.personId)state.memberOrigin='pulse';if(fromWelcome){state.nav='pulse';state.stage=null;state.tab='overview';}render();toast('Working as '+next.name);}
 function fixtureResult(type='strength',date='9 Nov'){state.reportReturnTab=state.tab==='history'?'history':'overview';state.result=historyFixture(type,date);state.stage='review';state.showCompare=type!=='rom';state.reportDetails=false;render();window.scrollTo(0,0);}
 function finishReview(){const privateExit=state.actor==='member'||state.guided,returnTab=['history','programs'].includes(state.reportReturnTab)?state.reportReturnTab:'overview';state.reportReturnTab=null;state.stage=null;state.guided=false;state.overlay=null;if(privateExit){clearStationSignInTimers();state.stationSignIn=null;state.nav='welcome';state.personId=null;state.result=null;state.session=null;}else{state.nav='people';state.tab=returnTab;}render();window.scrollTo(0,0);}
 const actions={
@@ -513,7 +530,7 @@ const actions={
 };
 seedDemoMemberWaivers();
 document.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;const action=actions[el.dataset.action];if(action)action(el);});
-document.addEventListener('input',event=>{const el=event.target;if(el.id==='roster-search'){state.search=el.value;updatePeopleResults();}else if(el.id==='working-percent')$('#range-output').textContent=el.value;else if(el.id==='target-weight'){const value=Number(el.value);state.setup.weight=value;const begin=$('#begin-session-button');if(begin)begin.disabled=!state.deviceReady||!setupIsValid();}else if(el.id==='team-name'&&state.actor==='coach'&&isTeamHubNav()&&['clinic','station'].includes(teamHubResolveCard())&&typeof syncTeamSettingsFormFooter==='function'){syncTeamSettingsFormFooter();}});
-document.addEventListener('change',event=>{const el=event.target;if(el.name==='waiver-policy'&&state.actor==='coach'&&isTeamHubNav()&&teamHubResolveCard()==='waiver'&&TEAM_WAIVER_POLICIES.some(item=>item.id===el.value)){teamSettings().waiverPolicy=el.value;render();toast('Waiver policy updated.');}else if(el.name==='roster-policy'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&['preferences','station'].includes(teamHubResolveCard())&&(el.value==='all'||el.value==='assigned')){state.rosterPolicy=el.value;render();toast('Roster visibility updated.');}else if(el.name==='default-entry'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&['preferences','station'].includes(teamHubResolveCard())&&(el.value==='coach'||el.value==='member')){state.defaultEntry=el.value;render();toast('Default entry updated.');}else if(el.id==='device-ready'){state.deviceReady=el.checked;render();}else if(el.id==='review-confirmation')$('#apply-limits-button').disabled=!el.checked;else if(el.id==='compare-previous'){state.showCompare=el.checked;render();}});
+document.addEventListener('input',event=>{const el=event.target;if(el.id==='roster-search'){state.search=el.value;updatePeopleResults();}else if(el.id==='working-percent')$('#range-output').textContent=el.value;else if(el.id==='target-weight'){const value=Number(el.value);state.setup.weight=value;const begin=$('#begin-session-button');if(begin)begin.disabled=!state.deviceReady||!setupIsValid();}else if(el.id==='team-name'&&state.actor==='coach'&&isTeamHubNav()&&['clinic','station'].includes(teamHubResolveCard())&&typeof syncTeamSettingsSaveUi==='function'){syncTeamSettingsSaveUi();}});
+document.addEventListener('change',event=>{const el=event.target;if(el.name==='waiver-policy'&&state.actor==='coach'&&isTeamHubNav()&&teamHubResolveCard()==='waiver'&&TEAM_WAIVER_POLICIES.some(item=>item.id===el.value)){teamSettings().waiverPolicy=el.value;render();toast('Waiver policy updated.');}else if(typeof applyStaffAccessChange==='function'&&applyStaffAccessChange(el)){return;}else if(el.name==='default-entry'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&['preferences','station'].includes(teamHubResolveCard())&&(el.value==='coach'||el.value==='member')){state.defaultEntry=el.value;render();toast('Default entry updated.');}else if(el.id==='device-ready'){state.deviceReady=el.checked;render();}else if(el.id==='review-confirmation')$('#apply-limits-button').disabled=!el.checked;else if(el.id==='compare-previous'){state.showCompare=el.checked;render();}});
 document.addEventListener('keydown',event=>{if(state.helpArticle&&!state.overlay&&event.key==='Escape'){event.preventDefault();state.helpArticle=false;render();return;}if(event.target.id==='roster-search'&&['ArrowDown','Enter'].includes(event.key)){$('.finder-person-open, .finder-help-open')?.focus();event.preventDefault();return;}const target=event.target.closest('svg [data-action]');if(target&&['Enter',' '].includes(event.key)){event.preventDefault();actions[target.dataset.action]?.(target);return;}if(!state.overlay)return;if(event.key==='Escape'){event.preventDefault();if(state.overlay?.type==='waiver-sign'&&waiverBlocksCurrent()){toast('A signature is required to continue.');return;}if(state.overlay.type==='protocol-positions'&&state.setup.valuePicker){const key=state.setup.valuePicker;state.setup.valuePicker=null;renderSetupControl(setupValueFocus(key));return;}closeModal();return;}if(event.key==='Tab'){const elements=$$('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]',$('#overlay-root')).filter(el=>el.getClientRects().length&&!el.closest('[inert]'));if(!elements.length)return;const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 render();
