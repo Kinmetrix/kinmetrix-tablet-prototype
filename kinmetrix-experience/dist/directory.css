@@ -33,7 +33,7 @@
 .roster-grid .directory-person,
 .roster-grid .program-name-button,
 .roster-grid .roster-activity-button{min-height:0}
-.roster-grid .photo-avatar-button{min-width:30px;min-height:30px}
+.roster-grid .roster-person-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .roster-grid .directory-identity>.avatar{margin:0}
 .roster-program-cell{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:normal;max-width:180px}
 .roster-program-cell .roster-program-button{align-self:stretch;justify-content:flex-start;min-height:0;min-width:0;max-width:100%}

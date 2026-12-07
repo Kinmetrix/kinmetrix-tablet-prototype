@@ -20,7 +20,7 @@ const map = {
   people: 'users',
   library: 'rectangle-stack',
   device: 'cpu-chip',
-  settings: 'adjustments-horizontal',
+  settings: 'cog-6-tooth',
   user: 'user',
   lock: 'lock-closed',
   logout: 'arrow-right-start-on-rectangle'
