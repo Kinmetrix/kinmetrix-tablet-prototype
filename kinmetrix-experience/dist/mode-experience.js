@@ -126,14 +126,14 @@ function modeSampleReadout(r,d,v){
 }
 function openModeROMReview(){
  const r=state.result;if(!r||r.type!=='rom'||r.partial||r.fixture||r.applied||state.actor!=='coach'||state.guided||reportData(r).directions.some(d=>d.range<=d.startTilt))return;
- openModal('mode-rom-limits',{recordId:r.id,map:proposedRomMapFromReport(r),confirmed:false});
+ openModal('mode-rom-limits',{recordId:r.id,map:proposedRomMapFromReport(r)});
 }
 function modeROMReviewDialog(o){
  const r=state.history.find(record=>record.id===o.recordId&&record.personId===state.personId),pr=profile(),map=o.map||proposedRomMapFromReport(r);
- return `<div class="modal-backdrop"><section class="dialog mode-limits-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><div><h2 id="dialog-title">Replace saved range?</h2><p>This test stays in history either way. Confirm to replace the degrees used for later workouts. Session templates still choose the percent of that range.</p></div><button class="icon-button" data-action="close-modal" aria-label="Close range review">${icon('close')}</button></header><div class="table-scroll"><table class="data-table mode-limit-table"><thead><tr><th scope="col">Direction</th><th scope="col">Saved now</th><th scope="col">New max</th><th scope="col"></th></tr></thead><tbody>${ROM_PAD_ANGLES.map(angle=>{const entry=map[angle]||{max:ROM_DEFAULT_END,source:'default'};const current=romMapEntry(pr,angle);return `<tr><th scope="row">${angle}° · ${setupDirectionNames[angle]}</th><td>${current?`${Number(current.max).toFixed(1)}°`:'—'}</td><td><label class="sr-only" for="rom-max-${angle}">New max for ${setupDirectionNames[angle]}</label><input id="rom-max-${angle}" class="rom-max-input" type="number" min="1" max="${SETUP_MAX_TILT}" step="0.1" value="${Number(entry.max).toFixed(1)}"></td><td>${entry.source==='estimated'?'Estimated':entry.source==='measured'?'Measured':'Default'}</td></tr>`;}).join('')}</tbody></table></div><p class="mode-limits-note">Untested angles use the average of the two next to them, marked Estimated. You can change any number before confirming.</p><label class="check-label"><input id="mode-rom-confirm" type="checkbox" ${o.confirmed?'checked':''}>Replace the saved range for ${escapeHTML(person().name)}.</label><footer class="mode-limits-footer">${button('Keep current range','close-modal')}${button('Replace saved range','confirm-limits','primary',o.confirmed?'':'disabled')}</footer></section></div>`;
+ return `<div class="modal-backdrop"><section class="dialog mode-limits-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><div><h2 id="dialog-title">Replace saved range for ${escapeHTML(person().name)}?</h2><p>This test stays in history either way. Replace updates the degrees used for later workouts. Session templates still choose the percent of that range.</p></div><button class="icon-button" data-action="close-modal" aria-label="Close range review">${icon('close')}</button></header><div class="table-scroll"><table class="data-table mode-limit-table"><thead><tr><th scope="col">Direction</th><th scope="col">Saved now</th><th scope="col">New max</th><th scope="col"></th></tr></thead><tbody>${ROM_PAD_ANGLES.map(angle=>{const entry=map[angle]||{max:ROM_DEFAULT_END,source:'default'};const current=romMapEntry(pr,angle);return `<tr><th scope="row">${angle}° · ${setupDirectionNames[angle]}</th><td>${current?`${Number(current.max).toFixed(1)}°`:'—'}</td><td><label class="sr-only" for="rom-max-${angle}">New max for ${setupDirectionNames[angle]}</label><input id="rom-max-${angle}" class="rom-max-input" type="number" min="1" max="${SETUP_MAX_TILT}" step="0.1" value="${Number(entry.max).toFixed(1)}"></td><td>${entry.source==='estimated'?'Estimated':entry.source==='measured'?'Measured':'Default'}</td></tr>`;}).join('')}</tbody></table></div><p class="mode-limits-note">Untested angles use the average of the two next to them, marked Estimated. You can edit any number before replacing.</p><footer class="mode-limits-footer">${button('Keep current range','close-modal')}${button('Replace saved range','confirm-limits','primary')}</footer></section></div>`;
 }
 function applyModeROMWorking(){
- const o=state.overlay,r=state.result;if(o?.type!=='mode-rom-limits'||!o.confirmed||r?.id!==o.recordId||r.personId!==state.personId||state.actor!=='coach'||state.guided||r.partial||r.applied)return;
+ const o=state.overlay,r=state.result;if(o?.type!=='mode-rom-limits'||r?.id!==o.recordId||r.personId!==state.personId||state.actor!=='coach'||state.guided||r.partial||r.applied)return;
  if(reportData(r).directions.some(d=>d.range<=d.startTilt))return;
  const prior=profile(),romMap={};
  for(const angle of ROM_PAD_ANGLES){
@@ -164,7 +164,6 @@ document.addEventListener('change',event=>{
  const maxMatch=el.id?.match(/^rom-max-(\d+)$/);
  if(maxMatch){
   const angle=Number(maxMatch[1]),max=Number(el.value);
-  o.map??={};o.map[angle]={max:Number.isFinite(max)?max:ROM_DEFAULT_END,source:'measured'};o.confirmed=false;renderOverlay();$(`#rom-max-${angle}`)?.focus();
+  o.map??={};o.map[angle]={max:Number.isFinite(max)?max:ROM_DEFAULT_END,source:'measured'};
  }
- if(el.id==='mode-rom-confirm'){o.confirmed=el.checked;$('[data-action="confirm-limits"]').disabled=!o.confirmed;}
 });

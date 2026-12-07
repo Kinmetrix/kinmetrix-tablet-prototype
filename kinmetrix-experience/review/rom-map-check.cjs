@@ -64,11 +64,11 @@ const r={id:'rom-test',personId:'ella',type:'rom',purpose:'assessment',positions
 r.repRecords=[0,90,180,270].map(angle=>({...modeExampleRep(r,angle,1),endTilt:50,range:50,value:50}));
 state.result=r;state.history=[r];
 const before=JSON.stringify(profile());
-state.overlay={type:'mode-rom-limits',recordId:r.id,map:proposedRomMapFromReport(r),confirmed:false};
+state.overlay=null;
 applyModeROMWorking();
 assert.equal(JSON.stringify(profile()),before);
 assert.equal(r.applied,false);
-state.overlay.confirmed=true;
+state.overlay={type:'mode-rom-limits',recordId:r.id,map:proposedRomMapFromReport(r)};
 applyModeROMWorking();
 assert.equal(profile().romMap[0].max,50);
 assert.equal(profile().romMap[45].source,'estimated');

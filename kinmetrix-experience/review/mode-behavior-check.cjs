@@ -57,9 +57,10 @@ for(const type of ['rom',{type:'strength',holdStyle:'endurance'},'eccentric','is
   assert.ok(data.directions.every(d=>d.range>0&&d.range<=45));
   const before=JSON.stringify(profile());
   assert.equal(JSON.stringify(profile()),before,'recording a ROM result must not change working settings');
-  state.overlay={type:'mode-rom-limits',recordId:r.id,map:proposedRomMapFromReport(r),confirmed:false};
-  applyModeROMWorking();assert.equal(JSON.stringify(profile()),before,'unconfirmed limits must not apply');
-  state.overlay.confirmed=true;applyModeROMWorking();assert.equal(profile().sourceId,r.id);
+  state.overlay=null;
+  applyModeROMWorking();assert.equal(JSON.stringify(profile()),before,'limits apply requires the review dialog');
+  state.overlay={type:'mode-rom-limits',recordId:r.id,map:proposedRomMapFromReport(r)};
+  applyModeROMWorking();assert.equal(profile().sourceId,r.id);
   assert.equal(r.applied,true);
   assert.ok(hasRomMap());
   assert.equal(profile().percent,undefined);

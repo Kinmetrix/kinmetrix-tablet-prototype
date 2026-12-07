@@ -798,7 +798,6 @@ function teamHubDetailHead(activeItem, cardId) {
   const desc = descCopy ? `<p class="settings-pane-desc">${escapeHTML(descCopy)}</p>` : '';
   const crumbs=[{label:'Settings',action:'team-hub-back'}];
   if(assessmentEditor)crumbs.push({label:activeItem.label,action:'assessment-back-chooser'});
-  crumbs.push({label:assessmentEditor?title:activeItem.label});
   return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head pulse-head-compact">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>

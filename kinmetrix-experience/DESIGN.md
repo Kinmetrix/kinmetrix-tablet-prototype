@@ -229,7 +229,7 @@ Settings hub is a **grid of equal cells** (icon, title, status, chevron) that sh
 
 **The Bottom Hairline Rule.** Pulse lists, Roster tables, and any board list: each row’s divider is `border-bottom: 1px solid var(--line)` only. Do not pair that with `tr + tr` / `.row + .row { border-top }` or with `border-collapse: collapse` — those double at rest and the head line vanishes when body rows slide under a sticky header. Sticky column heads own the line (`thead` or `.pulse-operations-sticky` `box-shadow: 0 1px 0 var(--line)`). Do not add a footer `border-top` against the last row.
 
-Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets; the current location is plain text. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail.
+Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets. When the title already names the page (Settings, Help), the trail is ancestors only. When the title is a person, the current location is plain text in the trail (`aria-current="page"`). Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail. Do not style trail links with `:hover`.
 
 ## Elevation & Depth
 
@@ -330,4 +330,4 @@ Custom plot inside the board, under the KPI row. One series for the selected KPI
 
 ### Breadcrumb
 
-A separate 44px row above the page header, using `--background`, `--muted-foreground`, `--foreground`, and a 1px `--border` divider. Use an ordered list in `nav[aria-label="Breadcrumb"]`, small chevron separators, and `aria-current="page"` on the last item. Below the breadcrumb, place identity and linked program context on the left, with New and Continue program on the right. Tabs occupy their own row beneath the identity header. Keep these actions in the same location across Overview, History, Programs, and Profile; do not add a bottom session-action bar.
+A separate 44px row above the page header, using `--background`, `--muted-foreground`, and `--foreground`. Do not put a divider on the trail; trail and title are one chrome band. The identity/title header owns the 1px `--border` line (member tabs keep their own line under the tab row). Use an ordered list in `nav[aria-label="Breadcrumb"]` and small chevron separators. Put `aria-current="page"` on the last item only when that item is the current location and the title is not already that name. Below the breadcrumb, place identity and linked program context on the left, with New and Continue program on the right. Tabs occupy their own row beneath the identity header. Keep these actions in the same location across Overview, History, Programs, and Profile; do not add a bottom session-action bar.

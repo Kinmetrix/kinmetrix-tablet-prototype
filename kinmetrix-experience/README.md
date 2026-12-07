@@ -95,7 +95,7 @@ The mode demonstrations run at **2× illustrative speed** (4.75–6.2 seconds pe
 
 ## Directional setup
 
-Choose a mode from the setup dropdown, then review directions, reps and force. Tap the radial or a direction row to inspect its settings. Isokinetic defaults to **10–33° for rear/rear diagonals** and **5–33° elsewhere**. Start/end tilt can be edited per direction for this session and reset to its source. Valid applied personal degree limits override defaults when available; existing percentage-only profile data does not fabricate degree limits. Changes clear the review check, invalid ranges block Begin, and configured tilt is carried into the simulated session and result record.
+Choose a mode from the setup dropdown, then review directions, reps and force. Tap the radial or a direction row to inspect its settings. Isokinetic defaults to **10–33° for rear/rear diagonals** and **5–33° elsewhere**. Start/end tilt can be edited per direction for this session and reset to its source. Valid applied personal degree limits override defaults when available; existing percentage-only profile data does not fabricate degree limits. Invalid ranges block Begin, and configured tilt is carried into the simulated session and result record.
 
 
 Every mode now has an editable starting tilt: **10° at rear/rear diagonals, 5° elsewhere**. **Isometric** holds (timed or Endurance) keep that tilt during the rep; Isokinetic also exposes its end tilt. Eccentric and ROM keep their existing motion behavior. Edits are separate for each mode and direction and appear in the simulated live session.

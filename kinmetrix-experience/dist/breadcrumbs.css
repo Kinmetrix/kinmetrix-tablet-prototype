@@ -1,9 +1,9 @@
 /* Shared navigation strip: location first, page identity and actions below. */
-.page-breadcrumbs{flex:none;min-height:44px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--background);color:var(--muted-foreground);font-size:.8125rem}
+.page-breadcrumbs{flex:none;min-height:44px;padding:0 20px;border-bottom:0;background:var(--background);color:var(--muted-foreground);font-size:.8125rem}
 .page-breadcrumbs ol{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;list-style:none;margin:0;padding:0;min-height:44px}
 .page-breadcrumbs li{display:flex;align-items:center;gap:4px;min-width:0}
 .breadcrumb-link{display:inline-flex;align-items:center;min-height:44px;max-width:280px;padding:0 8px;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:var(--muted-foreground);font-size:inherit;font-weight:400;text-align:left}
-.breadcrumb-link:hover{background:var(--accent);color:var(--foreground)}
+.breadcrumb-link:active{background:var(--accent);color:var(--foreground)}
 .breadcrumb-current{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--foreground);font-weight:500}
 .breadcrumb-separator{display:flex;align-items:center;color:var(--muted-foreground)}
 .breadcrumb-separator .icon-sm{width:12px;height:12px}
@@ -23,10 +23,8 @@
 .member-chrome-head .member-identity{min-width:0;flex:1}
 .member-chrome-head h1{font-size:28px;font-weight:800;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .session-page>.page-breadcrumbs{padding-left:16px;padding-right:16px}
-.settings-hub-pane>.page-breadcrumbs{margin:0 0 16px;padding:0}
 .settings-hub-pane.team-hub-pane .page-breadcrumbs{margin:0;padding:0 16px 0 8px}
 /* Match .pulse-head-compact .settings-pane-head-text padding-left (16px) — link still has 8px horizontal padding */
 .page-breadcrumbs:has(+ .settings-pane-head.pulse-head-compact){padding-left:8px;padding-right:16px}
-.help-article-sheet>.page-breadcrumbs{margin-bottom:24px;padding:0}
 .rep-review-heading .rep-angle-heading{margin-right:auto}
 @media print{.page-breadcrumbs{display:none!important}}
