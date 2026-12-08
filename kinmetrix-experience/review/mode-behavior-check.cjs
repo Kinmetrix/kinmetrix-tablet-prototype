@@ -146,4 +146,22 @@ directoryUI().roster.compareSelected=['alex','daniel'];
 assert.deepEqual(Array.from(rosterCompareSelection()),['alex']);
 console.log('PASS — mode rendering, finish rules, ROM approval/inheritance, degree export, safety stop and comparison access.');
 console.log(evaluated.join('\\n'));
+state.actor='coach';state.clinicianId='sam';state.personId='alex';
+for(const type of ['rom','strength','isokinetic','eccentric']){
+ beginSetup('assessment',type);
+ startSession();
+ const html=sessionView();
+ assert.doesNotMatch(html,/Guided view/);
+ assert.doesNotMatch(html,/Coach controls/);
+ assert.doesNotMatch(html,/Guided member view/);
+ assert.doesNotMatch(html,/toggle-guided/);
+ assert.doesNotMatch(html,/class="[^"]*\\bguided\\b/);
+ assert.match(html,/Alex/);
+}
+assert.equal('toggle-guided' in actions,false);
+state.actor='member';
+beginSetup('assessment','rom');
+startSession();
+assert.doesNotMatch(sessionView(),/Guided view|Coach controls|Guided member view|toggle-guided/);
+console.log('PASS — live session is one screen; no guided split.');
 `,context);

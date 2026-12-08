@@ -379,7 +379,7 @@ assert.doesNotMatch(settingsPage(),/waiver-signature-card/);
 state.waiverHubTab='signatures';
 assert.match(settingsPage(),/data-action="waiver-hub-tab"/);
 assert.match(settingsPage(),/waiver-signature-card|No signed waivers yet/);
-state.personId='alex';state.result=historyFixture('strength','9 Nov','alex');state.stage='review';state.guided=false;
+state.personId='alex';state.result=historyFixture('strength','9 Nov','alex');state.stage='review';
 assert.match(sessionPlanReportButton(state.result),/Session plan/);
 openSessionPlan();
 assert.equal(state.stage,'session-plan');

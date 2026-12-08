@@ -4,7 +4,7 @@ const handednessOptions=[['','Not recorded'],['right','Right-handed'],['left','L
 const activityOptions=[['','Not recorded'],['low','Low · mostly seated'],['light','Light · occasional activity'],['moderate','Moderate · regular activity'],['high','High · frequent training']];
 const profileFieldNames=['heightCm','bodyWeightKg','handedness','activityLevel','primaryActivity','goals'];
 function memberDetails(){return state.memberDetails[state.personId]||profileExampleDetails[state.personId]||{heightCm:null,bodyWeightKg:null,handedness:'',activityLevel:'',primaryActivity:'',goals:''};}
-function canEditMemberDetails(){return state.actor==='coach'&&!state.guided&&visiblePeople().some(p=>p.id===state.personId);}
+function canEditMemberDetails(){return state.actor==='coach'&&visiblePeople().some(p=>p.id===state.personId);}
 function profileDraftKey(){return `${state.clinicianId}:${state.personId}`;}
 function activeProfileDraft(){return canEditMemberDetails()?state.profileDrafts[profileDraftKey()]:null;}
 function profileValue(value,unit=''){return value===null||value===undefined||value===''?'<span class="profile-unrecorded">Not recorded</span>':`${escapeHTML(value)}${unit?` <small>${unit}</small>`:''}`;}

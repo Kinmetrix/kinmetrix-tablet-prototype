@@ -47,8 +47,7 @@ Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance
 - Overview shows the latest result. History and Programs have their own member tabs. Continue program and New sit in the member header; Profile holds personal details and working settings.
 - Start an assessment or session, review settings, then begin. The mode picker explains each assessment or session option.
 - On **Isometric**, try **Timed** and **Endurance** hold styles in setup. Try **Range of motion** (detected or manual completion) and **Eccentric** as separate modes in the shared flow.
-- Use **Guided view** during a session. Coach takeover asks which clinician is taking over.
-- **Complete session** during live work finishes remaining reps and opens the report. ROM settings stay pending until a coach reviews and applies them.
+- Live work is one screen for the person on the machine and for staff. **Complete session** finishes remaining reps and opens the report. ROM settings stay pending until a coach reviews and applies them.
 - Reports switch between force, stability, and paired symmetry on one large radial. Tap an angle for direction details, then explore its reps. Separate views hold the full direction table, history, and session notes. **Export** groups PDF / Print and CSV, with kg/lb/N and a chart-orientation preview. Email is labeled Coming soon. PDF includes all sections; CSV exports session measurements.
 - Session history has compact radar previews: solid session measure, dotted stability, forward at top. Tap any row to open its report. Matching measures share a scale; incomplete sessions show a placeholder.
 - In a report, **Explore reps** opens angle → compare reps → inspect a rep. Toggle traces, switch angles on the radial, and drag across the chart or use the time slider for exact samples. Isometric examples expose the stable window and all six detail metrics; print and CSV retain those values.
@@ -65,7 +64,7 @@ All people, authentication, permissions, force/movement readings, scoring, and d
 
 ## Verification
 
-Browser checks at **1180 × 820**: core session journey, guided takeover and private exit, first ROM approval state, staff-assigned roster, member isolation, endurance release, and setup acknowledgement. Automated checks: `yarn check` (`check:syntax` includes `dist/nav-icons.js` and other dist scripts; `check:review` runs `review/*.cjs`). Browser simulation does not establish native iPad or hardware readiness.
+Browser checks at **1180 × 820**: core session journey, member private exit, first ROM approval state, staff-assigned roster, member isolation, endurance release, and setup acknowledgement. Automated checks: `yarn check` (`check:syntax` includes `dist/nav-icons.js` and other dist scripts; `check:review` runs `review/*.cjs`). Browser simulation does not establish native iPad or hardware readiness.
 
 
 The New flow starts with Assessment, Session, or Program. **Assessment** modes: Isometric, Isokinetic, Eccentric, and Range of motion. **Session** modes: Isometric, Isokinetic, and Eccentric. **Isometric** sessions and program templates also set **Hold: Timed or Endurance** (not a fourth exercise mode). Programs support a simple repeated-mode plan with session-count progression, saved only in demo memory. The Overview radial retains stability and symmetry information.
