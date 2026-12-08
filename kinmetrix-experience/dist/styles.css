@@ -176,11 +176,12 @@ small{font-size:13px}
 .button.danger{color:var(--destructive);border-color:var(--destructive);background:transparent}
 .button.small-button{min-height:44px;padding:8px 16px;font-size:0.875rem}
 .button.pane-control{
- min-height:32px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border);
+ min-height:32px;height:32px;padding:0 14px;border-radius:0.5rem;border:1px solid var(--border);
  box-shadow:none;font-size:0.8125rem;font-weight:500;line-height:1;white-space:nowrap;
  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 .settings-pane-head-actions .button.pane-control,
+.page-breadcrumbs-actions .button.pane-control,
 .member-header-actions .button.pane-control{margin:0}
 .member-header-actions .button.pane-control{min-height:44px;height:44px;padding:0 16px;font-size:0.875rem}
 .button.pane-control.primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
