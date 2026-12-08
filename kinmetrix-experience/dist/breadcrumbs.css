@@ -9,8 +9,11 @@
 .breadcrumb-separator .icon-sm{width:12px;height:12px}
 .member-chrome>.page-breadcrumbs{padding-left:12px;padding-right:12px}
 .member-chrome-head{grid-template-columns:minmax(0,1fr) auto;min-height:88px;padding:12px 20px;gap:24px;border-bottom:1px solid var(--border)}
-.member-chrome>.member-tabs{flex:none;justify-content:flex-start;gap:28px;margin:0;padding:0 20px;border-top:0;border-bottom:1px solid var(--border)}
-.member-chrome>.member-tabs .member-tab{display:inline-flex;align-items:center;min-height:48px;padding:0}
+.member-tab-row{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none;padding:0 20px;border-bottom:1px solid var(--border)}
+.member-tab-row>.member-tabs{flex:none;justify-content:flex-start;gap:28px;margin:0;padding:0;border:0}
+.member-tab-row .member-tab{display:inline-flex;align-items:center;min-height:48px;padding:0}
+.member-tab-row>.member-program-context{min-width:0;margin:0;margin-left:auto}
+.member-email{margin:4px 0 0;font-size:13px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .member-header-actions{display:flex;align-items:center;gap:8px;flex:none}
 .member-header-actions .button{min-height:44px;white-space:nowrap}
 .member-chrome-who{width:100%;gap:16px}
