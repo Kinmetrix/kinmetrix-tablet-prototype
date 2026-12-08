@@ -213,7 +213,7 @@ Drill-in pages use a slim breadcrumb row above the main identity/title header. A
 
 ## Elevation & Depth
 
-Flat by default. Depth is a **1px border** on cards, popovers, and inputs. The only shadow is a light popover lift (`0 4px 24px oklch(0.145 0 0 / 0.12)`). No iOS material blur, no large modal drop shadows, no gray well behind grouped rows.
+Flat by default. Depth is a **1px border** on cards, popovers, and inputs. The only shadow is a light popover lift (`0 4px 24px oklch(0.145 0 0 / 0.12)`). Modal backdrops use a consistent 6px background blur over the scrim; dialog surfaces stay opaque and sharp. Respect reduced-transparency preferences by retaining the scrim without blur. No large modal drop shadows or gray wells behind grouped rows.
 
 ### Shadow Vocabulary
 

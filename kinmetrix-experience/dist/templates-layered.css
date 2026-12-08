@@ -217,8 +217,7 @@
  min-height:0;background:transparent;padding:0;
 }
 .templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane,
-.templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane,
-.templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane{
+.templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane{
  padding:24px;
  background:transparent;
  border:0;
@@ -243,8 +242,7 @@
  overflow:hidden;
 }
 :root[data-theme="dark"] .templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane,
-:root[data-theme="dark"] .templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane,
-:root[data-theme="dark"] .templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane{
+:root[data-theme="dark"] .templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane{
  background:transparent;
  border:0;
  box-shadow:none;

@@ -1768,7 +1768,7 @@ function pulseBrushRow(model) {
 }
 
 function pulseHead(model) {
-  return `<header class="settings-pane-head team-overview-head pulse-head-compact">
+  return `<header class="settings-pane-head team-overview-head pulse-head-compact pulse-main-head">
     <div class="settings-pane-head-row team-overview-head-row">
       <div class="settings-pane-head-text">
         <h1>Pulse</h1>

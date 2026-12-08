@@ -362,19 +362,6 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .team-hub-detail-head .settings-pane-head-actions{padding-top:0;margin-left:auto}
 .templates-layered-shell main.templates-hub.team-hub-layout>.settings-hub-pane:has(.team-hub-detail-head){
  padding:24px;
- background:transparent;
- border:0;
- border-radius:0;
- box-shadow:none;
- corner-shape:unset;
- height:auto;
- min-height:0;
- max-height:none;
-}
-:root[data-theme="dark"] .templates-layered-shell main.templates-hub.team-hub-layout>.settings-hub-pane:has(.team-hub-detail-head){
- background:transparent;
- border:0;
- box-shadow:none;
 }
 .templates-layered-shell main.templates-hub.team-hub-layout .team-hub-pane>.assessment-workspace{flex:1;min-height:0}
 .templates-layered-shell main.templates-hub.team-hub-layout .team-hub-pane .settings-pane-subtabs{margin-top:0}
@@ -389,7 +376,8 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-scroll-body{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:0;overflow-x:clip;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
 .pulse-board{border:1px solid var(--border);border-radius:var(--pulse-radius,0);background:var(--card);display:flex;flex-direction:column;min-width:0;flex:0 0 auto}
 .pulse-head-compact{margin:0;flex-shrink:0;padding:8px 0}
-.pulse-proto .settings-pane-head h1,.pulse-proto .team-overview-head h1{font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25}
+.pulse-main-head{padding:14px 0 12px}
+.pulse-main-head .settings-pane-head-row{min-height:48px}
 .pulse-stack{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;gap:0}
 .pulse-stack .pulse-activity-chart-card{flex:0 0 auto;min-height:var(--pulse-activity-chart-min-h)}
 .pulse-stack .pulse-activity-chart-card .pulse-activity-chart-body{flex:1 1 auto;min-height:calc(var(--pulse-activity-chart-min-h) - 7.5rem)}
