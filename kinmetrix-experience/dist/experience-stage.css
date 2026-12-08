@@ -286,6 +286,27 @@ html.experience-ipad-viewport .guided .session-content {
   -webkit-overflow-scrolling: touch;
 }
 
+html.experience-ipad-viewport .session-page.stage-setup:has(.isok-setup:not(.isok-setup--team)) .session-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.session-page.stage-setup:has(.isok-setup:not(.isok-setup--team)) {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-page.stage-setup:has(.isok-setup:not(.isok-setup--team)) .session-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
 @media print {
   body.experience-presentation {
     background: var(--surface);

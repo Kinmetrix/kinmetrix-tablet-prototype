@@ -103,9 +103,9 @@ components:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
     rounded: "8px"
-    padding: "0 14px"
-    height: "32px"
-    typography: "{typography.label}"
+    padding: "0 16px"
+    height: "44px"
+    typography: "{typography.body}"
   board:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
@@ -217,7 +217,7 @@ Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sideb
 
 Spacing is a **4px grid**. Padding inside a cell: **8 / 12 / 16**. Section stacks that are **not** a shared-edge board use **24px**. Shared-edge boards use **gap 0**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
-Every staff pane is a **board**, not a Card: no pane padding, no pane radius, no shadow. Title sits in a compact 44px header with a bottom hairline. New template sits top-right on the breadcrumb row. Roster Add stays in the compact title row. Member New and Continue stay in the identity row as 44px pane-controls. Form Save sits after the last field, in the form column (pane-control primary). Unsaved status sits next to that Save. Below the header, one outer hairline; inner regions share 1px edges. Title and table head stick while the board scrolls. Sticky heads keep their divider with `box-shadow: 0 1px 0 var(--line)` (tables: `border-collapse: separate` on the grid; do not rely on collapsed `border-bottom`). List and table **rows use a bottom hairline only** — never sibling `border-top` plus `border-bottom`.
+Every staff pane is a **board**, not a Card: no pane padding, no pane radius, no shadow. Title sits in a compact 44px header with a bottom hairline. Screen actions sit on the trailing side of that title row (`settings-pane-head-actions`): Roster Add member, New template, form Save. Those controls are 44px pane-controls, same as Member New, Continue, and Profile Edit / Save / Cancel / Details. Below the header, one outer hairline; inner regions share 1px edges. Title and table head stick while the board scrolls. Sticky heads keep their divider with `box-shadow: 0 1px 0 var(--line)` (tables: `border-collapse: separate` on the grid; do not rely on collapsed `border-bottom`). List and table **rows use a bottom hairline only** — never sibling `border-top` plus `border-bottom`.
 
 Settings hub is a **grid of equal cells** (icon, title, status, chevron) that share edges. Protocol is **value rows in a board**, not a form of gray chips and not a wrapping Card.
 
@@ -229,7 +229,7 @@ Settings hub is a **grid of equal cells** (icon, title, status, chevron) that sh
 
 **The Bottom Hairline Rule.** Pulse lists, Roster tables, and any board list: each row’s divider is `border-bottom: 1px solid var(--line)` only. Do not pair that with `tr + tr` / `.row + .row { border-top }` or with `border-collapse: collapse` — those double at rest and the head line vanishes when body rows slide under a sticky header. Sticky column heads own the line (`thead` or `.pulse-operations-sticky` `box-shadow: 0 1px 0 var(--line)`). Do not add a footer `border-top` against the last row.
 
-Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets. New template sits on the trailing end of that row. Member New and Continue stay on the identity row, not the trail. Settings drill-ins include the current page as plain text in the trail (`aria-current="page"`). Help stays ancestors only. When the title is a person, the current location is also in the trail. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail. Do not style trail links with `:hover`.
+Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets. New template sits on the title row, not the trail. Member New and Continue stay on the identity row, not the trail. Settings drill-ins include the current page as plain text in the trail (`aria-current="page"`). Help stays ancestors only. When the title is a person, the current location is also in the trail. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail. Do not style trail links with `:hover`.
 
 ## Elevation & Depth
 
@@ -256,11 +256,10 @@ Closed kit. Need a ninth piece? Add it here first, then use it. Map names even i
 
 ### Buttons
 
-- **Shape:** 8px radius on every action button (32px pane-control and 44px primary). Shared-edge cells in a board stay 0 radius.
-- **Pane control (`button.pane-control`):** Inset control on a flat chrome row — not a shared-edge cell. `border-radius: 8px`, 32px tall, 13px label, 14px horizontal padding, 8px gap between siblings. Outline default; ink fill with `.primary`; transparent with `.ghost`. Parent row centers controls vertically in a 44px band. Use in compact pane headers (Roster: Compare, Import, Add person), the breadcrumb row (Sessions and Programs: New template), form Save, and section headings (Profile Edit / Save / Cancel). Member identity actions (New, Continue program) use the same 8px radius at **44px**.
+- **Shape:** 8px radius on every action button (44px pane-control and 44px primary). Shared-edge cells in a board stay 0 radius.
+- **Pane control (`button.pane-control`):** Inset control on a flat chrome row — not a shared-edge cell. `border-radius: 8px`, **44px** tall, 14px label, 16px horizontal padding. Outline default; ink fill with `.primary`; transparent with `.ghost`. Use beside a title: pane headers, member identity (New, Continue), Profile Edit / Save / Cancel / Details. Do not use a shorter chip next to a heading.
 - **Primary:** `--primary` fill, `--primary-foreground` text. Press at 90% opacity. One per obvious action in a group.
-- **Pane header rule:** Every primary (and outline secondary) control in a compact pane header or breadcrumb row uses **pane-control** — never square `.button.primary` alone. Form Save is not a header control. Dialog footers and in-board toolbars keep square 44px buttons unless listed above.
-- **Form commit:** Toggles and radios apply on change. Text-field saves use a **form commit** after the last field (`.form-commit`): pane-control primary, in the form column, scrolling with the fields. Visible always; disabled until dirty, with “Unsaved changes” beside Save when dirty. Do not put form Save in `settings-pane-head-actions` or a sticky board footer. Do not add this row on Pulse, Find, Waiver, Device, Preferences, Staff access, the assessment chooser, or member New.
+- **Pane header rule:** Every primary (and outline secondary) control in a compact pane header uses **pane-control** — never square `.button.primary` alone. Screen actions — including form Save — live in `settings-pane-head-actions` on the trailing side of the title row. Do not disable Save; if it cannot persist, say why on tap. Do not add Save on Pulse, Find, Waiver, Device, Preferences, Staff access, the assessment chooser, or member New. Dialog footers and in-board toolbars keep square 44px buttons unless listed above.
 - **Outline:** transparent fill, `--border` stroke, `--foreground` text. Secondary actions (or use `pane-control` without `.primary`).
 - **Ghost:** no stroke. No hover wash. Back, icon buttons, quiet period text, tertiary actions.
 - **Destructive:** `--destructive` for discard only.
@@ -276,7 +275,7 @@ Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal`
 - **Shadow Strategy:** none at rest
 - **Border:** 1px `--border` on the outer clip; interior rules only between cells
 - **Internal Padding:** 0 on the board. Cells pad themselves (16px typical)
-- **Form commit:** after the last field in the form column (`.form-commit`). Status plus pane-control Save. No sticky footer. Protocol and ROM keep Save at the bottom of the settings column, not under the preview.
+- **Screen action:** 44px pane-control in the compact title row (`settings-pane-head-actions`). Protocol and ROM put Save there with the rest of Settings, not under the preview. No after-field Save row, no sticky footer.
 - **Settings cell:** equal tiles in a hub grid that share edges. Icon, title, status in `--muted-foreground`, chevron. The whole cell is the hit target.
 - **KPI tile:** board cell. Title, value, sparkline. Selected cell uses the Selected Edge. Tapping swaps the chart and list below in place.
 
@@ -315,7 +314,7 @@ Custom plot inside the board, under the KPI row. One series for the selected KPI
 - **Do** use bottom-only hairlines on list/table rows and a sticky-head `box-shadow` divider (Bottom Hairline Rule).
 - **Do** keep radials, mode renders, and live canvases custom inside the board.
 - **Do** keep 44px minimum hit targets on the iPad canvas.
-- **Do** put form Save in the board footer dock and New-family actions in the compact header.
+- **Do** put screen actions (Save, New template, Add) on the trailing side of the compact title row.
 - **Do** use rest, press (`:active`), and selected. This is a tablet station; there is no hover.
 
 ### Don't:

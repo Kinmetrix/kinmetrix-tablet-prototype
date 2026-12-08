@@ -1,5 +1,7 @@
 /* Isokinetic setup: calm form + direction plan. Existing theme tokens remain authoritative. */
 .isok-setup{max-width:1240px;margin:0 auto;padding:8px 8px 0}
+.isok-setup:not(.isok-setup--team){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;padding-bottom:0}
+.isok-setup:not(.isok-setup--team) .setup-heading{flex:none}
 .isok-setup--team .setup-heading{padding-bottom:12px}
 .isok-team-save-note{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:52ch}
 .assessment-workspace--split .isok-setup{max-width:none;padding:0}
@@ -32,6 +34,7 @@
 .isok-setup .setup-heading{padding-bottom:18px;margin-bottom:0}
 .isok-setup .setup-heading h1{font-size:28px}
 .isok-split{display:grid;grid-template-columns:minmax(380px,1.08fr) minmax(280px,.88fr);border-top:1px solid var(--line)}
+.isok-setup:not(.isok-setup--team) .isok-split{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .isok-controls{padding:0 36px 22px 0;min-width:0}
 .isok-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .isok-tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);min-height:55px;padding:0 4px;font-size:16px;font-weight:550}
@@ -98,7 +101,7 @@
 .isok-tilt-fields{display:flex;gap:24px;flex-wrap:wrap}
 .isok-tilt-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .isok-setup .stepper .stepper-value output,.isok-setup .stepper>output.stepper-value{min-width:48px}
-.isok-start{display:flex;gap:24px;align-items:center;border-top:1px solid var(--line);padding:20px 0 12px}
+.isok-start{flex:none;display:flex;gap:24px;align-items:center;border-top:1px solid var(--line);padding:20px 0 12px;background:var(--background);z-index:2}
 .isok-commit{margin-right:auto;display:flex;flex-direction:column;gap:4px;font-size:16px}
 .isok-commit strong{font-weight:600}
 .isok-commit>span{font-size:13px;color:var(--muted)}

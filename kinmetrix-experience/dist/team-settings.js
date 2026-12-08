@@ -1,5 +1,6 @@
 /* Team settings page. Station Settings is a directory page, not a dialog. */
 const TEAM_ONBOARDING_FIELDS = [
+  {id: 'email', label: 'Email', on: true},
   {id: 'height', label: 'Height', on: true},
   {id: 'weight', label: 'Weight', on: true},
   {id: 'dob', label: 'Date of birth', on: false},
@@ -7,16 +8,14 @@ const TEAM_ONBOARDING_FIELDS = [
   {id: 'sport', label: 'Sport', on: true},
   {id: 'position', label: 'Position', on: true},
   {id: 'hand', label: 'Hand', on: false},
-  {id: 'competition', label: 'Competition level', on: false},
-  {id: 'email', label: 'Email', on: true},
-  {id: 'waiver', label: 'Waiver', on: true}
+  {id: 'competition', label: 'Competition level', on: false}
 ];
 const TEAM_WAIVER_POLICIES = [
   {id: 'before-session', label: 'Required before session', description: 'Members must sign and show their signature before assessment or session.'},
   {id: 'off', label: 'Off', description: 'Do not ask for a waiver on this team.'}
 ];
 const SETTINGS_HUB_PANES = [
-  {id: 'onboarding', label: 'User setup', description: 'Fields collected for a new person.'},
+  {id: 'onboarding', label: 'User setup', description: 'Choose which details to collect for new members.'},
   {id: 'waiver', label: 'Waiver', description: 'Policy and on-file signatures for this team.'},
   {id: 'device', label: 'Device', description: 'Connection, calibration, and help for the paired unit.'},
   {id: 'preferences', label: 'Preferences', description: 'Units, theme, and default station entry.'},
@@ -66,6 +65,7 @@ function teamSettings() {
   team.logo ??= defaults.logo;
   team.forceUnit = exportForceUnits[team.forceUnit] ? team.forceUnit : 'kg';
   team.onboarding = {...defaults.onboarding, ...team.onboarding};
+  delete team.onboarding.waiver;
   if (!TEAM_WAIVER_POLICIES.some(item => item.id === team.waiverPolicy)) team.waiverPolicy = defaults.waiverPolicy;
   team.sessionPlan = {...defaults.sessionPlan, ...team.sessionPlan};
   if (!clinicSessionTemplates().some(item => item.id === team.sessionPlan.templateId)) team.sessionPlan.templateId = 'light';
@@ -196,27 +196,6 @@ function teamAssessmentFromSetup(cfg) {
     a.tiltOverrides = {...a.tiltOverrides, [cfg.type]: {...overrides}};
   }
   return a;
-}
-
-function teamAssessmentProtocolDirty() {
-  if (assessmentWorkspaceView() !== 'editor' || assessmentWorkspaceTab() === 'rom') return false;
-  const cfg = state.setup;
-  if (!cfg || cfg.type === 'rom' || state.stage !== 'team-assessment-edit') return false;
-  return JSON.stringify(teamAssessmentFromSetup(cfg)) !== JSON.stringify(normalizeTeamAssessment({...teamAssessmentConfig()}));
-}
-
-function teamRomFromSetup(cfg) {
-  return normalizeTeamRom({
-    positions: cfg.positions,
-    romUpdateExerciseLimits: cfg.romUpdateExerciseLimits
-  });
-}
-
-function teamAssessmentRomDirty() {
-  if (assessmentWorkspaceView() !== 'editor' || assessmentWorkspaceTab() !== 'rom') return false;
-  const cfg = state.setup;
-  if (!cfg || cfg.type !== 'rom' || state.stage !== 'team-assessment-edit') return false;
-  return JSON.stringify(teamRomFromSetup(cfg)) !== JSON.stringify(normalizeTeamRom({...teamRomConfig()}));
 }
 
 function persistTeamAssessmentFromSetup(cfg = state.setup) {
@@ -350,56 +329,10 @@ function assessmentChooserMiniRadial(positions) {
   return `<svg viewBox="0 0 118 118" aria-hidden="true"><circle class="assessment-chooser-orbit" cx="59" cy="59" r="38"/>${spokes}${nodes}</svg>`;
 }
 
-function teamSettingsFormDirty() {
-  const card = teamHubResolveCard();
-  if (card !== 'clinic' && card !== 'station') return false;
-  const team = teamSettings();
-  const name = ($('#team-name')?.value || '').trim().replace(/\s+/g, ' ');
-  return name !== team.name;
-}
-
-function syncTeamSettingsSaveUi() {
-  if (state.actor !== 'coach' || !isTeamHubNav()) return;
-  const card = teamHubResolveCard();
-  if (card !== 'clinic' && card !== 'station') return;
-  const dirty = teamSettingsFormDirty();
-  const area = document.querySelector('.team-settings-save');
-  if (!area) return;
-  const save = area.querySelector('[data-action="save-settings"]');
-  const status = area.querySelector('.save-status');
-  if (status) status.hidden = !dirty;
-  if (save) {
-    save.disabled = !dirty;
-    save.setAttribute('aria-disabled', dirty ? 'false' : 'true');
-  }
-}
-
-function teamSettingsSaveAction() {
-  return `<div class="save-area team-settings-save">
-    <span class="save-status is-dirty" role="status" aria-live="polite" hidden>Unsaved changes</span>
-    ${button('Save', 'save-settings', 'pane-control primary', 'disabled aria-disabled="true"')}
-  </div>`;
-}
-
-function teamAssessmentProtocolSaveAction() {
-  const dirty = assessmentWorkspaceTab() === 'rom' ? teamAssessmentRomDirty() : teamAssessmentProtocolDirty();
-  const status = dirty
-    ? `<span class="save-status is-dirty" id="save-status" role="status" aria-live="polite">Unsaved changes</span>`
-    : '';
-  const saveAttrs = !dirty || !setupIsValid() ? 'disabled aria-disabled="true"' : '';
-  const save = button('Save', 'save-assessment-workspace', 'pane-control primary', saveAttrs);
-  return `<div class="save-area">${status}${save}</div>`;
-}
-
-function formCommit(inner) {
-  if (!inner) return '';
-  return `<div class="form-commit">${inner}</div>`;
-}
-
 function teamHubSaveAction(cardId) {
-  if (cardId === 'clinic' || cardId === 'station') return teamSettingsSaveAction();
+  if (cardId === 'clinic' || cardId === 'station') return button('Save', 'save-settings', 'pane-control primary');
   if (cardId === 'onboarding') return button('Save', 'save-onboarding', 'pane-control primary');
-  if (cardId === 'assessments' && assessmentWorkspaceView() === 'editor') return teamAssessmentProtocolSaveAction();
+  if (cardId === 'assessments' && assessmentWorkspaceView() === 'editor') return button('Save', 'save-assessment-workspace', 'pane-control primary');
   if (cardId === 'sessions' && sessionWorkspaceTab() === 'session-plan') return button('Save', 'save-session-workspace', 'pane-control primary');
   return '';
 }
@@ -534,7 +467,7 @@ function teamAssessmentEditorFormMarkup() {
   const label = rom ? 'Range of motion' : 'Protocol';
   const view = rom ? 'view-rom' : 'view-protocol';
   return `<section class="assessment-workspace assessment-workspace--protocol pager-page ${view} assessment-protocol-form" aria-label="${label}">
-    <div class="settings">${settings}${formCommit(teamAssessmentProtocolSaveAction())}</div>
+    <div class="settings">${settings}</div>
     <section class="preview protocol-preview" id="team-assessment-preview" aria-labelledby="team-assessment-preview-title">${isokineticPreview({title: 'Your session', headingId: 'team-assessment-preview-title', showRangeSummary: false, card: true})}</section>
   </section>`;
 }
@@ -795,6 +728,8 @@ function teamHubDetailHead(activeItem, cardId) {
   const create = createByLibrary[library];
   const showCreate = create && !(library === 'sessions' && (sessionWorkspaceTab() === 'session-plan' || state.sessionTemplateFocusId));
   const createAction = showCreate ? button(icon('plus', 'icon-sm') + ' New template', create.action, 'pane-control primary', `aria-label="${create.ariaLabel}"`) : '';
+  const saveAction = teamHubSaveAction(cardId);
+  const headActions = [createAction, saveAction].filter(Boolean).join('');
   const title = assessmentEditor
     ? (assessmentTab === 'rom' ? 'Range of motion' : 'Protocol')
     : activeItem.label;
@@ -805,9 +740,10 @@ function teamHubDetailHead(activeItem, cardId) {
   const crumbs=[{label:'Settings',action:'team-hub-back'}];
   if(assessmentEditor)crumbs.push({label:activeItem.label,action:'assessment-back-chooser'});
   crumbs.push({label:assessmentEditor?title:activeItem.label});
-  return `${breadcrumbBar(crumbs, createAction)}<header class="settings-pane-head team-hub-detail-head">
+  return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>
+      ${headActions ? `<div class="settings-pane-head-actions team-settings-head-actions">${headActions}</div>` : ''}
     </div>
   </header>`;
 }
@@ -822,9 +758,7 @@ function teamHubDetailBody(cardId) {
     Object.assign(directoryUI().programs, {library: 'programs', tab: directoryUI().programs.tab || 'templates'});
     body = programLibraryBody();
   }
-  if (cardId === 'assessments' && assessmentWorkspaceView() === 'editor') return body;
-  if (cardId === 'sessions' && sessionWorkspaceTab() === 'session-plan') return body;
-  return `${body}${formCommit(teamHubSaveAction(cardId))}`;
+  return body;
 }
 
 function teamHubPage() {
@@ -944,7 +878,6 @@ function teamStationBlocks() {
 function teamOnboardingBody() {
   const team = teamSettings();
   return `<section class="settings-block" aria-label="New user fields">
-      <p class="muted small">First and last name stay required. Other fields can be collected later.</p>
       <ul class="settings-toggle-list">
         ${TEAM_ONBOARDING_FIELDS.map(field => `<li><label class="check-label"><input type="checkbox" name="onboarding-field" value="${field.id}" ${team.onboarding[field.id] ? 'checked' : ''}>${field.label}</label></li>`).join('')}
       </ul>
@@ -993,7 +926,6 @@ function teamFollowUpPlanFieldsMarkup() {
       <select id="plan-template">${clinicSessionTemplates().map(item => `<option value="${item.id}" ${plan.templateId === item.id ? 'selected' : ''}>${item.name} · ${item.detail}</option>`).join('')}</select>
       <p class="directory-footnote">${escapeHTML(sessionPlanLine(plan))} · presets from <strong>Sessions</strong> in Team</p>
     </section>
-    ${formCommit(button('Save', 'save-session-workspace', 'pane-control primary'))}
   </div>`;
 }
 

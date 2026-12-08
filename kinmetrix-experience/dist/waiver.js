@@ -10,9 +10,7 @@ function ensureMemberWaivers() {
 }
 
 function waiverPolicyMandatory() {
-  const team = teamSettings();
-  if (team.waiverPolicy === 'off' || !team.onboarding?.waiver) return false;
-  return team.waiverPolicy === 'before-session';
+  return teamSettings().waiverPolicy === 'before-session';
 }
 
 function memberWaiverRecord(personId) {

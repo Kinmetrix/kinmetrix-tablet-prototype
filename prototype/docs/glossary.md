@@ -50,5 +50,12 @@ Product vocabulary for the Kinmetrix clinic tablet prototype. Use these terms in
 | **Staff** | Person who runs the shared station (sign-in, roster, sessions). _Avoid_: clinician, coach, operator (as the product noun). |
 | **Admin** | **Staff** role that can set who may work with which **Members** and what those staff may do. Casey Patel is an admin in Experience. _Avoid_: clinic admin, team admin. |
 | **Team settings** | Station area for roster, columns, templates, waiver, and device. |
+| **Member ID** | Identifier the **Team** already owns, stored on a **Member**. Optional. Unique on that **Team** when set. The **Team** may change the on-screen label. Used as a walk-up lookup when that **Team** enables it. _Avoid_: clinic ID, membership ID, username, password. |
+| **Sign-in method** | Independent on/off paths for walk-up: name and date of birth (default on), QR (default on), **Member ID** (default off). **Staff start** is always on. _Avoid_: login, account, clinic ID. |
+| **Member station access** | **Team** setting for what a **Member** may open after identity: full member hub, or **session only**. Independent of **sign-in method**. |
+| **Session only** | **Member station access** where the **Member** may run today’s assigned work and start other exercises. Previous sessions, profile, and other hub areas stay behind **Staff**. |
+| **Staff start** | **Staff** PIN, then pick a **Member**. Not a **sign-in method**. Always available for a **Member** with no **Member ID**. |
+| **Team account** | Email and password for the **Team** on a shared station. Staff switch or sign out of this to use another **Team**. |
+| **User account** | Email and password for a person (companion app later). Not the usual path on a shared station. One current customer uses it as the only person on their device. |
 | **Waiver** | Consent step before some member flows. |
 | **Device** | Hardware station (calibration, control, live run). Prototype screens are placeholders. |

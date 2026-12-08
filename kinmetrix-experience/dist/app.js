@@ -261,9 +261,9 @@ function render(){
   const body=document.querySelector('.pulse-scroll-body');
   if(body&&pulseScroll!=null) body.scrollTop=pulseScroll;
  }
- if(typeof syncTeamSettingsSaveUi==='function') syncTeamSettingsSaveUi();
  stationSignInAfterRender();
  startWelcomeClock();
+ if(typeof syncRosterSelectAllControl==='function')syncRosterSelectAllControl();
 }
 function focusFindInput(){
  const input=$('#roster-search');
@@ -305,8 +305,8 @@ const GLOBAL_FIND_DESTINATIONS = [
 const HELP_ARTICLE={
  title:'Search the workspace.',
  paragraphs:[
-  'Search the workspace to find a person in the clinic workspace.',
-  'Matches are listed under the field. Open a person to go to their record.',
+  'Search the workspace to find a member in the clinic workspace.',
+  'Matches are listed under the field. Open a member to go to their record.',
   'This article opens from the Help result when your search matches the title or these words.'
  ]
 };
@@ -536,7 +536,7 @@ const actions={
 };
 seedDemoMemberWaivers();
 document.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;const action=actions[el.dataset.action];if(action)action(el);});
-document.addEventListener('input',event=>{const el=event.target;if(el.id==='roster-search'){state.search=el.value;updatePeopleResults();}else if(el.id==='target-weight'){const value=Number(el.value);state.setup.weight=value;const begin=$('#begin-session-button');if(begin)begin.disabled=!state.deviceReady||!setupIsValid();}else if(el.id==='team-name'&&state.actor==='coach'&&isTeamHubNav()&&['clinic','station'].includes(teamHubResolveCard())&&typeof syncTeamSettingsSaveUi==='function'){syncTeamSettingsSaveUi();}});
+document.addEventListener('input',event=>{const el=event.target;if(el.id==='roster-search'){state.search=el.value;updatePeopleResults();}else if(el.id==='target-weight'){const value=Number(el.value);state.setup.weight=value;const begin=$('#begin-session-button');if(begin)begin.disabled=!state.deviceReady||!setupIsValid();}});
 document.addEventListener('change',event=>{const el=event.target;if(el.name==='waiver-policy'&&state.actor==='coach'&&isTeamHubNav()&&teamHubResolveCard()==='waiver'&&TEAM_WAIVER_POLICIES.some(item=>item.id===el.value)){teamSettings().waiverPolicy=el.value;render();toast('Waiver policy updated.');}else if(typeof applyStaffAccessChange==='function'&&applyStaffAccessChange(el)){return;}else if(el.name==='default-entry'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&['preferences','station'].includes(teamHubResolveCard())&&(el.value==='coach'||el.value==='member')){state.defaultEntry=el.value;render();toast('Default entry updated.');}else if(el.id==='device-ready'){state.deviceReady=el.checked;render();}else if(el.id==='compare-previous'){state.showCompare=el.checked;render();}});
 document.addEventListener('keydown',event=>{if(state.helpArticle&&!state.overlay&&event.key==='Escape'){event.preventDefault();state.helpArticle=false;render();return;}if(event.target.id==='roster-search'&&['ArrowDown','Enter'].includes(event.key)){$('.finder-person-open, .finder-help-open')?.focus();event.preventDefault();return;}const target=event.target.closest('svg [data-action]');if(target&&['Enter',' '].includes(event.key)){event.preventDefault();actions[target.dataset.action]?.(target);return;}if(!state.overlay)return;if(event.key==='Escape'){event.preventDefault();if(state.overlay?.type==='waiver-sign'&&waiverBlocksCurrent()){toast('A signature is required to continue.');return;}if(state.overlay.type==='protocol-positions'&&state.setup.valuePicker){const key=state.setup.valuePicker;state.setup.valuePicker=null;renderSetupControl(setupValueFocus(key));return;}closeModal();return;}if(event.key==='Tab'){const elements=$$('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]',$('#overlay-root')).filter(el=>el.getClientRects().length&&!el.closest('[inert]'));if(!elements.length)return;const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 render();

@@ -24,10 +24,11 @@
         <div class="wire-center">
           <section class="wire-card wire-form-card" style="max-width: 480px; width: 100%" aria-label="New user fields">
           <h2 style="margin: 0 0 0.25rem; text-align: center">New user fields</h2>
-          <p class="enriched-meta" style="text-align: center; margin-bottom: 1rem">
-            First and last name are required when creating a new user. Other fields are optional.
-          </p>
           <ul class="wire-stack" style="list-style: none; padding: 0; margin: 0; gap: 0">
+            <li class="wire-field" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ddd">
+              <label for="pref-email">Email</label>
+              <input id="pref-email" type="checkbox" checked aria-label="Email enabled" />
+            </li>
             <li class="wire-field" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ddd">
               <label for="pref-height">Height</label>
               <input id="pref-height" type="checkbox" checked aria-label="Height enabled" />
@@ -56,17 +57,9 @@
               <label for="pref-hand">Hand</label>
               <input id="pref-hand" type="checkbox" aria-label="Hand enabled" />
             </li>
-            <li class="wire-field" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ddd">
+            <li class="wire-field" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0">
               <label for="pref-competition">Competition level</label>
               <input id="pref-competition" type="checkbox" aria-label="Competition level enabled" />
-            </li>
-            <li class="wire-field" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ddd">
-              <label for="pref-email">Email</label>
-              <input id="pref-email" type="checkbox" checked aria-label="Email enabled" />
-            </li>
-            <li class="wire-field" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0">
-              <label for="pref-waiver">Waiver</label>
-              <input id="pref-waiver" type="checkbox" checked aria-label="Waiver enabled" />
             </li>
           </ul>
         </section>

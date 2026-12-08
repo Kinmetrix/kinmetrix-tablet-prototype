@@ -430,7 +430,7 @@ function sessionTemplateStepsMarkup(templateId) {
     ${backNavButton('Templates', 'session-template-list-back', 'aria-label="Back to session templates"')}
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text"><h2>${escapeHTML(template.name)}</h2><p class="settings-pane-desc">${escapeHTML(template.detail)} · ${steps.length} step${steps.length === 1 ? '' : 's'}</p></div>
-      <div class="settings-pane-head-actions">${button('Edit details', 'edit-session-template-meta', 'small-button', `data-id="${template.id}"`)}${button('Add step', 'add-session-template-step', 'small-button', `data-id="${template.id}"`)}</div>
+      <div class="settings-pane-head-actions">${button('Edit details', 'edit-session-template-meta', 'pane-control', `data-id="${template.id}"`)}${button('Add step', 'add-session-template-step', 'pane-control primary', `data-id="${template.id}"`)}</div>
     </div>
   </header>
   <div class="directory-table-scroll" tabindex="0" role="region" aria-label="Session template steps">

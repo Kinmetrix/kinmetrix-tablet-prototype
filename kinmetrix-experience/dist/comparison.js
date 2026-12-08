@@ -14,6 +14,29 @@ function rosterCompareSelection(){
  const ui=directoryUI().roster,permitted=state.actor==='coach'?visiblePeople():[];
  ui.compareSelected=(ui.compareSelected||[]).filter(id=>permitted.some(p=>p.id===id&&directoryPersonSummary(p).assessment));return ui.compareSelected;
 }
+function rosterSelectAllCandidateIds(rows=rosterModel().rows){
+ const comparable=rows.filter(row=>row.assessment&&!row.assessment.partial&&row.visit.label!=='No activity');
+ if(!comparable.length)return [];
+ const selected=rosterCompareSelection();
+ const selectedRow=comparable.find(row=>selected.includes(row.p.id));
+ const signature=comparisonSignature((selectedRow||comparable[0]).assessment);
+ return comparable.filter(row=>comparisonSignature(row.assessment)===signature).slice(0,4).map(row=>row.p.id);
+}
+function rosterSelectAllCheckbox(rows){
+ const candidates=rosterSelectAllCandidateIds(rows);
+ const selected=rosterCompareSelection();
+ const n=candidates.filter(id=>selected.includes(id)).length;
+ const disabled=!candidates.length;
+ const checked=!disabled&&n===candidates.length;
+ const indeterminate=n>0&&n<candidates.length;
+ const reason=disabled?'No members with activity to compare.':'';
+ return `<label class="comparison-checkbox"${reason?` title="${escapeHTML(reason)}"`:''}><input type="checkbox" id="roster-select-all" aria-label="Select all members with activity"${checked?' checked':''}${disabled?' disabled':''}${indeterminate?' data-indeterminate="true"':''}></label>`;
+}
+function syncRosterSelectAllControl(){
+ const el=$('#roster-select-all');
+ if(!el)return;
+ el.indeterminate=el.dataset.indeterminate==='true';
+}
 function comparisonItems(source){
  if(source==='roster')return rosterCompareSelection().map(id=>{const p=visiblePeople().find(p=>p.id===id);return {r:directoryPersonSummary(p).assessment,label:p.name};});
  const selected=historyCompareUI().selected;return memberHistoryRecords().filter(r=>selected.includes(r.id)).map(r=>({r,label:sessionStamp(r)+' · '+(r.purpose==='assessment'?'Assessment':'Session')}));
@@ -73,7 +96,7 @@ function openComparison(source){
 }
 function comparisonDialog(o){
  const items=comparisonItems(o.source),primary=reportMetric(items[0].r),field=o.metric==='stability'?'stability':primary.field,relative=o.relative&&o.metric==='primary'&&['force','duration'].includes(field),unit=relative?'% of own peak':o.metric==='stability'?'%':primary.unit;
- return `<div class="modal-backdrop"><section class="dialog comparison-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><div><h2 id="dialog-title">${o.source==='roster'?'Compare people':'Compare sessions'}</h2><p>${o.source==='roster'?'Latest Isometric assessment per person':'Selected '+protocols[items[0].r.type].name.toLowerCase()+' sessions'} · ${items[0].r.positions} directions</p></div><button class="icon-button" data-action="close-modal" aria-label="Close comparison">${icon('close')}</button></header><div class="comparison-toolbar"><div class="segmented" role="group" aria-label="Comparison measure">${[['primary',primary.label],['stability','Stability']].map(([key,label])=>`<button data-action="comparison-metric" data-metric="${key}" class="${o.metric===key?'active':''}" aria-pressed="${o.metric===key}">${label}</button>`).join('')}</div>${o.metric==='primary'&&['force','duration'].includes(primary.field)?`<label class="comparison-relative"><input type="checkbox" id="comparison-relative" ${relative?'checked':''}>Relative shape</label>`:''}</div><div class="comparison-layout"><div class="comparison-plot"><p class="comparison-axis-title">${o.metric==='stability'?'Stability':primary.short} · ${unit}</p>${comparisonRadar(items,field,relative,o.angle)}<p class="comparison-hint">${relative?'Each session’s highest direction = 100%.':'All results use the same scale.'} Tap an angle for its values.</p></div><section class="comparison-readings" aria-live="polite"><div class="comparison-readings-heading"><h3>${o.angle===null?'Session averages':o.angle+'° · '+reportDirectionNames[o.angle/45]}</h3>${o.angle===null?'':button('All directions','comparison-reset-angle','ghost small-button')}</div><div class="comparison-table-scroll"><table class="data-table comparison-table"><thead><tr><th scope="col">${o.source==='roster'?'Person':'Session'}</th><th scope="col">${primary.short} · ${primary.unit}</th><th scope="col">Stability</th></tr></thead><tbody>${items.map((item,index)=>{const data=reportData(item.r),values=o.angle===null?data:data.directions.find(d=>d.angle===o.angle);return `<tr><th scope="row"><span class="comparison-series" style="--series-color:${comparisonColors[index]}">${comparisonLineKey(index)}<span>${escapeHTML(item.label)}<small>${o.source==='roster'?escapeHTML(sessionStamp(item.r))+' · ':''}${item.r.reps} reps / direction</small></span></span></th><td>${values[primary.field].toFixed(1)}</td><td>${Math.round(values.stability)}%</td></tr>`;}).join('')}</tbody></table></div><p class="comparison-table-note">${relative?'Readings show original units. ':''}Solid and dashed lines identify the selected results.</p></section></div></section></div>`;
+ return `<div class="modal-backdrop"><section class="dialog comparison-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><div><h2 id="dialog-title">${o.source==='roster'?'Compare members':'Compare sessions'}</h2><p>${o.source==='roster'?'Latest Isometric assessment per member':'Selected '+protocols[items[0].r.type].name.toLowerCase()+' sessions'} · ${items[0].r.positions} directions</p></div><button class="icon-button" data-action="close-modal" aria-label="Close comparison">${icon('close')}</button></header><div class="comparison-toolbar"><div class="segmented" role="group" aria-label="Comparison measure">${[['primary',primary.label],['stability','Stability']].map(([key,label])=>`<button data-action="comparison-metric" data-metric="${key}" class="${o.metric===key?'active':''}" aria-pressed="${o.metric===key}">${label}</button>`).join('')}</div>${o.metric==='primary'&&['force','duration'].includes(primary.field)?`<label class="comparison-relative"><input type="checkbox" id="comparison-relative" ${relative?'checked':''}>Relative shape</label>`:''}</div><div class="comparison-layout"><div class="comparison-plot"><p class="comparison-axis-title">${o.metric==='stability'?'Stability':primary.short} · ${unit}</p>${comparisonRadar(items,field,relative,o.angle)}<p class="comparison-hint">${relative?'Each session’s highest direction = 100%.':'All results use the same scale.'} Tap an angle for its values.</p></div><section class="comparison-readings" aria-live="polite"><div class="comparison-readings-heading"><h3>${o.angle===null?'Session averages':o.angle+'° · '+reportDirectionNames[o.angle/45]}</h3>${o.angle===null?'':button('All directions','comparison-reset-angle','ghost small-button')}</div><div class="comparison-table-scroll"><table class="data-table comparison-table"><thead><tr><th scope="col">${o.source==='roster'?'Person':'Session'}</th><th scope="col">${primary.short} · ${primary.unit}</th><th scope="col">Stability</th></tr></thead><tbody>${items.map((item,index)=>{const data=reportData(item.r),values=o.angle===null?data:data.directions.find(d=>d.angle===o.angle);return `<tr><th scope="row"><span class="comparison-series" style="--series-color:${comparisonColors[index]}">${comparisonLineKey(index)}<span>${escapeHTML(item.label)}<small>${o.source==='roster'?escapeHTML(sessionStamp(item.r))+' · ':''}${item.r.reps} reps / direction</small></span></span></th><td>${values[primary.field].toFixed(1)}</td><td>${Math.round(values.stability)}%</td></tr>`;}).join('')}</tbody></table></div><p class="comparison-table-note">${relative?'Readings show original units. ':''}Solid and dashed lines identify the selected results.</p></section></div></section></div>`;
 }
 function comparisonLineKey(index){return `<svg viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5H28" fill="none" stroke="var(--series-color)" stroke-width="2.5" stroke-dasharray="${comparisonDashes[index]}"/></svg>`;}
 function comparisonRadar(items,field,relative,angle){
@@ -83,7 +106,8 @@ function comparisonRadar(items,field,relative,angle){
 }
 function refreshComparison(source,focusId=null){
  if(source==='roster')refreshRoster();else render();
- if(focusId!==null)$(`input[data-compare-source="${source}"][value="${CSS.escape(focusId)}"]`)?.focus({preventScroll:true});
+ if(focusId==='roster-select-all')$('#roster-select-all')?.focus({preventScroll:true});
+ else if(focusId!==null)$(`input[data-compare-source="${source}"][value="${CSS.escape(focusId)}"]`)?.focus({preventScroll:true});
 }
 const comparisonActions={
  'history-view':el=>{const ui=historyCompareUI();ui.view=['list','grid','trends'].includes(el.dataset.view)?el.dataset.view:'list';render();$(`[data-action="history-view"][data-view="${ui.view}"]`)?.focus({preventScroll:true});},
@@ -96,7 +120,10 @@ const comparisonActions={
 };
 document.addEventListener('change',event=>{
  const el=event.target,source=el.dataset.compareSource;
- if(source==='history'||source==='roster'){
+ if(el.id==='roster-select-all'){
+  directoryUI().roster.compareSelected=el.checked?rosterSelectAllCandidateIds():[];
+  refreshComparison('roster','roster-select-all');
+ }else if(source==='history'||source==='roster'){
   const r=source==='roster'?visiblePeople().filter(()=>state.actor==='coach').map(p=>({p,r:directoryPersonSummary(p).assessment})).find(item=>item.p.id===el.value)?.r:memberHistoryRecords().find(r=>r.id===el.value);
   const reason=el.checked?comparisonSelectionReason(r,source):'',selected=source==='roster'?rosterCompareSelection():historyCompareUI().selected;
   if(el.checked&&!reason&&!selected.includes(el.value))selected.push(el.value);else if(!el.checked){const index=selected.indexOf(el.value);if(index>=0)selected.splice(index,1);}
