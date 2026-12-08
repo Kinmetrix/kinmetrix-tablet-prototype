@@ -37,9 +37,10 @@ function memberWorkspaceView(){
  const body=state.workingRangeOpen&&typeof workingRangeView==='function'?workingRangeView():state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
  const visitLine=state.history.some(h=>h.personId===p.id)?'Last visit Today':p.last?'Last visit '+p.last:'First visit';
  const context=continuing?`<button type="button" class="member-program-context" data-action="member-program-details" data-program-id="${continuing.id}" aria-label="View ${escapeHTML(continuing.name)} program"><span>${escapeHTML(continuing.name)}</span><span class="member-program-next">Next: session ${continuing.completed+1} of ${continuing.total}</span></button>`:`<p class="member-visit-context">${escapeHTML(visitLine)}</p>`;
- const who=`${photoAvatar(p,'large')}<div class="member-identity"><h1 tabindex="-1">${escapeHTML(p.name)}</h1>${context}</div>`;
+ const email=memberDetails().email||profileExampleDetails[p.id]?.email||'';
+ const who=`${photoAvatar(p,'large')}<div class="member-identity"><h1 tabindex="-1">${escapeHTML(p.name)}</h1>${email?`<p class="member-email">${escapeHTML(email)}</p>`:''}</div>`;
  const actions=`<div class="member-header-actions" role="group" aria-label="Session actions">${state.actor==='member'?button(icon('logout','icon-sm')+' Leave','signout','ghost','aria-label="Leave station"'):''}${memberSessionActions(continuing,waiverNext)}</div>`;
- const chrome=`<div class="member-chrome">${memberBreadcrumbs()}<header class="member-chrome-head"><div class="member-chrome-who">${who}</div>${actions}</header>${memberTabNav()}<div class="member-chrome-body">${body}</div></div>`;
+ const chrome=`<div class="member-chrome">${memberBreadcrumbs()}<header class="member-chrome-head"><div class="member-chrome-who">${who}</div>${actions}</header><div class="member-tab-row">${memberTabNav()}${continuing?context:''}</div><div class="member-chrome-body">${body}</div></div>`;
  return typeof boardPaneShell==='function'?boardPaneShell(chrome):chrome;
 }
 
@@ -56,15 +57,7 @@ function overviewDirectionDetails(r){
  const viewer={selected:null,visible:d.reps.map(rep=>rep.number),average:true,target:false,cursor:null,canvasWidth:360,canvasHeight:300,preview:true};
  return `<button type="button" class="overview-rep-chart" data-action="overview-open-reps" aria-label="Open detailed rep charts for ${d.angle} degrees, ${escapeHTML(d.name)}">${repForceChart(r,d,viewer)}</button><div class="overview-rep-heading" aria-live="polite"><div class="overview-rep-title"><h3>${d.angle}° · ${escapeHTML(d.name)}</h3><span class="overview-rep-unit">${r.type==='rom'?'Tilt · °':'Force · kg'}</span></div><p>${d.reps.length} repetitions · Tap chart for details</p>${backNavButton('Summary','overview-clear-direction','id="overview-clear-direction" aria-label="Back to summary"')}</div>`;
 }
-function overviewRadialLegend(r){
- const metric=reportMetric(r),theme=historyRecordThemeKey(r);
- const showStability=r.type!=='rom';
- return `<ul class="chart-legend overview-radial-legend overview-radial-legend--${theme}" aria-hidden="true">
- <li><span class="overview-radial-legend-swatch overview-radial-legend-swatch--force"></span>${metric.short} · ${metric.unit}</li>
- ${showStability?'<li><span class="overview-radial-legend-swatch overview-radial-legend-swatch--stability"></span>Stability · %</li>':''}
- </ul>`;
-}
-function overviewRadialView(r){const index=overviewState(r).direction,lowest=overviewLowestDirection(r);return `${overviewRadialLegend(r)}${reportRadial(r,{overlay:r.type==='rom'?'working':'stability',scaleLabels:true,direction:index??lowest?.index??null,directionAction:'overview-direction',pointCallout:index!==null})}<p class="overview-chart-hint">Tap a direction to see its reps.</p>`;}
+function overviewRadialView(r){const index=overviewState(r).direction,lowest=overviewLowestDirection(r);return `${reportRadial(r,{overlay:r.type==='rom'?'working':'stability',scaleLabels:true,direction:index??lowest?.index??null,directionAction:'overview-direction',pointCallout:index!==null})}<p class="overview-chart-hint">Tap a direction to see its reps.</p>`;}
 // The Overview points at one thing to look at: the direction with the lowest value on the session's main measure.
 // This is a plain lowest-value rule for the prototype, not a clinical judgement.
 function overviewLowestDirection(r){
@@ -145,11 +138,11 @@ function pickerFrame(o,title,intro,body,footer='',compact=false){
 }
 function sessionPickerView(o){
  const name=escapeHTML(person().name);
- if(o.step==='start')return pickerFrame(o,'New',`Choose what to start for ${name}.`,`<div class="new-task-list">${[
+ if(o.step==='start')return pickerFrame(o,'New',`Choose what to start for ${name}.`, `<div class="new-task-list">${[
   ['assessment','Assessment','Measure current ability and compare results over time.','assessment'],
   ['session','Session','Do a single session with your chosen mode and settings.','training'],
   ['program','Program','Continue a plan or create a sequence of sessions.','library']
- ].map(([key,title,copy,symbol])=>`<button class="new-task-row" data-action="choose-session-task" data-task="${key}">${icon(symbol)}<span><strong>${title}</strong><small>${copy}</small></span>${icon('chevron','icon-sm')}</button>`).join('')}</div>`, '', true);
+ ].map(([key,title,copy,symbol])=>`<button class="new-task-row new-task-row--${key}" data-action="choose-session-task" data-task="${key}">${icon(symbol)}<span><strong>${title}</strong><small>${copy}</small></span>${icon('chevron','icon-sm')}</button>`).join('')}</div>`, '', true);
  if(o.step==='programs')return programPickerView(o);
  if(o.step==='create-program')return programCreateView(o);
  const mode=sessionModes[o.mode],isMeasure=o.purpose==='assessment',label=isMeasure?'Assessment':'Session';

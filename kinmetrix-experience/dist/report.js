@@ -116,26 +116,24 @@ function reportRadial(r,{metric='force',overlay='none',direction=0,pair=0,compac
  const polygon=(key,earlier=false)=>data.directions.map(d=>point(d.angle,earlier?previous.directions.find(old=>old.angle===d.angle)[key]:d[key],key==='stability'?100:max).join(',')).join(' ');
  const compare=!!previous,showStability=overlay==='stability'&&metric==='force'&&r.type!=='rom';
  const themeKey=historyRecordThemeKey(r),isOverview=directionAction==='overview-direction';
- const gridScales=isOverview?[.5,1]:[.25,.5,.75,1];
- const scaleSteps=isOverview?[.5,1]:[.25,.5,.75,1];
- const personScale=isOverview?0.65:0.85;
+ const gridScales=[.25,.5,.75,1];
+ const scaleSteps=isOverview?[0,.25,.5,.75,1]:[.25,.5,.75,1];
+ const personScale=0.85;
  const directionNodes=data.directions.map((d,i)=>{
   const [x,y]=point(d.angle,d[field],max),[lx,ly]=point(d.angle,1,1,220,215,174),active=highlighted.includes(d.angle);
-  const hitR=isOverview?22:directionAction==='overview-direction'?30:21;
-  const vertex=isOverview
-   ?(active?`<circle class="radial-vertex" cx="${x}" cy="${y}" r="5"/>`:'')
-   :`<circle class="radial-vertex" cx="${x}" cy="${y}" r="${active?6:4}"/>`;
-  const touch=interactive?`${isOverview?`<circle cx="${x}" cy="${y}" r="18" fill="transparent"/>`:`<circle cx="${x}" cy="${y}" r="${hitR}" fill="transparent"/>`}${showStability&&!isOverview?`<circle cx="${point(d.angle,d.stability,100)[0]}" cy="${point(d.angle,d.stability,100)[1]}" r="${hitR}" fill="transparent"/>`:''}<circle class="radial-hit" cx="${lx}" cy="${ly}" r="${hitR}" fill="transparent"/>`:'';
+  const hitR=isOverview?30:21;
+  const vertex=`<circle class="radial-vertex" cx="${x}" cy="${y}" r="${active?6:4}"/>`;
+  const touch=interactive?`<circle cx="${x}" cy="${y}" r="${hitR}" fill="transparent"/>${showStability?`<circle cx="${point(d.angle,d.stability,100)[0]}" cy="${point(d.angle,d.stability,100)[1]}" r="${hitR}" fill="transparent"/>`:''}<circle class="radial-hit" cx="${lx}" cy="${ly}" r="${hitR}" fill="transparent"/>`:'';
   const angleFill=isOverview?(active?'var(--ink)':'var(--muted)'):'currentColor';
   return `<g ${interactive?`role="button" tabindex="0" data-action="${directionAction}" data-index="${i}" aria-label="${escapeHTML(d.name)}, ${d.angle} degrees, ${(d[field]*factor).toFixed(1)} ${unit}${r.type==='rom'?', working limit '+romSavedMax(d)+' degrees':', stability '+Math.round(d.stability)+' percent'}" aria-pressed="${active}"`:''} class="radial-direction ${active?'selected':''}">${touch}${vertex}<text x="${lx}" y="${ly+5}" text-anchor="middle" class="radial-angle" fill="${angleFill}">${d.angle+'°'}</text></g>`;
  }).join('');
+ const overviewLegend=isOverview&&scaleLabels?`<g class="overview-radial-chart-legend"><line class="overview-radial-legend-force" x1="60" y1="33" x2="78" y2="33" stroke-width="2.2"/><text x="86" y="37" class="radial-scale radial-scale-heading">${primary.short} · ${unit}</text>${showStability?'<line x1="280" y1="33" x2="298" y2="33" stroke="var(--plot-reference)" stroke-width="1.5" stroke-dasharray="2 4"/><text x="306" y="37" class="radial-scale radial-scale-heading">Stability · %</text>':''}</g>`:'';
  const scaleMarkup=scaleLabels?scaleSteps.map(scale=>{
-  const scaleClass=isOverview?'radial-scale-axis':'radial-scale';
-  const forceText=`<text x="${isOverview?188:directionAction==='overview-direction'?195:190}" y="${215-150*scale+(isOverview?10:14)}" text-anchor="end" class="${scaleClass}">${Number((max*scale*factor).toFixed(1))}${isOverview?'':' '+unit}</text>`;
-  const stabilityText=showStability&&!isOverview?`<text x="${directionAction==='overview-direction'?245:250}" y="${215-150*scale+14}" class="radial-scale">${scale*100}${directionAction==='overview-direction'?'':'%'}</text>`:'';
+  const forceText=`<text x="${isOverview?195:190}" y="${215-150*scale+14}" text-anchor="end" class="radial-scale">${Number((max*scale*factor).toFixed(1))}${isOverview?'':' '+unit}</text>`;
+  const stabilityText=showStability?`<text x="${isOverview?245:250}" y="${215-150*scale+14}" class="radial-scale">${scale*100}${isOverview?'':'%'}</text>`:'';
   return forceText+stabilityText;
  }).join(''):'';
- return `<svg class="report-radial report-radial--${themeKey}${isOverview?' report-radial--overview':''} ${compact?'compact':''}" viewBox="${isOverview?'0 0 440 400':'0 0 440 430'}" role="${interactive?'group':'img'}" aria-label="${interactive?'Interactive ':''}${metric==='symmetry'?'force symmetry':field} radial${showStability?' with stability layer':''}${compare?', comparing '+r.date+' with '+prior.date:''}. Person viewed from above, facing forward toward 0 degrees at the ${orientation==='up'?'bottom':'top'}">
+ return `<svg class="report-radial report-radial--${themeKey}${isOverview?' report-radial--overview':''} ${compact?'compact':''}" viewBox="${isOverview?'0 15 440 400':'0 0 440 430'}" role="${interactive?'group':'img'}" aria-label="${interactive?'Interactive ':''}${metric==='symmetry'?'force symmetry':field} radial${showStability?' with stability layer':''}${compare?', comparing '+r.date+' with '+prior.date:''}. Person viewed from above, facing forward toward 0 degrees at the ${orientation==='up'?'bottom':'top'}">
  ${gridScales.map(scale=>`<circle cx="220" cy="215" r="${150*scale}" fill="none" stroke="var(--plot-grid)" stroke-width="1"/>`).join('')}
  ${data.directions.map(d=>{const [x,y]=point(d.angle,1,1);return `<line x1="220" y1="215" x2="${x}" y2="${y}" stroke="var(--plot-grid)" stroke-width="1"/>`;}).join('')}
  ${showStability?`<polygon class="stability-area" points="${polygon('stability')}" fill="var(--plot-reference)" fill-opacity=".12" stroke="var(--plot-reference)" stroke-width="1.5" stroke-dasharray="2 4"/>`:''}
@@ -143,6 +141,7 @@ function reportRadial(r,{metric='force',overlay='none',direction=0,pair=0,compac
  ${compare?`<polygon class="report-previous-polygon" points="${polygon(field,true)}" fill="none" stroke="var(--plot-reference)" stroke-width="2" stroke-dasharray="6 5"/>`:''}
  <polygon class="report-current-polygon" points="${polygon(field)}" stroke-width="2.2"/>
  ${metric==='symmetry'?highlighted.map(angle=>{const d=data.directions.find(x=>x.angle===angle),[x,y]=point(angle,d.force,max);return `<line class="symmetry-highlight-line" x1="220" y1="215" x2="${x}" y2="${y}" stroke-width="3"/>`;}).join(''):''}
+ ${overviewLegend}
  ${scaleMarkup}
  ${directionNodes}
  <g transform="rotate(${offset} 220 215)">${personOrientation(220,215,personScale)}</g>${pointCallout?(()=>{const d=data.directions[direction]||data.directions[0],[x,y]=point(d.angle,d[field],max);return radialValueCallout(d,d[field]*factor,unit,x,y,r.type==='rom'?romSavedMax(d)+'° working limit':isIsometricEndurance(r.sessionSettings||r)?d.force.toFixed(1)+' kg peak force':null);})():''}</svg>`;

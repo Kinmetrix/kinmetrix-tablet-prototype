@@ -361,12 +361,14 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .team-hub-card small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
 .team-hub-path{margin:0 0 4px;font-size:13px;font-weight:500;line-height:1.35;color:var(--muted)}
 .team-hub-path [aria-hidden="true"]{margin:0 3px;opacity:.7}
-.team-hub-detail-head{display:flex;flex-direction:column;gap:0}
-.team-hub-detail-head .settings-pane-desc{max-width:none;font-size:13px;line-height:1.35}
-.team-hub-detail-head .settings-pane-head-text{flex:1;min-width:0;width:auto}
+.team-hub-detail-head{display:flex;flex-direction:column;gap:0;padding:8px 16px 16px}
+.team-hub-detail-head .settings-pane-head-row{align-items:flex-start;margin-bottom:0}
+.team-hub-detail-head .settings-pane-head-text{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;width:auto;padding:0}
+.team-hub-detail-head h1{font-size:22px;font-weight:650;min-height:0}
+.team-hub-detail-head .settings-pane-desc{margin:6px 0 0;max-width:52ch;font-size:13px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:unset}
 .team-hub-detail-head-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;min-height:2.75rem}
 .team-hub-detail-head .back{margin:0;align-self:center}
-.team-hub-detail-head .settings-pane-head-actions{padding-top:0;margin-left:auto}
+.team-hub-detail-head .settings-pane-head-actions{padding-top:2px;margin-left:auto}
 .team-hub-layout .pulse-head-compact h1{font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25;min-height:44px;display:flex;align-items:center;flex-shrink:0}
 .team-hub-layout .pulse-head-compact .settings-pane-head-row{margin-bottom:0;align-items:center;flex-wrap:nowrap;width:100%;gap:12px}
 .team-hub-layout .pulse-head-compact .settings-pane-head-text{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0;padding-right:16px}

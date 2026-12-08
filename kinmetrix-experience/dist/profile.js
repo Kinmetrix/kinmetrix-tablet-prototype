@@ -1,5 +1,5 @@
 /* Member details are synthetic, in-memory data, separate from assessed movement limits. */
-const profileExampleDetails={alex:{heightCm:178,bodyWeightKg:78.4,handedness:'right',activityLevel:'moderate',primaryActivity:'Hiking and strength training',goals:'Build strength and return to regular training.'}};
+const profileExampleDetails={alex:{email:'alex.morgan@example.com',heightCm:178,bodyWeightKg:78.4,handedness:'right',activityLevel:'moderate',primaryActivity:'Hiking and strength training',goals:'Build strength and return to regular training.'}};
 const handednessOptions=[['','Not recorded'],['right','Right-handed'],['left','Left-handed'],['both','Both / ambidextrous']];
 const activityOptions=[['','Not recorded'],['low','Low · mostly seated'],['light','Light · occasional activity'],['moderate','Moderate · regular activity'],['high','High · frequent training']];
 const profileFieldNames=['heightCm','bodyWeightKg','handedness','activityLevel','primaryActivity','goals'];
@@ -43,7 +43,7 @@ function saveMemberDetails(){
  for(const field of profileFieldNames){const value=draft[field];next[field]=['heightCm','bodyWeightKg'].includes(field)?value===''||value===null?null:Number(value):String(value||'').trim();}
  if(['heightCm','bodyWeightKg'].some(key=>next[key]!==null&&(!Number.isFinite(next[key])||next[key]<=0)))return;
  if(!handednessOptions.some(([key])=>key===next.handedness)||!activityOptions.some(([key])=>key===next.activityLevel))return;
- state.memberDetails[state.personId]={...next,updatedAt:new Date().toISOString(),updatedBy:clinician().name};
+ state.memberDetails[state.personId]={...memberDetails(),...next,updatedAt:new Date().toISOString(),updatedBy:clinician().name};
  state.memberPhotos[state.personId]=draft.photo||'';
  delete state.profileDrafts[profileDraftKey()];render();$('[data-action="edit-member-details"]')?.focus({preventScroll:true});toast('Member details saved.');
 }

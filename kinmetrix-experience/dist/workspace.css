@@ -22,7 +22,7 @@
 .overview-empty h2{font-size:26px;font-weight:580;color:var(--ink)}
 .overview-empty p{color:var(--muted);font-size:15px;margin:12px auto 24px;line-height:1.5;max-width:42ch}
 .modal-open{overflow:hidden}
-.session-picker-backdrop{backdrop-filter:none;padding:24px}
+.session-picker-backdrop{padding:24px}
 .session-picker{max-width:1000px;padding:0;border-radius:16px;max-height:calc(100dvh - 48px);overscroll-behavior:contain}
 .session-picker .dialog-header{padding:22px 26px 20px;margin:0;border-bottom:1px solid var(--line);align-items:flex-start}
 .session-picker .dialog-header h2{font-size:25px;font-weight:600}
@@ -97,6 +97,9 @@
 .new-task-row:last-child{border-bottom:0}
 .new-task-row:hover{background:var(--soft)}
 .new-task-row>.icon:first-child{width:28px;height:28px;color:var(--plot);flex-shrink:0}
+.new-task-row--assessment>.icon:first-child{color:var(--km-assessment-accent)}
+.new-task-row--session>.icon:first-child{color:var(--km-session-accent)}
+.new-task-row--program>.icon:first-child{color:var(--km-program-accent)}
 .new-task-row>span{flex:1;min-width:0}
 .new-task-row strong{display:block;font-weight:580;font-size:19px}
 .new-task-row small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:7px;max-width:49ch}

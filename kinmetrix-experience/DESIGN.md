@@ -229,11 +229,11 @@ Settings hub is a **grid of equal cells** (icon, title, status, chevron) that sh
 
 **The Bottom Hairline Rule.** Pulse lists, Roster tables, and any board list: each row’s divider is `border-bottom: 1px solid var(--line)` only. Do not pair that with `tr + tr` / `.row + .row { border-top }` or with `border-collapse: collapse` — those double at rest and the head line vanishes when body rows slide under a sticky header. Sticky column heads own the line (`thead` or `.pulse-operations-sticky` `box-shadow: 0 1px 0 var(--line)`). Do not add a footer `border-top` against the last row.
 
-Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets. When the title already names the page (Settings, Help), the trail is ancestors only. When the title is a person, the current location is plain text in the trail (`aria-current="page"`). Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail. Do not style trail links with `:hover`.
+Drill-in pages use a slim breadcrumb row above the main identity/title header. Ancestors are quiet ghost links with 44px hit targets. Settings drill-ins include the current page as plain text in the trail (`aria-current="page"`). Help stays ancestors only. When the title is a person, the current location is also in the trail. Follow the entry context (Roster, Find, Pulse, or Settings). Member self-service never exposes staff destinations. Live sessions omit the trail. Do not style trail links with `:hover`.
 
 ## Elevation & Depth
 
-Flat. Depth is a **1px border**. The only shadow is a light popover lift (`0 4px 24px oklch(0.145 0 0 / 0.12)`). No iOS material blur, no large modal drop shadows, no gray well behind grouped rows, no card lift.
+Flat. Depth is a **1px border**. The only shadow is a light popover lift (`0 4px 24px oklch(0.145 0 0 / 0.12)`). Modal backdrops use a consistent 6px background blur over the scrim; dialog surfaces stay opaque and sharp. Respect reduced-transparency preferences by retaining the scrim without blur. No large modal drop shadows, gray wells behind grouped rows, or card lift.
 
 ### Shadow Vocabulary
 

@@ -8,13 +8,6 @@
 .overview-latest .overview-radial{grid-area:auto;grid-column:1;grid-row:1;width:100%;max-width:none;justify-self:center}
 .overview-latest .overview-radial .report-radial{display:block;width:100%;height:auto;max-height:440px;max-width:520px;margin:0 auto}
 .overview-latest .overview-radial .radial-angle{font-size:16px}
-.overview-radial-legend{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;font-size:13px;font-weight:550;color:var(--ink)}
-.overview-radial-legend li{display:inline-flex;align-items:center;gap:8px}
-.overview-radial-legend-swatch{display:inline-block;width:20px;height:0;border-top:2.5px solid var(--ink);border-radius:0;flex-shrink:0}
-.overview-radial-legend-swatch--stability{border-top-style:dashed;border-top-color:var(--plot-reference);opacity:.9}
-.overview-radial-legend--assessment .overview-radial-legend-swatch--force{border-top-color:var(--km-assessment-accent)}
-.overview-radial-legend--session .overview-radial-legend-swatch--force{border-top-color:var(--km-session-accent)}
-.overview-radial-legend--program .overview-radial-legend-swatch--force{border-top-color:var(--km-program-accent)}
 .overview-latest .overview-radial .chart-legend{justify-content:flex-start;font-size:13px;gap:18px;margin:4px 0 0}
 .overview-latest .overview-chart-hint{font-size:13px;margin-top:4px}
 .overview-side{grid-column:2;grid-row:1;min-width:0}

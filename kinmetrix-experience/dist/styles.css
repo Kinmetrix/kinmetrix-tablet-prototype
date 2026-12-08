@@ -182,6 +182,7 @@ small{font-size:13px}
 }
 .settings-pane-head-actions .button.pane-control,
 .member-header-actions .button.pane-control{margin:0}
+.member-header-actions .button.pane-control{min-height:44px;height:44px;padding:0 16px;font-size:0.875rem}
 .button.pane-control.primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
 .button.pane-control.ghost{border-color:transparent;background:transparent;color:var(--foreground)}
 .button.pane-control:disabled{opacity:0.45;cursor:not-allowed;pointer-events:none}
@@ -449,7 +450,8 @@ small{font-size:13px}
 .welcome-form .button{margin:7px 0;min-height:54px}
 .welcome-footer{margin-top:35px;padding-top:24px;border-top:1px solid var(--line);text-align:center}
 .welcome-footer p{font-size:12px;color:var(--muted);margin-top:8px}
-.modal-backdrop{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:20;padding:24px;backdrop-filter:blur(3px)}
+.modal-backdrop{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:20;padding:24px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media(prefers-reduced-transparency:reduce){.modal-backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}}
 .dialog{background:var(--surface);width:100%;max-width:480px;border-radius:20px;box-shadow:var(--shadow);max-height:90dvh;overflow:auto;padding:28px}
 .dialog.wide{max-width:590px}
 .dialog-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
