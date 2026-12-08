@@ -57,27 +57,17 @@ for(const type of ['rom',{type:'strength',holdStyle:'endurance'},'eccentric','is
   assert.ok(data.directions.every(d=>d.range>0&&d.range<=45));
   const before=JSON.stringify(profile());
   assert.equal(JSON.stringify(profile()),before,'recording a ROM result must not change working settings');
-  state.overlay={type:'mode-rom-limits',recordId:r.id,percent:80,confirmed:false};
-  applyModeROMWorking();assert.equal(JSON.stringify(profile()),before,'unconfirmed limits must not apply');
-  state.overlay.confirmed=true;applyModeROMWorking();assert.equal(profile().sourceId,r.id);
+  state.overlay=null;
+  applyModeROMWorking();assert.equal(JSON.stringify(profile()),before,'limits apply requires the review dialog');
+  state.overlay={type:'mode-rom-limits',recordId:r.id,map:proposedRomMapFromReport(r)};
+  applyModeROMWorking();assert.equal(profile().sourceId,r.id);
   assert.equal(r.applied,true);
-  for(const d of data.directions){
-   const end=modeWorkingLimit(d,80);
-   assert.equal(profile().tiltLimits.isokinetic[d.angle].end,end);
-   assert.equal(profile().tiltLimits.eccentric[d.angle].start,end);
-   for(const target of ['strength','endurance','isokinetic','eccentric'])assert.ok(validTilt(profile().tiltLimits[target][d.angle],target));
-  }
-  state.setup.type='isokinetic';assert.equal(setupTilt(0).source,'Coach applied');
+  assert.ok(hasRomMap());
+  assert.equal(profile().percent,undefined);
+  state.setup.type='isokinetic';state.setup.rangePercent=50;assert.equal(setupTilt(0).source,'Stored range');
   const csv=modeExportRows(r,{unit:'kg'});
   assert.ok(csv.some(row=>row.includes('Measured maximum (degrees)')));
-  teamSettings().rom.romUpdateExerciseLimits=false;
-  r.applied=false;delete r.appliedPercent;
-  const profileAfter=JSON.stringify(profile());
-  state.overlay={type:'mode-rom-limits',recordId:r.id,percent:80,confirmed:true};
-  applyModeROMWorking();
-  assert.equal(JSON.stringify(profile()),profileAfter,'ROM apply blocked when team tracking-only');
-  assert.ok(modeReportView(r).includes('Tracking only'));
-  teamSettings().rom.romUpdateExerciseLimits=true;
+  assert.ok(modeReportView(r).includes('Saved range replaced'));
  }
  if(setupType==='strength'&&holdStyle==='endurance')assert.ok(data.duration>0);
  if(setupType==='eccentric')assert.ok(data.directions.every(d=>d.reps.every(rep=>rep.startTilt>rep.endTilt)));
@@ -150,8 +140,8 @@ console.log('PASS — assessment and program sessions honor chosen mode with spl
 state.setup={type:'eccentric',weight:12,challenge:3,eccCap:5,eccSpeed:'slow',reps:1};
 const stopped={armed:true,force:6,below:0,progress:.25,tiltNow:26};
 assert.match(liveEndReason(stopped),/force cap/);
-// A clinician cannot compare an inaccessible roster identity.
-state.actor='coach';state.clinicianId='sam';state.rosterPolicy='assigned';
+// A staff member cannot compare a member they were not given.
+state.actor='coach';state.clinicianId='sam';
 directoryUI().roster.compareSelected=['alex','daniel'];
 assert.deepEqual(Array.from(rosterCompareSelection()),['alex']);
 console.log('PASS — mode rendering, finish rules, ROM approval/inheritance, degree export, safety stop and comparison access.');

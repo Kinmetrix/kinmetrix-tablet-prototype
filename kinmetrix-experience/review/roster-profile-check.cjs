@@ -7,6 +7,8 @@ state.actor='coach';state.clinicianId='sam';state.nav='roster';state.personId=nu
 const roster=rosterPage();
 assert.doesNotMatch(roster,/open-roster-profile/);
 assert.doesNotMatch(roster,/roster-profile-cell/);
+assert.doesNotMatch(roster,/preview-profile-photo/);
+assert.match(roster,/class="roster-person-avatar"[^>]*data-action="open-roster-person" data-id="alex"/);
 assert.match(roster,/data-action="open-roster-program"/);
 assert.match(roster,/roster-program-cell/);
 assert.match(roster,/data-action="open-roster-activity" data-id="alex"/);

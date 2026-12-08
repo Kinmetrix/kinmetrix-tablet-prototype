@@ -1,0 +1,340 @@
+/* Personal working range — three pane layouts (prototype only). Touch-first. */
+.wr-compare-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.prototype-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  background: var(--surface);
+}
+
+.prototype-bar span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.prototype-bar-actions,
+.wr-compare-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.prototype-bar-actions a,
+.prototype-bar-actions button,
+.wr-compare-actions a,
+.wr-compare-actions button {
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.wr-compare-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wr-compare-header h1 {
+  font-size: 24px;
+  margin: 0 0 6px;
+}
+
+.wr-compare-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 62ch;
+  line-height: 1.45;
+}
+
+.wr-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.wr-compare-panel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 16px 18px 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.wr-compare-panel-head h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.wr-compare-panel-head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 58ch;
+  line-height: 1.45;
+}
+
+.wr-compare-frame {
+  border: 1px dashed var(--line);
+  background: var(--page);
+  padding: 10px;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.wr-compare-frame .member-chrome-body {
+  padding: 0;
+  min-height: 440px;
+}
+
+.wr-cue-bootstrap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wr-static-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  height: 100%;
+  background: var(--background);
+}
+
+.wr-static-cue img {
+  width: min(100%, 220px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.wr-compare-breadcrumb {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  border-bottom: 1px solid var(--border);
+}
+
+.wr-compare-breadcrumb strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Direction 2 — left rail scan */
+.wr-d2-board {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-rows: auto minmax(160px, 1fr) auto;
+  min-height: 420px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.wr-d2-rail {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+
+.wr-d2-rail button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wr-d2-rail button:last-child {
+  border-bottom: 0;
+}
+
+.wr-d2-rail button[aria-pressed='true'] {
+  font-weight: 600;
+  box-shadow: inset -2px 0 0 color-mix(in srgb, var(--foreground) 55%, var(--background));
+}
+
+.wr-d2-rail b {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-d2-rail small {
+  font-size: 0.625rem;
+  color: var(--muted-foreground);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.wr-d2-rail button[aria-pressed='true'] small {
+  color: var(--foreground);
+}
+
+.wr-d2-stats {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wr-d2-kicker {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.wr-d2-cue-wrap {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.wr-d2-copy {
+  padding: 12px 16px;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+
+.wr-d2-gauge {
+  grid-column: 2;
+  grid-row: 3;
+  padding: 8px 16px 12px;
+}
+
+.wr-d2-gauge svg {
+  max-height: 200px;
+}
+
+/* Direction 3 — evidence band */
+.wr-d3-board {
+  border: 1px solid var(--border);
+  background: var(--background);
+  min-height: 420px;
+}
+
+.wr-d3-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+
+.wr-d3-strip button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wr-d3-strip button:last-child {
+  border-right: 0;
+}
+
+.wr-d3-strip button[aria-pressed='true'] {
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--foreground) 55%, var(--background));
+}
+
+.wr-d3-strip b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-d3-strip small {
+  font-size: 0.625rem;
+  color: var(--muted-foreground);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.wr-d3-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 200px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wr-d3-cue {
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.wr-d3-side {
+  padding: 12px 16px;
+  min-width: 0;
+}
+
+.wr-d3-gauge {
+  padding: 8px 16px 12px;
+}
+
+.wr-d3-gauge svg {
+  max-height: 196px;
+}
+
+.wr-d2-rail button:active,
+.wr-d3-strip button:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-d2-rail button:active,
+  .wr-d3-strip button:active {
+    transform: none;
+  }
+}

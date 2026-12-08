@@ -11,7 +11,6 @@ const PULSE_REPORTING_END = Date.UTC(2026, 10, 13, 23, 59, 59, 999);
 const PULSE_PERIOD_DAY_COUNT = {'last-1w': 7, 'last-1m': 30, 'last-3m': 90};
 const PULSE_LEGACY_PERIOD = {'last-7': 'last-1w', 'last-30': 'last-1m', 'last-90': 'last-3m'};
 const PULSE_DAY_MS = 86_400_000;
-let pulseBrushDrag = null;
 const PULSE_ACTIVITY_FILTERS = {
   all: 'All',
   split: 'By type',
@@ -34,8 +33,10 @@ function teamOverviewUI() {
   if (PULSE_LEGACY_PERIOD[ui.period]) ui.period = PULSE_LEGACY_PERIOD[ui.period];
   if (!TEAM_OVERVIEW_PERIODS[ui.period] && ui.period !== 'custom') ui.period = 'last-1m';
   if (!PULSE_ACTIVITY_FILTERS[ui.activityFilter]) ui.activityFilter = 'all';
-  if (ui.pulseScreen === 'members') {
-    if (!PULSE_MEMBERS_SORTS[ui.activitySort]) ui.activitySort = 'newest';
+  if (ui.pulseScreen === 'members' || ui.pulseScreen === 'membersSeen') {
+    if (!PULSE_MEMBERS_SORTS[ui.activitySort]) {
+      ui.activitySort = ui.pulseScreen === 'membersSeen' ? 'active' : 'newest';
+    }
   } else if (!PULSE_ACTIVITY_SORTS[ui.activitySort]) {
     ui.activitySort = 'newest';
   }
@@ -58,7 +59,7 @@ function teamOverviewUI() {
   return ui;
 }
 
-const PULSE_KPI_SCREENS = {totalActivity: 'activity', membersTotal: 'members', medianForceChange: 'medianForce'};
+const PULSE_KPI_SCREENS = {totalActivity: 'activity', membersTotal: 'members', membersActive: 'membersSeen', medianForceChange: 'medianForce'};
 function pulseKpiScreenForId(id) {
   return PULSE_KPI_SCREENS[id] || null;
 }
@@ -125,15 +126,21 @@ function pulseMedianValue(values) {
 function pulseCompareRangePhrase(ui, window) {
   const period = typeof ui === 'string' ? ui : ui?.period;
   if (period === 'today') return 'yesterday';
+  if (period === 'last-1w') return 'last week';
+  if (period === 'last-1m') return 'last month';
+  if (period === 'last-3m') return 'last 3 months';
   const days = window?.days ?? PULSE_PERIOD_DAY_COUNT[period] ?? 30;
   if (days === 1) return 'yesterday';
-  return `last ${days} days`;
+  if (days === 7) return 'last week';
+  if (days === 30) return 'last month';
+  if (days === 90) return 'last 3 months';
+  return `previous ${days} days`;
 }
 
 function teamKpiDeltaForce(current, previous, options) {
   if (options?.comparePrior === false) return 'All time';
-  if (current == null && previous == null) return 'No paired visits';
-  if (current == null) return 'No paired visits';
+  if (current == null && previous == null) return 'No paired activity';
+  if (current == null) return 'No paired activity';
   if (previous == null) return 'No prior data';
   const vs = options?.vsLabel || 'prior';
   const diff = current - previous;
@@ -176,9 +183,9 @@ function pulsePerformanceCounts(rows) {
 
 function pulsePerformanceTrend(current, prior, comparePrior) {
   if (!comparePrior) return null;
-  if (!current.total && !prior.total) return {label: 'No comparable visits', class: '', dir: 'flat'};
+  if (!current.total && !prior.total) return {label: 'No comparable activity', class: '', dir: 'flat'};
   if (!prior.total) return {label: 'No prior data', class: '', dir: 'flat'};
-  if (!current.total) return {label: 'No visits this period', class: '', dir: 'flat'};
+  if (!current.total) return {label: 'No activity this period', class: '', dir: 'flat'};
   const curShare = current.up / current.total;
   const priShare = prior.up / prior.total;
   const diffPp = (curShare - priShare) * 100;
@@ -350,9 +357,10 @@ function pulseActivityChartBucketPopover(ui, window) {
 }
 
 const PULSE_CHART_SEGMENTS = {
-  activity: [{id: 'visits', label: 'Visits'}],
+  activity: [{id: 'visits', label: 'Activity'}],
   activitySplit: [{id: 'session', label: 'Sessions'}, {id: 'assessment', label: 'Assessments'}],
   members: [{id: 'existing', label: 'Members'}, {id: 'joined', label: 'Joined'}],
+  membersSeen: [{id: 'seen', label: 'Members'}],
   strength: [{id: 'up', label: 'Up'}, {id: 'flat', label: 'Flat'}, {id: 'down', label: 'Down'}]
 };
 
@@ -419,8 +427,8 @@ function pulseChartCard(model, {title, series, segments}) {
     </div>`;
   }).join('');
   const bucketControl = `<div class="pulse-activity-filter-anchor">
-    <button type="button" class="pulse-activity-bar-button pulse-activity-chart-bucket-button" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(PULSE_CHART_BUCKETS[mode])}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>
-      <span class="muted">Group by</span> ${escapeHTML(PULSE_CHART_BUCKETS[mode])}
+    <button type="button" class="pulse-activity-bar-button pulse-activity-chart-bucket-button${mode !== pulseDefaultChartBucket(window) ? ' is-active' : ''}" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(PULSE_CHART_BUCKETS[mode])}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>
+      ${icon('calendar', 'icon-sm')} ${escapeHTML(PULSE_CHART_BUCKETS[mode])}
     </button>
     ${pulseActivityChartBucketPopover(ui, window)}
   </div>`;
@@ -446,7 +454,6 @@ function pulseChartCard(model, {title, series, segments}) {
       </div>
     </div>
     <footer class="pulse-activity-chart-foot">${legend}</footer>
-    ${pulseBrushRow(model)}
   </section>`;
 }
 
@@ -512,11 +519,61 @@ pulseActivityChartBindTooltip();
 
 let pulseHeadScrollHooked = false;
 
+function pulseTableDockScrollTop(body, head, sticky) {
+  const headBottom = head.getBoundingClientRect().bottom;
+  const stickyTop = sticky.getBoundingClientRect().top;
+  return body.scrollTop + (stickyTop - headBottom);
+}
+
+function pulseTableIsDocked(body, head, sticky) {
+  const dock = pulseTableDockScrollTop(body, head, sticky);
+  if (body.scrollTop >= dock - 2) return true;
+  return Math.abs(sticky.getBoundingClientRect().top - head.getBoundingClientRect().bottom) <= 2;
+}
+
+function pulseTableJumpReachable(body, head, sticky) {
+  const max = body.scrollHeight - body.clientHeight;
+  if (max <= 0) return false;
+  if (pulseTableIsDocked(body, head, sticky)) return true;
+  return pulseTableDockScrollTop(body, head, sticky) <= max + 2;
+}
+
+function pulseJumpTableSync() {
+  const btn = document.querySelector('[data-action="pulse-jump-table"]');
+  if (!btn) return;
+  const body = document.querySelector('.pulse-scroll-body');
+  const head = document.querySelector('.pulse-proto .team-overview-head');
+  const sticky = document.querySelector('.pulse-operations-sticky');
+  if (!body || !head || !sticky) {
+    btn.hidden = true;
+    return;
+  }
+  const reachable = pulseTableJumpReachable(body, head, sticky);
+  btn.hidden = !reachable;
+  if (!reachable) return;
+  const docked = pulseTableIsDocked(body, head, sticky);
+  btn.classList.toggle('is-docked', docked);
+  btn.setAttribute('aria-pressed', docked ? 'true' : 'false');
+  const chartTitle = head.querySelector('.pulse-head-chart-title')?.textContent?.trim() || 'activity chart';
+  btn.setAttribute('aria-label', docked ? `Show ${chartTitle}` : 'Show activity list');
+}
+
 function pulseHeadScrollSync() {
   const body = document.querySelector('.pulse-scroll-body');
   const head = document.querySelector('.pulse-proto .team-overview-head');
   if (!head) return;
   head.classList.toggle('is-scrolled', !!body && body.scrollTop > 0);
+  if (!body) return;
+  const chartTitle = document.querySelector('.pulse-activity-chart-title');
+  const context = head.querySelector('.pulse-head-chart-title');
+  if (context) {
+    const past = !!chartTitle && chartTitle.getBoundingClientRect().bottom <= head.getBoundingClientRect().bottom;
+    context.hidden = !past;
+    head.classList.toggle('is-chart-past', past);
+  }
+  body.style.setProperty('--pulse-table-sticky-top', `${head.offsetHeight}px`);
+  body.style.setProperty('--pulse-table-min-h', `${Math.max(0, body.clientHeight - head.offsetHeight)}px`);
+  pulseJumpTableSync();
 }
 
 function pulseHeadScrollAfterRender() {
@@ -525,11 +582,12 @@ function pulseHeadScrollAfterRender() {
     document.addEventListener('scroll', event => {
       if (event.target?.classList?.contains('pulse-scroll-body')) pulseHeadScrollSync();
     }, true);
+    window.addEventListener('resize', pulseHeadScrollSync);
   }
   pulseHeadScrollSync();
 }
 
-const PULSE_KPI_MINI_CHART = {width: 116, height: 64, padX: 4, padY: 6, plotW: 108, plotH: 52};
+const PULSE_KPI_MINI_CHART = {width: 240, height: 56, padX: 3, padY: 6, plotW: 234, plotH: 44};
 
 function pulseMemberJoinedAtMap(roster) {
   return new Map(
@@ -601,19 +659,43 @@ function pulseKpiMembersStepValues(roster, window, mode) {
   return pulseMembersChartSeries(roster, window, mode).buckets.map(bucket => bucket.total);
 }
 
+function pulseMembersSeenChartSeries(rows, window, mode) {
+  const keys = pulseChartBucketKeys(window, mode);
+  const map = new Map(keys.map(key => [key, new Set()]));
+  for (const row of rows) {
+    if (row.at < window.start || row.at > window.end) continue;
+    if (!pulseIsVisitRow(row)) continue;
+    const set = map.get(pulseChartBucketStart(row.at, mode));
+    if (set) set.add(row.memberId);
+  }
+  const buckets = keys.map(key => {
+    const seen = map.get(key).size;
+    return {key, seen, total: seen};
+  });
+  return {buckets, maxTotal: Math.max(1, ...buckets.map(bucket => bucket.total)), mode};
+}
+
 function pulseKpiActivityLineValues(activityAll, window, mode) {
   return pulseActivityChartSeries(activityAll, window, mode).buckets.map(bucket => bucket.total);
 }
 
+function pulseKpiMembersSeenLineValues(activityAll, window, mode) {
+  return pulseMembersSeenChartSeries(activityAll, window, mode).buckets.map(bucket => bucket.seen);
+}
+
 function pulseKpiStrengthLineValues(activityAll, window, mode) {
   return pulseStrengthChartSeries(activityAll, window, mode).buckets
-    .filter(bucket => bucket.deltas.length)
-    .map(bucket => pulseMedianValue(bucket.deltas));
+    .map(bucket => (bucket.deltas.length ? pulseMedianValue(bucket.deltas) : 0));
+}
+
+function pulseKpiMiniChartFinite(values) {
+  return values.filter(value => Number.isFinite(value));
 }
 
 function pulseKpiMiniChartScale(values, {step = false} = {}) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const finite = pulseKpiMiniChartFinite(values);
+  const min = Math.min(...finite);
+  const max = Math.max(...finite);
   const span = max - min;
   if (step) {
     const pad = span === 0 ? Math.max(1, Math.ceil(max * 0.08)) : Math.max(1, Math.ceil(span * 0.15));
@@ -638,50 +720,57 @@ function pulseKpiMiniChartCoords(values, scale) {
   const count = values.length;
   if (!count) return [];
   const spanX = count > 1 ? plotW / (count - 1) : 0;
-  return values.map((value, index) => ({
-    x: padX + (count > 1 ? spanX * index : plotW / 2),
-    y: padY + plotH - ((value - scale.floor) / range) * plotH
-  }));
+  return values.map((value, index) => {
+    if (!Number.isFinite(value)) return null;
+    return {
+      x: padX + (count > 1 ? spanX * index : plotW / 2),
+      y: padY + plotH - ((value - scale.floor) / range) * plotH
+    };
+  });
 }
 
 function pulseKpiMiniLinePath(coords) {
-  if (!coords.length) return '';
-  if (coords.length === 1) {
-    const point = coords[0];
-    const x2 = point.x + Math.min(8, PULSE_KPI_MINI_CHART.plotW / 2);
-    return `M ${point.x.toFixed(2)} ${point.y.toFixed(2)} L ${x2.toFixed(2)} ${point.y.toFixed(2)}`;
-  }
-  return coords.map((point, index) => `${index ? 'L' : 'M'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
+  const points = coords.filter(Boolean);
+  if (points.length < 2) return '';
+  return points.map((point, index) => `${index ? 'L' : 'M'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
 }
 
 function pulseKpiMiniStepPath(coords) {
-  if (!coords.length) return '';
-  let path = `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
-  for (let index = 1; index < coords.length; index++) {
-    path += ` H ${coords[index].x.toFixed(2)} V ${coords[index].y.toFixed(2)}`;
+  const points = coords.filter(Boolean);
+  if (!points.length) return '';
+  let path = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+  for (let index = 1; index < points.length; index++) {
+    path += ` H ${points[index].x.toFixed(2)} V ${points[index].y.toFixed(2)}`;
   }
   return path;
 }
 
-function pulseKpiMiniChartMarkup(values, {step = false} = {}) {
-  if (!values?.length) return '';
+function pulseKpiMiniChartMarkup(values, {step = false, chartId = 'pulse-kpi'} = {}) {
+  if (!values || pulseKpiMiniChartFinite(values).length < 2) return '';
   const scale = pulseKpiMiniChartScale(values, {step});
   const coords = pulseKpiMiniChartCoords(values, scale);
-  const {padY, plotH} = PULSE_KPI_MINI_CHART;
-  const baseline = scale.floor < 0 ? padY + plotH * scale.ceil / (scale.ceil - scale.floor) : padY + plotH;
   const path = step ? pulseKpiMiniStepPath(coords) : pulseKpiMiniLinePath(coords);
+  if (!path) return '';
   const kind = step ? 'step' : 'line';
-  const x1 = PULSE_KPI_MINI_CHART.padX;
-  const x2 = x1 + PULSE_KPI_MINI_CHART.plotW;
-  const last = coords[coords.length - 1];
-  const endX = !step && coords.length === 1
-    ? last.x + Math.min(8, PULSE_KPI_MINI_CHART.plotW / 2)
-    : last.x;
+  const last = [...coords].reverse().find(Boolean);
+  const endX = last.x;
   const {width, height} = PULSE_KPI_MINI_CHART;
-  return `<svg class="pulse-kpi-mini-chart pulse-kpi-mini-chart--${kind}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">
-    <line class="pulse-kpi-mini-chart-base" x1="${x1}" y1="${baseline}" x2="${x2}" y2="${baseline}"/>
-    <path class="pulse-kpi-mini-chart-path" d="${path}" fill="none"/>
-    <circle class="pulse-kpi-mini-chart-end" cx="${endX.toFixed(2)}" cy="${last.y.toFixed(2)}" r="2.5"/>
+  const id = escapeHTML(chartId);
+  const strokeId = `${id}-stroke`;
+  const shadowId = `${id}-shadow`;
+  return `<svg class="pulse-kpi-mini-chart pulse-kpi-mini-chart--${kind}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${strokeId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${width}" y2="0">
+        <stop offset="0%" stop-color="var(--kpi-tone, var(--plot))" stop-opacity=".18"/>
+        <stop offset="55%" stop-color="var(--kpi-tone, var(--plot))" stop-opacity=".7"/>
+        <stop offset="100%" stop-color="var(--kpi-tone, var(--plot))" stop-opacity="1"/>
+      </linearGradient>
+      <filter id="${shadowId}" x="-20%" y="-40%" width="140%" height="200%" color-interpolation-filters="sRGB">
+        <feDropShadow dx="0" dy="1.5" stdDeviation="1.25" flood-color="var(--kpi-tone, var(--plot))" flood-opacity=".32"/>
+      </filter>
+    </defs>
+    <path class="pulse-kpi-mini-chart-path" d="${path}" fill="none" stroke="url(#${strokeId})" filter="url(#${shadowId})"/>
+    <circle class="pulse-kpi-mini-chart-end" cx="${endX.toFixed(2)}" cy="${last.y.toFixed(2)}" r="3.25" filter="url(#${shadowId})"/>
   </svg>`;
 }
 
@@ -882,19 +971,6 @@ function pulsePeriodWindow(ui) {
   return pulseWindowFromRange(ui.rangeStart, ui.rangeEnd);
 }
 
-function pulseBrushDomain(roster) {
-  return pulseActivityExtent(roster || (typeof visiblePeople === 'function' ? visiblePeople() : []));
-}
-
-function pulseBrushDomainEndMs(domain) {
-  return domain.endDay + PULSE_DAY_MS - 1;
-}
-
-function pulseDayIndex(at, domainStart, domainDays) {
-  const days = domainDays ?? pulseBrushDomain().days;
-  return Math.max(0, Math.min(days - 1, Math.round((pulseMidnight(at) - domainStart) / PULSE_DAY_MS)));
-}
-
 function recordCompletedAt(record) {
   if (Number.isFinite(record.completedAt)) return record.completedAt;
   const day = parseInt(String(record.date).trim(), 10);
@@ -932,7 +1008,7 @@ function teamKpiDelta(current, previous, options) {
   const vs = options?.vsLabel || 'prior';
   if (previous === 0 && current === 0) return 'No sessions in either period';
   if (previous === 0) return `${current} this period · none prior`;
-  if (current === previous) return `Unchanged vs ${vs}`;
+  if (current === previous) return `Flat vs ${vs}`;
   const diff = current - previous;
   const sign = diff > 0 ? '+' : '';
   return `${sign}${diff} vs ${vs}`;
@@ -990,7 +1066,7 @@ function teamActivityMeta(record, memberRecords) {
   if (programName && programTotal && sessionNum === programTotal) {
     return {
       purpose: 'session',
-      badge: {label: 'Program complete', tone: 'notable'},
+      badge: {label: 'Program complete', tone: 'program'},
       kindLabel: `Completed “${programName}”`
     };
   }
@@ -1014,7 +1090,7 @@ function teamActivityMeta(record, memberRecords) {
   if (programName && sessionNum) {
     return {
       purpose: 'session',
-      badge: {label: 'Session', tone: 'session'},
+      badge: {label: 'Session', tone: 'program'},
       kindLabel: `${programName} · session ${sessionNum}`
     };
   }
@@ -1298,7 +1374,7 @@ function pulseLifecycleEventCatalog(roster) {
         programId: plan.id,
         programName: plan.name,
         at,
-        actorId: member.assigned
+        actorId: memberStaffIds(member)[0] || null
       });
     }
   }
@@ -1340,7 +1416,7 @@ function pulseLifecycleRows(roster, start, end) {
   const rows = [];
   for (const event of pulseLifecycleEventCatalog(roster)) {
     if (event.at < start || event.at > end) continue;
-    const member = roster.find(person => person.id === event.memberId) || people.find(person => person.id === event.memberId);
+    const member = roster.find(person => person.id === event.memberId);
     if (!member) continue;
     const meta = pulseLifecycleMeta(event);
     if (!meta) continue;
@@ -1385,16 +1461,6 @@ function pulseRowsInWindow(roster, start, end) {
   return [...rows, ...pulseLifecycleRows(roster, start, end)];
 }
 
-function pulseBrushSeries(roster) {
-  const domain = pulseBrushDomain(roster);
-  const rows = pulseRowsInWindow(roster, domain.start, pulseBrushDomainEndMs(domain)).filter(pulseIsVisitRow);
-  const counts = Array(domain.days).fill(0);
-  for (const row of rows) {
-    counts[pulseDayIndex(row.at, domain.start)]++;
-  }
-  return {domain, counts, max: Math.max(1, ...counts)};
-}
-
 function pulseTeamMembers(roster, end) {
   const joinedAt = new Map(
     pulseLifecycleEventCatalog(roster)
@@ -1407,7 +1473,8 @@ function pulseTeamMembers(roster, end) {
 }
 
 function pulseNewMembersDelta(total, added, comparePrior) {
-  if (!comparePrior || !total) return {deltaLabel: null};
+  if (!comparePrior) return {deltaLabel: 'All time'};
+  if (!total) return {deltaLabel: null};
   if (!added) return {deltaLabel: 'No new members', deltaSpoken: 'No new members'};
   return {deltaLabel: `+${added} new`, deltaSpoken: `${added} new this period`};
 }
@@ -1438,7 +1505,12 @@ function pulseModel() {
       value: current.totalActivity,
       deltaLabel: teamKpiDelta(current.totalActivity, previous.totalActivity, {comparePrior, vsLabel})
     },
-    {id: 'membersTotal', label: 'Total members', value: members.length, ...pulseNewMembersDelta(members.length, newMembers, comparePrior)},
+    {
+      id: 'membersActive',
+      label: 'Members seen',
+      value: current.membersActive,
+      deltaLabel: teamKpiDelta(current.membersActive, previous.membersActive, {comparePrior, vsLabel})
+    },
     {
       id: 'medianForceChange',
       label: 'Strength trend',
@@ -1446,7 +1518,8 @@ function pulseModel() {
       displayValue: pulseMedianForceDisplay(medianForce),
       deltaLabel: teamKpiDeltaForce(medianForce, medianForcePrior, {comparePrior, vsLabel}),
       performance: performanceCurrent
-    }
+    },
+    {id: 'membersTotal', label: 'Total members', value: members.length, ...pulseNewMembersDelta(members.length, newMembers, comparePrior)}
   ];
   const bucketRange = pulseChartBucketRange(ui, window);
   if (ui.chartBucketKey != null && !bucketRange) ui.chartBucketKey = null;
@@ -1465,7 +1538,6 @@ function pulseModel() {
   };
   return {
     ui, roster, members, period, window, kpis, activityAll: currentRows, activity, performance,
-    brush: pulseBrushSeries(roster),
     team: teamSettings()
   };
 }
@@ -1488,38 +1560,6 @@ function pulseDateRange(start, end) {
     return `${day(from)} ${month(from)} – ${day(to)} ${month(to)} ${year(to)}`;
   }
   return `${day(from)} ${month(from)} ${year(from)} – ${day(to)} ${month(to)} ${year(to)}`;
-}
-
-function pulseBrushWindowFlushClass(layout) {
-  const endLeft = layout.left + layout.width;
-  const flushStart = layout.left <= 0.5;
-  const flushEnd = endLeft >= 99.5;
-  return `${flushStart ? ' is-flush-start' : ''}${flushEnd ? ' is-flush-end' : ''}`;
-}
-
-function pulseBrushSyncWindow(windowEl, layout) {
-  if (!windowEl) return;
-  windowEl.style.left = `${layout.left}%`;
-  windowEl.style.width = `${Math.min(layout.width, 100 - layout.left)}%`;
-  windowEl.classList.toggle('is-flush-start', layout.left <= 0.5);
-  windowEl.classList.toggle('is-flush-end', layout.left + layout.width >= 99.5);
-}
-
-function pulseBrushLayout(startI, endI, domain) {
-  const brushDomain = domain || pulseBrushDomain();
-  const brushDays = brushDomain.days;
-  const a = Math.min(startI, endI);
-  const b = Math.max(startI, endI);
-  const start = brushDomain.start + a * PULSE_DAY_MS;
-  const end = brushDomain.start + b * PULSE_DAY_MS + PULSE_DAY_MS - 1;
-  const span = b - a + 1;
-  return {
-    a, b,
-    left: (a / brushDays) * 100,
-    width: ((b - a + 1) / brushDays) * 100,
-    start, end, span,
-    label: pulseDateRange(start, end)
-  };
 }
 
 function pulseInputDate(at) {
@@ -1682,70 +1722,17 @@ function pulseRangePickerPanel(model) {
   </div>`;
 }
 
-function pulseBrushMonthMarks(domain) {
-  const marks = [];
-  for (let index = 0; index < domain.days; index++) {
-    const at = domain.start + index * 86_400_000;
-    const date = new Date(at);
-    if (index && date.getUTCDate() !== 1) continue;
-    marks.push(`<span style="left:${(index / domain.days) * 100}%">${PULSE_MONTHS[date.getUTCMonth()]}</span>`);
-  }
-  return marks.join('');
-}
-
-function pulseBrushLinePoints(counts, max) {
-  const n = counts.length || 1;
-  const top = 14;
-  const bottom = 86;
-  return counts.map((count, index) => {
-    const x = ((index + 0.5) / n) * 100;
-    const y = bottom - (max ? count / max : 0) * (bottom - top);
-    return `${x.toFixed(2)},${y.toFixed(2)}`;
-  }).join(' ');
-}
-
-function pulseBrushLineMarkup(counts, max, layout) {
-  const points = pulseBrushLinePoints(counts, max);
-  const width = Math.min(layout.width, 100 - layout.left);
-  return `<svg class="pulse-brush-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <clipPath id="pulse-brush-line-clip">
-            <rect class="pulse-brush-line-clip" x="${layout.left}" y="0" width="${width}" height="100"></rect>
-          </clipPath>
-        </defs>
-        <polyline class="pulse-brush-line-base" points="${points}"></polyline>
-        <polyline class="pulse-brush-line-in" points="${points}" clip-path="url(#pulse-brush-line-clip)"></polyline>
-      </svg>`;
-}
-
-function pulseBrushLayoutFromModel(model) {
-  const domain = model.brush.domain;
-  const startI = pulseDayIndex(model.window.start, domain.start, domain.days);
-  const endI = pulseDayIndex(model.window.end, domain.start, domain.days);
-  return pulseBrushLayout(startI, endI, domain);
-}
-
 function pulseBrushPresetsMarkup(model) {
   return Object.entries(TEAM_OVERVIEW_PERIODS).map(([value, item]) =>
     `<button type="button" class="${model.ui.period === value ? 'active' : ''}" data-action="pulse-period" data-value="${value}" aria-pressed="${model.ui.period === value}" aria-label="${escapeHTML(item.ariaLabel)}" title="${escapeHTML(item.title)}">${escapeHTML(item.presetLabel)}</button>`
   ).join('');
 }
 
-function pulseBrushTrackMarkup(model, layout) {
-  return `<div class="pulse-brush-track pulse-brush-track--inline" role="group" aria-labelledby="pulse-brush-label" title="Drag to set a custom date range">
-    <div class="pulse-brush-stage">
-      ${pulseBrushLineMarkup(model.brush.counts, model.brush.max, layout)}
-    </div>
-    <div class="pulse-brush-window${pulseBrushWindowFlushClass(layout)}" data-brush="move" style="left:${layout.left}%;width:${Math.min(layout.width, 100 - layout.left)}%"></div>
-    <button type="button" class="pulse-brush-handle is-start" data-brush="start" style="left:${layout.left}%" aria-label="Start of range"></button>
-    <button type="button" class="pulse-brush-handle is-end" data-brush="end" style="left:${layout.left + layout.width}%" aria-label="End of range"></button>
-  </div>`;
-}
-
-function pulseRangeLabelMarkup(model, layout) {
+function pulseRangeLabelMarkup(model) {
+  const label = pulseDateRange(model.window.start, model.window.end);
   return `<div class="pulse-range-label-anchor">
-    <button type="button" class="pulse-range-label-button tabular" id="pulse-brush-label" data-action="pulse-range-picker-toggle" aria-haspopup="dialog" aria-expanded="${model.ui.rangePickerOpen}" aria-label="Date range, ${escapeHTML(layout.label)}. Choose dates"${model.ui.rangePickerOpen ? ' aria-controls="pulse-range-picker"' : ''}>
-      <span class="pulse-range-label-text">${escapeHTML(layout.label)}</span>
+    <button type="button" class="pulse-range-label-button tabular" id="pulse-brush-label" data-action="pulse-range-picker-toggle" aria-haspopup="dialog" aria-expanded="${model.ui.rangePickerOpen}" aria-label="Date range, ${escapeHTML(label)}. Choose dates"${model.ui.rangePickerOpen ? ' aria-controls="pulse-range-picker"' : ''}>
+      <span class="pulse-range-label-text">${escapeHTML(label)}</span>
       ${icon('calendar', 'icon-sm')}
     </button>
     ${pulseRangePickerPanel(model)}
@@ -1753,25 +1740,20 @@ function pulseRangeLabelMarkup(model, layout) {
 }
 
 function pulseRangeHeaderControls(model) {
-  const layout = pulseBrushLayoutFromModel(model);
   return `<div class="pulse-range-header" aria-label="Date range for this stretch">
     <div class="pulse-brush-presets segmented" role="group" aria-label="Reporting period presets">
       ${pulseBrushPresetsMarkup(model)}
     </div>
-    ${pulseRangeLabelMarkup(model, layout)}
+    ${pulseRangeLabelMarkup(model)}
   </div>`;
-}
-
-function pulseBrushRow(model) {
-  const layout = pulseBrushLayoutFromModel(model);
-  return `<div class="pulse-brush-row" aria-label="Adjust reporting period">${pulseBrushTrackMarkup(model, layout)}</div>`;
 }
 
 function pulseHead(model) {
   return `<header class="settings-pane-head team-overview-head pulse-head-compact">
     <div class="settings-pane-head-row team-overview-head-row">
       <div class="settings-pane-head-text">
-        <h1>Pulse</h1>
+        <h1><button type="button" class="pulse-head-title" data-action="pulse-scroll-top" aria-label="Scroll to top">Pulse</button></h1>
+        <p class="pulse-head-chart-title" hidden aria-hidden="true">${escapeHTML(pulseChartTitle(model.ui))}</p>
       </div>
       ${pulseRangeHeaderControls(model)}
     </div>
@@ -1787,6 +1769,7 @@ function pulseKpiDeltaClass(label) {
 function pulseMetricLabel(id) {
   if (id === 'totalActivity') return 'Activity';
   if (id === 'membersTotal') return 'Total members';
+  if (id === 'membersActive') return 'Members seen';
   if (id === 'medianForceChange') return 'Strength trend';
   return id;
 }
@@ -1803,6 +1786,7 @@ function pulseKpiDetailLabel(id) {
   const screen = pulseKpiScreenForId(id);
   if (screen === 'activity') return 'activity';
   if (screen === 'members') return 'members';
+  if (screen === 'membersSeen') return 'members seen';
   if (screen === 'medianForce') return 'strength trend';
   return 'detail';
 }
@@ -1821,17 +1805,20 @@ function pulseKpiButtonAriaLabel(kpi) {
 
 function pulseKpiStripCardBody(kpi, model) {
   const display = kpi.displayValue ?? kpi.value;
+  const deltaClass = kpi.deltaLabel ? pulseKpiDeltaClass(kpi.deltaLabel) : '';
   const main = `<span class="pulse-kpi-strip-label">${pulseMetricLabel(kpi.id)}</span>
     <span class="team-overview-kpi-value tabular">${escapeHTML(String(display))}</span>
-    ${kpi.deltaLabel ? `<p class="team-overview-kpi-delta ${pulseKpiDeltaClass(kpi.deltaLabel)}">${escapeHTML(kpi.deltaLabel)}</p>` : ''}`;
+    ${kpi.deltaLabel ? `<p class="team-overview-kpi-delta ${deltaClass}">${escapeHTML(kpi.deltaLabel)}</p>` : ''}`;
   let chart = '';
   if (model?.window && model?.ui) {
     if (kpi.id === 'totalActivity') {
-      chart = pulseKpiMiniChartMarkup(pulseKpiActivityLineValues(model.activityAll, model.window, model.ui.activityChartBucket));
+      chart = pulseKpiMiniChartMarkup(pulseKpiActivityLineValues(model.activityAll, model.window, model.ui.activityChartBucket), {chartId: 'pulse-kpi-activity'});
     } else if (kpi.id === 'membersTotal') {
-      chart = pulseKpiMiniChartMarkup(pulseKpiMembersStepValues(model.roster, model.window, model.ui.activityChartBucket), {step: true});
+      chart = pulseKpiMiniChartMarkup(pulseKpiMembersStepValues(model.roster, model.window, model.ui.activityChartBucket), {step: true, chartId: 'pulse-kpi-members'});
+    } else if (kpi.id === 'membersActive') {
+      chart = pulseKpiMiniChartMarkup(pulseKpiMembersSeenLineValues(model.activityAll, model.window, model.ui.activityChartBucket), {chartId: 'pulse-kpi-members-seen'});
     } else if (kpi.id === 'medianForceChange') {
-      chart = pulseKpiMiniChartMarkup(pulseKpiStrengthLineValues(model.activityAll, model.window, model.ui.activityChartBucket));
+      chart = pulseKpiMiniChartMarkup(pulseKpiStrengthLineValues(model.activityAll, model.window, model.ui.activityChartBucket), {chartId: 'pulse-kpi-strength'});
     }
   }
   if (!chart) return `<span class="pulse-kpi-strip-main">${main}</span>`;
@@ -1848,7 +1835,8 @@ function pulseKpiStrip(kpis, ui, model) {
     const selected = pulseKpiShowsSelected(ui, kpi.id);
     const body = pulseKpiStripCardBody(kpi, model);
     const compact = body.includes('pulse-kpi-strip-compact');
-    const cardClass = `team-overview-kpi pulse-kpi-strip-card pulse-kpi-strip-button${selected ? ' is-selected' : ''}${compact ? ' pulse-kpi-strip-button--compact' : ''}`;
+    const tone = kpi.deltaLabel ? pulseKpiDeltaClass(kpi.deltaLabel) : '';
+    const cardClass = `team-overview-kpi pulse-kpi-strip-card pulse-kpi-strip-button${selected ? ' is-selected' : ''}${compact ? ' pulse-kpi-strip-button--compact' : ''}${tone ? ` ${tone}` : ''}`;
     return `<button type="button" class="${cardClass}" data-action="pulse-kpi" data-value="${kpi.id}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseKpiButtonAriaLabel(kpi))}">
       ${body}
     </button>`;
@@ -1874,7 +1862,7 @@ function pulseMemberGroups(activity, sortKey, members = []) {
 
 function pulseSortCatalog(ui) {
   if (ui.pulseScreen === 'medianForce') return PULSE_MEDIAN_SORTS;
-  if (ui.pulseScreen === 'members') return PULSE_MEMBERS_SORTS;
+  if (ui.pulseScreen === 'members' || ui.pulseScreen === 'membersSeen') return PULSE_MEMBERS_SORTS;
   return PULSE_ACTIVITY_SORTS;
 }
 
@@ -1889,6 +1877,9 @@ function pulseActivityFiltersActive(ui) {
   }
   if (ui.pulseScreen === 'members') {
     return ui.activitySort !== 'newest' || ui.activitySearch.trim() !== '' || bucketOn;
+  }
+  if (ui.pulseScreen === 'membersSeen') {
+    return ui.activitySort !== 'active' || ui.activitySearch.trim() !== '' || bucketOn;
   }
   return ui.activityFilter !== 'all' || ui.activitySearch.trim() !== '' || ui.activitySort !== 'newest' || bucketOn;
 }
@@ -1911,7 +1902,7 @@ function pulseActivityTypePopover(ui) {
   const options = Object.entries(PULSE_ACTIVITY_FILTERS).map(([value, label]) =>
     `<button type="button" class="pulse-activity-filter-option${ui.activityFilter === value ? ' is-selected' : ''}" data-action="pulse-activity-filter" data-value="${value}" role="menuitemradio" aria-checked="${ui.activityFilter === value}">${escapeHTML(label)}</button>`
   ).join('');
-  return `<div class="pulse-activity-filter-popover" id="pulse-activity-type-popover" role="menu" aria-label="Visit type">${options}</div>`;
+  return `<div class="pulse-activity-filter-popover" id="pulse-activity-type-popover" role="menu" aria-label="Activity type">${options}</div>`;
 }
 
 function pulseActivitySortPopover(ui) {
@@ -1921,7 +1912,7 @@ function pulseActivitySortPopover(ui) {
   const options = Object.entries(catalog).map(([value, label]) =>
     `<button type="button" class="pulse-activity-filter-option${selected === value ? ' is-selected' : ''}" data-action="pulse-activity-sort" data-value="${value}" role="menuitemradio" aria-checked="${selected === value}">${escapeHTML(label)}</button>`
   ).join('');
-  return `<div class="pulse-activity-filter-popover" id="pulse-activity-sort-popover" role="menu" aria-label="Sort visits">${options}</div>`;
+  return `<div class="pulse-activity-filter-popover" id="pulse-activity-sort-popover" role="menu" aria-label="Sort activity">${options}</div>`;
 }
 
 function pulseSubScreenHead(model, title) {
@@ -1939,21 +1930,21 @@ function pulseSubScreenHead(model, title) {
 function pulseActivityToolbar(ui, options = {}) {
   const {showTitle = true, hideType = false} = options;
   const sortKey = pulseSortValue(ui);
-  const sortDefault = ui.pulseScreen === 'medianForce' ? 'largest' : 'newest';
+  const sortDefault = ui.pulseScreen === 'medianForce' ? 'largest' : ui.pulseScreen === 'membersSeen' ? 'active' : 'newest';
   const typeControl = hideType ? '' : `<div class="pulse-activity-filter-anchor">
-    <button type="button" class="pulse-activity-bar-button${ui.activityFilter !== 'all' ? ' is-active' : ''}" data-action="pulse-activity-type-toggle" aria-haspopup="menu" aria-expanded="${ui.activityTypeOpen}" aria-label="Visit type, ${pulseActivityFilterButtonLabel(ui)}"${ui.activityTypeOpen ? ' aria-controls="pulse-activity-type-popover"' : ''}>
-      <span class="muted">Type</span> ${escapeHTML(pulseActivityFilterButtonLabel(ui))}
+    <button type="button" class="pulse-activity-bar-button${ui.activityFilter !== 'all' ? ' is-active' : ''}" data-action="pulse-activity-type-toggle" aria-haspopup="menu" aria-expanded="${ui.activityTypeOpen}" aria-label="Activity type, ${pulseActivityFilterButtonLabel(ui)}"${ui.activityTypeOpen ? ' aria-controls="pulse-activity-type-popover"' : ''}>
+      ${icon('filter', 'icon-sm')} ${escapeHTML(pulseActivityFilterButtonLabel(ui))}
     </button>
     ${pulseActivityTypePopover(ui)}
   </div>`;
   const sortControl = `<div class="pulse-activity-filter-anchor">
     <button type="button" class="pulse-activity-bar-button${sortKey !== sortDefault ? ' is-active' : ''}" data-action="pulse-activity-sort-toggle" aria-haspopup="menu" aria-expanded="${ui.activitySortOpen}" aria-label="Sort, ${escapeHTML(pulseSortCatalog(ui)[sortKey])}"${ui.activitySortOpen ? ' aria-controls="pulse-activity-sort-popover"' : ''}>
-      <span class="muted">Sort</span> ${escapeHTML(pulseActivitySortButtonLabel(ui))}
+      ${icon('sort', 'icon-sm')} ${escapeHTML(pulseActivitySortButtonLabel(ui))}
     </button>
     ${pulseActivitySortPopover(ui)}
   </div>`;
   const reset = pulseActivityFiltersActive(ui)
-    ? `<button type="button" class="button tertiary pulse-activity-reset" data-action="pulse-activity-reset" aria-label="Reset filters">Reset</button>`
+    ? `<button type="button" class="pulse-activity-reset" data-action="pulse-activity-reset" aria-label="Reset filters">Reset</button>`
     : '';
   const search = `<label class="team-overview-search pulse-activity-bar-search">
     <span class="sr-only">Search by name</span>
@@ -1961,9 +1952,11 @@ function pulseActivityToolbar(ui, options = {}) {
     <input id="team-overview-pulse-search" type="search" inputmode="search" autocomplete="off" placeholder="Search" value="${escapeHTML(ui.activitySearch)}">
   </label>`;
   const title = showTitle ? '<h2>Activity</h2>' : '';
+  const jump = `<button type="button" class="pulse-jump-table" data-action="pulse-jump-table" aria-label="Show activity list" aria-pressed="false">${icon('down')}</button>`;
   return `<header class="pulse-activity-head team-overview-activity-head${showTitle ? '' : ' pulse-activity-head--toolbar-only'}">
     ${title}
-    <div class="pulse-activity-bar team-overview-activity-toolbar">${typeControl}${sortControl}${reset}${search}</div>
+    <div class="pulse-activity-bar team-overview-activity-toolbar">${search}<div class="pulse-activity-bar-tools">${typeControl}${sortControl}${reset}</div></div>
+    ${jump}
   </header>`;
 }
 
@@ -2011,7 +2004,7 @@ function pulseActivityListGrouped(model) {
   if (!groups.length) {
     const message = membersScreen && !model.members.length
       ? 'No members on the team yet.'
-      : membersScreen || activityAll.length ? 'No visits match this filter.' : 'No visits in this period.';
+      : membersScreen || activityAll.length ? 'No activity matches this filter.' : 'No activity in this period.';
     return `<li class="pulse-activity-empty muted">${message}</li>`;
   }
   return groups.map(group => {
@@ -2038,7 +2031,7 @@ function pulseActivityListMarkup(model, options = {}) {
   const groupByMembers = options.groupByMembers ?? (ui.pulseGrouping === 'members');
   if (groupByMembers) return pulseActivityListGrouped(model);
   const face = id => roster.find(person => person.id === id) || {initials: '•', name: ''};
-  const empty = `<li class="pulse-activity-empty muted">${activityAll.length ? 'No visits match this filter.' : 'No visits in this period.'}</li>`;
+  const empty = `<li class="pulse-activity-empty muted">${activityAll.length ? 'No activity matches this filter.' : 'No activity in this period.'}</li>`;
   if (!activity.length) return empty;
   const scales = pulseActivityRadarScales(activity);
   return activity.map(item => {
@@ -2049,7 +2042,7 @@ function pulseActivityListMarkup(model, options = {}) {
 
 function pulseActivityResetMarkup(ui) {
   return pulseActivityFiltersActive(ui)
-    ? `<button type="button" class="button tertiary pulse-activity-reset" data-action="pulse-activity-reset" aria-label="Reset filters">Reset</button>`
+    ? `<button type="button" class="pulse-activity-reset" data-action="pulse-activity-reset" aria-label="Reset filters">Reset</button>`
     : '';
 }
 
@@ -2062,7 +2055,9 @@ function refreshPulseActivity() {
       ? pulseMedianForceListMarkup(model)
       : screen === 'members'
         ? pulseMembersListMarkup(model)
-        : pulseActivityListMarkup(model);
+        : screen === 'membersSeen'
+          ? pulseMembersSeenListMarkup(model)
+          : pulseActivityListMarkup(model);
     list.innerHTML = markup;
   }
   const toolbar = document.querySelector('.team-overview-activity-toolbar');
@@ -2094,12 +2089,12 @@ function pulseOperationsTable(model, options = {}) {
   const list = pulseActivityListMarkup(model, {
     groupByMembers
   });
-  const sectionLabel = groupByMembers ? 'Members and events' : 'Station visits';
+  const sectionLabel = groupByMembers ? 'Members and events' : 'Station activity';
   const radarCol = groupByMembers ? '' : '<span class="pulse-col-radar">Shape</span>';
   const trailClass = groupByMembers ? '' : ' pulse-operations--with-radar';
   const columnHead = pulseOperationsColumnHead(
     radarCol,
-    '<span class="pulse-col-visit">Visit</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-when">When</span>'
+    '<span class="pulse-col-visit">Activity</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-when">When</span>'
   );
   return `<section class="pulse-operations pulse-operations--trail${groupByMembers ? ' pulse-operations--by-member' : ''}${trailClass}" aria-label="${sectionLabel}">
     ${pulseOperationsTableFrame(pulseActivityToolbar(ui, options), columnHead, list)}
@@ -2138,7 +2133,7 @@ function pulseMedianForceListMarkup(model) {
   const rows = pulseMedianForceRows(model);
   const face = id => roster.find(person => person.id === id) || {initials: '•', name: ''};
   if (!rows.length) {
-    return `<li class="pulse-activity-empty muted">${model.activityAll.length ? 'No comparable isometric visits match this filter.' : 'No comparable visits in this period.'}</li>`;
+    return `<li class="pulse-activity-empty muted">${model.activityAll.length ? 'No comparable isometric activity matches this filter.' : 'No comparable activity in this period.'}</li>`;
   }
   return rows.map(item => {
     const av = avatar(face(item.memberId), 'mini');
@@ -2151,9 +2146,9 @@ function pulseMedianForceTable(model) {
   const list = pulseMedianForceListMarkup(model);
   const columnHead = pulseOperationsColumnHead(
     '',
-    '<span class="pulse-col-visit">Visit</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-delta">Δ force</span><span class="pulse-col-when">When</span>'
+    '<span class="pulse-col-visit">Activity</span><span class="pulse-col-outcome">Outcome</span><span class="pulse-col-delta">Δ force</span><span class="pulse-col-when">When</span>'
   );
-  return `<section class="pulse-operations pulse-operations--trail pulse-operations--median-force" aria-label="Comparable isometric visits">
+  return `<section class="pulse-operations pulse-operations--trail pulse-operations--median-force" aria-label="Comparable isometric activity">
     ${pulseOperationsTableFrame(pulseActivityToolbar(ui, {showTitle: false, hideType: true}), columnHead, list)}
   </section>`;
 }
@@ -2164,7 +2159,7 @@ function pulseActivityScreen(model) {
     pulseActivityChartSeries(model.activityAll, model.window, model.ui.activityChartBucket),
     segments
   );
-  return `${pulseChartCard(model, {title: 'Activity over time', series, segments})}${pulseOperationsTable(model, {showTitle: false})}`;
+  return `${pulseChartCard(model, {title: pulseChartTitle(model.ui), series, segments})}${pulseOperationsTable(model, {showTitle: false})}`;
 }
 
 function pulseMembersRows(model) {
@@ -2232,22 +2227,95 @@ function pulseMembersTable(model) {
 
 function pulseMembersScreen(model) {
   const series = pulseMembersChartSeries(model.roster, model.window, model.ui.activityChartBucket);
-  return `${pulseChartCard(model, {title: 'Members over time', series, segments: PULSE_CHART_SEGMENTS.members})}${pulseMembersTable(model)}`;
+  return `${pulseChartCard(model, {title: pulseChartTitle(model.ui), series, segments: PULSE_CHART_SEGMENTS.members})}${pulseMembersTable(model)}`;
+}
+
+function pulseMembersSeenRows(model) {
+  const {ui, window, activityAll} = model;
+  const term = ui.activitySearch.trim().toLowerCase();
+  const bucketRange = pulseChartBucketRange(ui, window);
+  const byMember = new Map();
+  for (const row of activityAll) {
+    if (!pulseIsVisitRow(row)) continue;
+    if (row.at < window.start || row.at > window.end) continue;
+    if (!pulseRowInChartBucket(row.at, bucketRange)) continue;
+    const current = byMember.get(row.memberId) || {
+      memberId: row.memberId,
+      memberName: row.memberName,
+      sessions: 0,
+      lastVisit: 0
+    };
+    current.sessions++;
+    if (row.at > current.lastVisit) current.lastVisit = row.at;
+    byMember.set(row.memberId, current);
+  }
+  const rows = [...byMember.values()].filter(row => !term || row.memberName.toLowerCase().includes(term));
+  const byName = (a, b) => a.memberName.localeCompare(b.memberName);
+  if (ui.activitySort === 'member') return rows.sort(byName);
+  if (ui.activitySort === 'newest') return rows.sort((a, b) => b.lastVisit - a.lastVisit || byName(a, b));
+  if (ui.activitySort === 'oldest') return rows.sort((a, b) => a.lastVisit - b.lastVisit || byName(a, b));
+  return rows.sort((a, b) => b.sessions - a.sessions || byName(a, b));
+}
+
+function pulseMembersSeenListMarkup(model) {
+  const rows = pulseMembersSeenRows(model);
+  if (!rows.length) {
+    return `<li class="pulse-activity-empty muted">${model.ui.activitySearch.trim() ? 'No members match this search.' : 'No members seen in this period.'}</li>`;
+  }
+  return rows.map(row => {
+    const person = model.roster.find(item => item.id === row.memberId) || {initials: '•', name: row.memberName, id: row.memberId};
+    const name = escapeHTML(row.memberName);
+    const sessions = row.sessions === 1 ? '1 session' : `${row.sessions} sessions`;
+    return `<li class="pulse-activity-row" data-action="open-pulse-person" data-id="${escapeHTML(row.memberId)}" data-member-name="${name}" tabindex="0" role="link">
+      <div class="pulse-visit">${avatar(person, 'mini')}<span class="pulse-visit-stack"><strong>${name}</strong></span></div>
+      <span class="pulse-outcome tabular">${sessions}</span>
+      <span class="pulse-when muted tabular">${escapeHTML(pulseStampLabel(row.lastVisit))}</span>
+    </li>`;
+  }).join('');
+}
+
+function pulseMembersSeenTable(model) {
+  const columnHead = pulseOperationsColumnHead(
+    '',
+    '<span class="pulse-col-visit">Member</span><span class="pulse-col-outcome">Sessions</span><span class="pulse-col-when">Last activity</span>'
+  );
+  return `<section class="pulse-operations pulse-operations--trail pulse-operations--members-seen" aria-label="Members seen">
+    ${pulseOperationsTableFrame(
+      pulseActivityToolbar(model.ui, {showTitle: false, hideType: true}),
+      columnHead,
+      pulseMembersSeenListMarkup(model)
+    )}
+  </section>`;
+}
+
+function pulseMembersSeenScreen(model) {
+  const series = pulseMembersSeenChartSeries(model.activityAll, model.window, model.ui.activityChartBucket);
+  return `${pulseChartCard(model, {title: pulseChartTitle(model.ui), series, segments: PULSE_CHART_SEGMENTS.membersSeen})}${pulseMembersSeenTable(model)}`;
 }
 
 function pulseMedianForceScreen(model) {
   const series = pulseStrengthChartSeries(model.activityAll, model.window, model.ui.activityChartBucket);
-  return `${pulseChartCard(model, {title: 'Strength over time', series, segments: PULSE_CHART_SEGMENTS.strength})}${pulseMedianForceTable(model)}`;
+  return `${pulseChartCard(model, {title: pulseChartTitle(model.ui), series, segments: PULSE_CHART_SEGMENTS.strength})}${pulseMedianForceTable(model)}`;
 }
+
+function pulseChartTitle(ui) {
+  const screen = pulseSelectedScreen(ui);
+  if (screen === 'members') return 'Members over time';
+  if (screen === 'membersSeen') return 'Members seen over time';
+  if (screen === 'medianForce') return 'Strength over time';
+  return 'Activity over time';
+}
+
 function pulseSelectedScreen(ui) {
   const screen = ui.pulseScreen || 'hub';
-  if (screen === 'members' || screen === 'medianForce' || screen === 'activity') return screen;
+  if (screen === 'members' || screen === 'membersSeen' || screen === 'medianForce' || screen === 'activity') return screen;
   return 'activity';
 }
 
 function pulseScreenBody(model) {
   const screen = pulseSelectedScreen(model.ui);
   if (screen === 'members') return pulseMembersScreen(model);
+  if (screen === 'membersSeen') return pulseMembersSeenScreen(model);
   if (screen === 'medianForce') return pulseMedianForceScreen(model);
   return pulseActivityScreen(model);
 }
@@ -2256,15 +2324,19 @@ function pulsePage() {
   if (state.actor !== 'coach') return peopleView();
   const model = pulseModel();
   const screen = pulseSelectedScreen(model.ui);
-  const paneLabel = screen === 'members' ? 'Total members' : screen === 'medianForce' ? 'Strength trend' : 'Pulse';
+  const paneLabel = screen === 'members' ? 'Total members' : screen === 'membersSeen' ? 'Members seen' : screen === 'medianForce' ? 'Strength trend' : 'Pulse';
   return `<main class="team-overview team-overview-home templates-hub staff-single-pane pulse-proto">
     <div class="settings-hub-pane pulse-layout" aria-label="${paneLabel}">
-      ${pulseHead(model)}
-      <div class="pulse-scroll-body">
-        <div class="pulse-board">
-          ${pulseKpiStrip(model.kpis, model.ui, model)}
-          <div class="pulse-stack">
-            ${pulseScreenBody(model)}
+      <div class="pulse-scroll-clip">
+        <div class="pulse-scroll-mask">
+          <div class="pulse-scroll-body">
+            ${pulseHead(model)}
+            <div class="pulse-board">
+              ${pulseKpiStrip(model.kpis, model.ui, model)}
+              <div class="pulse-stack">
+                ${pulseScreenBody(model)}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2274,6 +2346,23 @@ function pulsePage() {
 
 const teamOverviewActions = {
   'nav-pulse': () => visitPulse(),
+  'pulse-scroll-top': () => {
+    const body = document.querySelector('.pulse-scroll-body');
+    if (body) body.scrollTop = 0;
+    pulseHeadScrollSync();
+  },
+  'pulse-jump-table': () => {
+    const body = document.querySelector('.pulse-scroll-body');
+    const head = document.querySelector('.pulse-proto .team-overview-head');
+    const sticky = document.querySelector('.pulse-operations-sticky');
+    if (!body || !head || !sticky) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const max = Math.max(0, body.scrollHeight - body.clientHeight);
+    const top = pulseTableIsDocked(body, head, sticky)
+      ? 0
+      : Math.min(pulseTableDockScrollTop(body, head, sticky), max);
+    body.scrollTo({top, behavior: reduced ? 'auto' : 'smooth'});
+  },
   'pulse-kpi': el => {
     const value = el.dataset.value;
     const screen = pulseKpiScreenForId(value);
@@ -2281,6 +2370,7 @@ const teamOverviewActions = {
     const ui = teamOverviewUI();
     ui.pulseScreen = screen;
     if (screen === 'members') ui.activitySort = 'newest';
+    if (screen === 'membersSeen') ui.activitySort = 'active';
     ui.activityTypeOpen = false;
     ui.activitySortOpen = false;
     ui.activityChartBucketOpen = false;
@@ -2318,7 +2408,7 @@ const teamOverviewActions = {
     const ui = teamOverviewUI();
     ui.pulseGrouping = 'visits';
     ui.activityFilter = 'all';
-    ui.activitySort = 'newest';
+    ui.activitySort = ui.pulseScreen === 'membersSeen' ? 'active' : 'newest';
     ui.medianForceSort = 'largest';
     ui.activitySearch = '';
     ui.chartBucketKey = null;
@@ -2435,126 +2525,6 @@ const teamOverviewActions = {
   }
 };
 
-function pulseBrushIndexFromX(clientX, track) {
-  const rect = track.getBoundingClientRect();
-  const brushDays = pulseBrushDomain().days;
-  const ratio = (clientX - rect.left) / Math.max(1, rect.width);
-  return Math.max(0, Math.min(brushDays - 1, Math.floor(ratio * brushDays)));
-}
-
-function pulseBrushPaint(startI, endI) {
-  const domain = pulseBrushDomain();
-  const layout = pulseBrushLayout(startI, endI, domain);
-  const windowEl = document.querySelector('.pulse-brush-window');
-  const startHandle = document.querySelector('.pulse-brush-handle.is-start');
-  const endHandle = document.querySelector('.pulse-brush-handle.is-end');
-  const label = document.getElementById('pulse-brush-label');
-  const endLeft = layout.left + layout.width;
-  pulseBrushSyncWindow(windowEl, layout);
-  if (startHandle) startHandle.style.left = `${layout.left}%`;
-  if (endHandle) endHandle.style.left = `${endLeft}%`;
-  const labelText = label?.querySelector('.pulse-range-label-text');
-  if (labelText) labelText.textContent = layout.label;
-  const clip = document.querySelector('.pulse-brush-line-clip');
-  if (clip) {
-    clip.setAttribute('x', String(layout.left));
-    clip.setAttribute('width', String(Math.min(layout.width, 100 - layout.left)));
-  }
-  return layout;
-}
-
-function pulseBrushCommit(startI, endI) {
-  const domain = pulseBrushDomain();
-  const layout = pulseBrushLayout(startI, endI, domain);
-  const ui = teamOverviewUI();
-  ui.rangeStart = layout.start;
-  ui.rangeEnd = layout.end;
-  ui.period = pulsePresetMatching(layout.start, layout.end, visiblePeople());
-  ui.rangePickerOpen = false;
-  pulseBrushDrag = null;
-  render();
-}
-
-function pulseBrushNudge(mode, step) {
-  const ui = teamOverviewUI();
-  const domain = pulseBrushDomain();
-  const brushDays = domain.days;
-  let startI = pulseDayIndex(ui.rangeStart, domain.start, brushDays);
-  let endI = pulseDayIndex(ui.rangeEnd, domain.start, brushDays);
-  if (mode === 'start') startI = Math.max(0, Math.min(endI, startI + step));
-  else if (mode === 'end') endI = Math.min(brushDays - 1, Math.max(startI, endI + step));
-  else {
-    const span = endI - startI;
-    startI = Math.max(0, Math.min(brushDays - 1 - span, startI + step));
-    endI = startI + span;
-  }
-  pulseBrushCommit(startI, endI);
-}
-
-document.addEventListener('pointerdown', event => {
-  if (state.nav !== 'pulse' || state.stage || state.overlay) return;
-  const track = event.target.closest('.pulse-brush-track');
-  if (!track) return;
-  event.preventDefault();
-  try { track.setPointerCapture(event.pointerId); } catch (_) {}
-  const index = pulseBrushIndexFromX(event.clientX, track);
-  const handle = event.target.closest('[data-brush]');
-  const domain = pulseBrushDomain();
-  const ui = teamOverviewUI();
-  const startI = pulseDayIndex(ui.rangeStart, domain.start, domain.days);
-  const endI = pulseDayIndex(ui.rangeEnd, domain.start, domain.days);
-  const mode = handle?.dataset.brush || 'select';
-  pulseBrushDrag = {pointerId: event.pointerId, mode, origin: index, startI, endI};
-  track.classList.add('is-dragging');
-  if (mode === 'select') pulseBrushPaint(index, index);
-});
-
-document.addEventListener('pointermove', event => {
-  if (!pulseBrushDrag || event.pointerId !== pulseBrushDrag.pointerId) return;
-  const track = document.querySelector('.pulse-brush-track');
-  if (!track) return;
-  const index = pulseBrushIndexFromX(event.clientX, track);
-  const drag = pulseBrushDrag;
-  if (drag.mode === 'start') pulseBrushPaint(index, drag.endI);
-  else if (drag.mode === 'end') pulseBrushPaint(drag.startI, index);
-  else if (drag.mode === 'select') pulseBrushPaint(drag.origin, index);
-  else {
-    const span = drag.endI - drag.startI;
-    const brushDays = pulseBrushDomain().days;
-    let startI = drag.startI + (index - drag.origin);
-    startI = Math.max(0, Math.min(brushDays - 1 - span, startI));
-    pulseBrushPaint(startI, startI + span);
-  }
-});
-
-document.addEventListener('pointerup', event => {
-  if (!pulseBrushDrag || event.pointerId !== pulseBrushDrag.pointerId) return;
-  const track = document.querySelector('.pulse-brush-track');
-  const index = pulseBrushIndexFromX(event.clientX, track || event.target);
-  const drag = pulseBrushDrag;
-  let startI = drag.startI;
-  let endI = drag.endI;
-  if (drag.mode === 'start') startI = index;
-  else if (drag.mode === 'end') endI = index;
-  else if (drag.mode === 'select') {
-    startI = drag.origin;
-    endI = index;
-  } else {
-    const span = drag.endI - drag.startI;
-    const brushDays = pulseBrushDomain().days;
-    startI = Math.max(0, Math.min(brushDays - 1 - span, drag.startI + (index - drag.origin)));
-    endI = startI + span;
-  }
-  track?.classList.remove('is-dragging');
-  pulseBrushCommit(startI, endI);
-});
-
-document.addEventListener('pointercancel', () => {
-  if (!pulseBrushDrag) return;
-  document.querySelector('.pulse-brush-track')?.classList.remove('is-dragging');
-  pulseBrushDrag = null;
-});
-
 document.addEventListener('click', event => {
   const ui = teamOverviewUI();
   if (state.nav !== 'pulse') return;
@@ -2625,17 +2595,6 @@ document.addEventListener('keydown', event => {
     if (row) {
       event.preventDefault();
       openDirectoryPerson(row.dataset.id, 'pulse');
-      return;
     }
-  }
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-  if (state.nav !== 'pulse' || state.stage || state.overlay) return;
-  const tag = event.target?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
-  const brush = event.target.closest?.('.pulse-range-row, .pulse-brush-track');
-  if (brush) {
-    event.preventDefault();
-    const mode = event.target.dataset.brush || 'move';
-    pulseBrushNudge(mode, event.key === 'ArrowRight' ? 1 : -1);
   }
 });

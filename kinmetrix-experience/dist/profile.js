@@ -1,5 +1,5 @@
 /* Member details are synthetic, in-memory data, separate from assessed movement limits. */
-const profileExampleDetails={alex:{heightCm:178,bodyWeightKg:78.4,handedness:'right',activityLevel:'moderate',primaryActivity:'Hiking and strength training',goals:'Build strength and return to regular training.'}};
+const profileExampleDetails={alex:{email:'alex.morgan@example.com',heightCm:178,bodyWeightKg:78.4,handedness:'right',activityLevel:'moderate',primaryActivity:'Hiking and strength training',goals:'Build strength and return to regular training.'}};
 const handednessOptions=[['','Not recorded'],['right','Right-handed'],['left','Left-handed'],['both','Both / ambidextrous']];
 const activityOptions=[['','Not recorded'],['low','Low · mostly seated'],['light','Light · occasional activity'],['moderate','Moderate · regular activity'],['high','High · frequent training']];
 const profileFieldNames=['heightCm','bodyWeightKg','handedness','activityLevel','primaryActivity','goals'];
@@ -27,14 +27,14 @@ function profileDetailsEditView(d){return `<form id="member-details-form" class=
  <p class="profile-edit-help">All fields are optional. Changes are saved only when you choose Save.</p>
  </form>`;}
 function memberProfileView(){const p=person(),pr=profile(),d=memberDetails(),draft=activeProfileDraft();return `${pr.pending&&state.actor==='coach'?`<div class="notice"><span>New range measurements are awaiting your review.</span>${button('Review','review-pending','small-button')}</div>`:''}
- <div class="member-profile-layout"><section class="member-details-panel"><div class="profile-details-heading"><h2>${draft?'Edit member details':'Member details'}</h2><div class="button-row">${draft?`${button('Cancel','cancel-profile-edit','small-button')}<button type="submit" form="member-details-form" class="button primary small-button">Save</button>`:canEditMemberDetails()?button('Edit','edit-member-details','small-button','aria-label="Edit member details"'):''}</div></div>
+ <div class="member-profile-layout"><section class="member-details-panel"><div class="profile-details-heading"><h2>${draft?'Edit member details':'Member details'}</h2><div class="profile-details-actions">${draft?`${button('Cancel','cancel-profile-edit','pane-control')}<button type="submit" form="member-details-form" class="button pane-control primary">Save</button>`:canEditMemberDetails()?button('Edit','edit-member-details','pane-control','aria-label="Edit member details"'):''}</div></div>
  ${draft?profileDetailsEditView(draft):profileDetailsReadView(d)}
  ${memberWaiverProfileMarkup()}
- <div class="profile-care-context"><div><span>Assigned clinician</span><strong>${escapeHTML(clinicians.find(c=>c.id===p.assigned).name)}</strong></div><div><span>Clinic</span><strong>Northside clinic</strong></div></div>
+ <div class="profile-care-context"><div><span>Staff</span><strong>${escapeHTML(memberStaffNames(p)||'—')}</strong></div><div><span>Clinic</span><strong>Northside clinic</strong></div></div>
  <p class="profile-update-note">${draft?'Unsaved changes stay here if you switch tabs.':d.updatedAt?`Updated ${new Date(d.updatedAt).toLocaleDateString('en-CA',{day:'numeric',month:'short',timeZone:'America/Toronto'})} by ${escapeHTML(d.updatedBy)}`:profileExampleDetails[p.id]?'Example member details':'Add details as they become available.'}${state.actor==='member'?' · Ask your clinician to update these details.':''}</p>
- </section><section class="profile-range-panel"><div class="section-title"><h2>Personal working range</h2><span class="badge neutral">${hasWorkingRange()?'Coach applied':'Not set'}</span></div>
- ${pr.assessedLimits?modeWorkingProfile():`${directionMap({count:8,mini:true,percent:hasWorkingRange()?pr.percent:0})}<div class="profile-percent"><strong>${hasWorkingRange()?pr.percent+'%':'Not set'}</strong><span>${hasWorkingRange()?'of assessed range':'Assessment needed'}</span></div>`}
- <div class="profile-range-details"><strong>${hasWorkingRange()?'Applied by '+escapeHTML(pr.reviewer):'Start with a range assessment'}</strong>${hasWorkingRange()?'Source: range assessment · '+pr.date:'A coach reviews measured limits before applying working settings.'}</div>
+ </section><section class="profile-range-panel"><div class="section-title"><h2>Personal working range</h2><span class="badge neutral">${hasRomMap()?'Range saved':'Not set'}</span>${button('Details','open-working-range','pane-control','aria-label="Open personal working range"')}</div>
+ ${hasRomMap()?modeWorkingProfile():`${directionMap({count:8,mini:true,percent:0})}<div class="profile-percent"><strong>Not set</strong><span>Confirm a range test to save degrees</span></div>`}
+ <div class="profile-range-details"><strong>${hasRomMap()?workingRangeLabel()+(pr.reviewer?' · '+escapeHTML(pr.reviewer):''):'Start with a range assessment'}</strong>${hasRomMap()?(pr.date?'Saved from a range assessment · '+pr.date:'You can edit any direction in Details.'):'A range test shows maxes. Confirm to replace the saved map. Workouts use a session percent of those degrees.'}</div>
  ${state.actor==='coach'?button('Reassess range','start-rom','small-button'):''}</section></div>`;}
 function saveMemberDetails(){
  if(!canEditMemberDetails()||!activeProfileDraft()||activeProfileDraft().photoLoading)return;
@@ -43,7 +43,7 @@ function saveMemberDetails(){
  for(const field of profileFieldNames){const value=draft[field];next[field]=['heightCm','bodyWeightKg'].includes(field)?value===''||value===null?null:Number(value):String(value||'').trim();}
  if(['heightCm','bodyWeightKg'].some(key=>next[key]!==null&&(!Number.isFinite(next[key])||next[key]<=0)))return;
  if(!handednessOptions.some(([key])=>key===next.handedness)||!activityOptions.some(([key])=>key===next.activityLevel))return;
- state.memberDetails[state.personId]={...next,updatedAt:new Date().toISOString(),updatedBy:clinician().name};
+ state.memberDetails[state.personId]={...memberDetails(),...next,updatedAt:new Date().toISOString(),updatedBy:clinician().name};
  state.memberPhotos[state.personId]=draft.photo||'';
  delete state.profileDrafts[profileDraftKey()];render();$('[data-action="edit-member-details"]')?.focus({preventScroll:true});toast('Member details saved.');
 }

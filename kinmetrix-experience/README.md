@@ -16,7 +16,7 @@ User-visible copy is product-ready (no demo/prototype labels); stub behavior is 
 
 For internal testing (not shown in the UI):
 
-- **Clinician access**: pick Sam, Jordan, or clinic admin Casey, enter any four-digit PIN, then continue.
+- **Staff access**: pick Sam, Jordan, or admin Casey, enter any four-digit PIN, then continue.
 - **Member sign-in**: **Use name and date of birth** on the pairing screen, or scan in the app. Fixture matches (last name, DOB): Morgan **03/15/1992** → Alex; Thompson **07/22/1998** → Maya; Kim **05/10/1995** → Daniel. Wrong combos show *No matching member. Check the name and date.*
 - **Scan with the Kinmetrix app** opens illustrative QR and station code; encoded link `https://app.kinmetrix.com/station/pair?token=…` is not live. **Already opened this on your phone?** moves through waiting → signed in as Alex Morgan.
 - **Lock** returns to the welcome card: **Member sign-in** primary and **Clinician access** secondary (or reversed when **Default station entry** is clinician-first). Fresh stations default to **Member self-service**.
@@ -54,10 +54,10 @@ Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance
 - In a report, **Explore reps** opens angle → compare reps → inspect a rep. Toggle traces, switch angles on the radial, and drag across the chart or use the time slider for exact samples. Isometric examples expose the stable window and all six detail metrics; print and CSV retain those values.
 - Profile shows height, body weight, handedness, activity level, activity/sport, and goals. Clinicians can Edit, Save, or Cancel; members have a read-only view. These edits and drafts remain in browser memory, separate from assessed limits and session target force.
 - Use Ella to explore a first assessment without a baseline.
-- Switch clinicians from the sidebar avatar: Sam, Jordan, or clinic admin Casey. Casey can configure roster scope and default entry.
+- Switch staff from the sidebar avatar: Sam, Jordan, or admin Casey. Casey can open **Staff access** in Settings to choose who each staff member may work with and which jobs they may do. There is no whole-clinic roster toggle. Casey starts with no members, so Pulse, Roster, and Find stay empty until members are given.
 - Use **Lock** to return to the station sign-in screen (unified welcome; see **Station demo credentials**).
 
-- Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. **Range of motion** team defaults are **directions**, **range limits**, and optional **Update exercise limits** (coach review after assessment; off = measurements only). Rep end logic is device-side (simulated). **Isometric · Endurance** has release rules; Eccentric has speed and a force cap. Other modes have a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.
+- Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. A range test saves **degrees** on the person after coach confirm (skip keeps the old map). Workouts use a **session / template percent** of that stored range for far end or hold; start tilt stays 5° / 10° at the back. Rep end logic is device-side (simulated). **Isometric · Endurance** has release rules; Eccentric has speed and a force cap. Other modes have a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.
 
 ## Boundaries
 
@@ -65,7 +65,7 @@ All people, authentication, permissions, force/movement readings, scoring, and d
 
 ## Verification
 
-Browser checks at **1180 × 820**: core session journey, guided takeover and private exit, first ROM approval state, assigned-only clinician roster, member isolation, endurance release, and setup acknowledgement. Automated checks: `yarn check` (`check:syntax` includes `dist/nav-icons.js` and other dist scripts; `check:review` runs `review/*.cjs`). Browser simulation does not establish native iPad or hardware readiness.
+Browser checks at **1180 × 820**: core session journey, guided takeover and private exit, first ROM approval state, staff-assigned roster, member isolation, endurance release, and setup acknowledgement. Automated checks: `yarn check` (`check:syntax` includes `dist/nav-icons.js` and other dist scripts; `check:review` runs `review/*.cjs`). Browser simulation does not establish native iPad or hardware readiness.
 
 
 The New flow starts with Assessment, Session, or Program. **Assessment** modes: Isometric, Isokinetic, Eccentric, and Range of motion. **Session** modes: Isometric, Isokinetic, and Eccentric. **Isometric** sessions and program templates also set **Hold: Timed or Endurance** (not a fourth exercise mode). Programs support a simple repeated-mode plan with session-count progression, saved only in demo memory. The Overview radial retains stability and symmetry information.
@@ -95,7 +95,7 @@ The mode demonstrations run at **2× illustrative speed** (4.75–6.2 seconds pe
 
 ## Directional setup
 
-Choose a mode from the setup dropdown, then review directions, reps and force. Tap the radial or a direction row to inspect its settings. Isokinetic defaults to **10–33° for rear/rear diagonals** and **5–33° elsewhere**. Start/end tilt can be edited per direction for this session and reset to its source. Valid applied personal degree limits override defaults when available; existing percentage-only profile data does not fabricate degree limits. Changes clear the review check, invalid ranges block Begin, and configured tilt is carried into the simulated session and result record.
+Choose a mode from the setup dropdown, then review directions, reps and force. Tap the radial or a direction row to inspect its settings. Isokinetic defaults to **10–33° for rear/rear diagonals** and **5–33° elsewhere**. Start/end tilt can be edited per direction for this session and reset to its source. Valid applied personal degree limits override defaults when available; existing percentage-only profile data does not fabricate degree limits. Invalid ranges block Begin, and configured tilt is carried into the simulated session and result record.
 
 
 Every mode now has an editable starting tilt: **10° at rear/rear diagonals, 5° elsewhere**. **Isometric** holds (timed or Endurance) keep that tilt during the rep; Isokinetic also exposes its end tilt. Eccentric and ROM keep their existing motion behavior. Edits are separate for each mode and direction and appear in the simulated live session.

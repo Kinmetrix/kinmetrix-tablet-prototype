@@ -116,11 +116,11 @@ function readRosterImportFile(file){
 }
 function confirmRosterImport(){
  const o=state.overlay;
- if(state.actor!=='coach'||o?.type!=='roster-import'||o.step!=='review'||!o.preview)return;
+ if(state.actor!=='coach'||!hasJob('add-members')||o?.type!=='roster-import'||o.step!=='review'||!o.preview)return;
  const valid=o.preview.filter(row=>row.status==='Ready'),skipped=o.preview.length-valid.length;
  for(const row of valid){
   const name=row.name.trim().replace(/\s+/g,' '),words=name.split(' '),initials=[words[0],...(words.length>1?[words.at(-1)]:[])].map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
-  const member={id:'person-'+crypto.randomUUID(),name,initials,assigned:state.clinicianId,color:'',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false,createdInDemo:true};
+  const member={id:'person-'+crypto.randomUUID(),name,initials,staffIds:[state.clinicianId],color:'',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false,createdInDemo:true};
   people.push(member);
   if(row.email.trim())state.memberDetails[member.id]={...(state.memberDetails[member.id]||{}),email:row.email.trim()};
   if(typeof pulseEmitMembershipEvent==='function')pulseEmitMembershipEvent(member,'user_created',Date.now());
@@ -166,7 +166,7 @@ function rosterPassesFilter(row,ui){
 function rosterColumns(){const ui=rosterUI();ui.columns??=[...rosterDefaultColumns];return rosterColumnDefinitions.filter(col=>ui.columns.includes(col.key));}
 function rosterHeadToolsMarkup(){
  const count=rosterCompareSelection().length;
- return `<div class="roster-head-tools" id="roster-head-tools">${count?button('Clear','comparison-clear','ghost small-button',`data-source="roster"`):''}${button(icon('compare','icon-sm')+' Compare'+(count?` (${count})`:''),'comparison-open',count>=2?'small-button':'small-button','data-source="roster" aria-haspopup="dialog" '+(count<2?'disabled':''))}</div>`;
+ return `<div class="roster-head-tools" id="roster-head-tools">${count?button('Clear','comparison-clear','ghost pane-control',`data-source="roster"`):''}${button(icon('compare','icon-sm')+' Compare'+(count?` (${count})`:''),'comparison-open','pane-control','data-source="roster" aria-haspopup="dialog" '+(count<2?'disabled':''))}</div>`;
 }
 function rosterFilterFieldsMarkup(permitted){
  const ui=rosterUI(),valueOptions=rosterFilterValueOptions(ui.filterKind,permitted),showValue=ui.filterKind!=='all';
@@ -196,7 +196,7 @@ function directoryPersonSummary(p){
 }
 function rosterModel(){
  const ui=rosterUI(),query=ui.query.trim().toLowerCase(),permitted=visiblePeople();
- const rows=permitted.map(p=>({p,clinician:clinicians.find(c=>c.id===p.assigned),...directoryPersonSummary(p),program:memberPrograms(p.id).find(pr=>pr.completed<pr.total),details:state.memberDetails[p.id]||profileExampleDetails[p.id]||{}})).filter(row=>
+ const rows=permitted.map(p=>({p,clinician:{name:memberStaffNames(p)},...directoryPersonSummary(p),program:memberPrograms(p.id).find(pr=>pr.completed<pr.total),details:state.memberDetails[p.id]||profileExampleDetails[p.id]||{}})).filter(row=>
   (!query||query.split(/\s+/).every(word=>row.p.name.toLowerCase().includes(word)))&&
   rosterPassesFilter(row,ui)
  );
@@ -208,9 +208,9 @@ function directorySearch(id,label,value,placeholder){return `<div class="search-
 function rosterPage(){
  if(state.actor!=='coach')return peopleView();
  const permitted=visiblePeople();
- return `<main class="directory-page roster-workspace templates-hub staff-single-pane"><div class="settings-hub-pane" aria-label="Roster"><header class="settings-pane-head"><div class="settings-pane-head-row"><div class="settings-pane-head-text"><h1>Roster</h1></div><div class="settings-pane-head-actions">${rosterHeadToolsMarkup()}${button('Import','roster-import-open','small-button')}${button(icon('plus','icon-sm')+' Add person','add-person','primary','aria-haspopup="dialog"')}</div></div></header>
- ${rosterFilterToolbar(permitted)}
- <div id="roster-results">${rosterResults()}</div></div></main>`;
+ const canAdd=hasJob('add-members');
+ const inner=`<header class="settings-pane-head pulse-head-compact"><div class="settings-pane-head-row"><div class="settings-pane-head-text"><h1>Roster</h1></div><div class="settings-pane-head-actions roster-head-actions">${rosterHeadToolsMarkup()}${canAdd?`${button('Import','roster-import-open','pane-control')}${button(icon('plus','icon-sm')+' Add person','add-person','pane-control primary','aria-haspopup="dialog"')}`:''}</div></div></header>${rosterFilterToolbar(permitted)}<div id="roster-results">${rosterResults()}</div>`;
+ return `<main class="directory-page roster-workspace templates-hub staff-single-pane"><div class="settings-hub-pane pulse-layout" aria-label="Roster">${typeof boardPaneShell==='function'?boardPaneShell(inner):inner}</div></main>`;
 }
 function rosterCell(row,key){
  const missing='<span class="muted" aria-label="Not recorded">—</span>';
@@ -226,17 +226,22 @@ function rosterCell(row,key){
   const progress=`${row.program.completed} of ${row.program.total} sessions`;
   return `<div class="roster-program-cell"><button type="button" class="program-name-button roster-program-button" data-action="open-roster-program" data-id="${row.p.id}" aria-label="Open ${escapeHTML(row.program.name)} program for ${escapeHTML(row.p.name)}, ${progress}"><strong>${escapeHTML(row.program.name)}</strong></button><small class="muted">${progress}</small></div>`;
  }
- if(key==='clinician')return escapeHTML(row.clinician.name);
+ if(key==='clinician')return row.clinician.name?escapeHTML(row.clinician.name):'<span class="muted" aria-label="Not recorded">—</span>';
  if(key==='height')return row.details.heightCm?escapeHTML(row.details.heightCm)+' cm':missing;
  if(key==='weight')return row.details.bodyWeightKg?escapeHTML(row.details.bodyWeightKg)+' kg':missing;
  if(key==='activity')return row.details.activityLevel?escapeHTML(profileOptionLabel(activityOptions,row.details.activityLevel).split(' · ')[0]):missing;
  return missing;
 }
+function rosterIdentityAvatar(p){
+ const mini=avatar(p,'mini');
+ if(!memberPhoto(p))return mini;
+ return `<button type="button" class="roster-person-avatar" data-action="open-roster-person" data-id="${p.id}" aria-label="Open ${escapeHTML(p.name)}">${mini}</button>`;
+}
 function rosterResults(){
  const {rows,permitted}=rosterModel(),ui=rosterUI(),columns=rosterColumns(),compareCount=rosterCompareSelection().length;
- const footer=`<footer class="roster-table-footer"><p class="directory-result-count" role="status">${rows.length} of ${permitted.length} members</p>${compareCount?`<p class="roster-compare-hint muted small">${compareCount} selected for compare</p>`:''}</footer>`;
+ const footer=compareCount?`<footer class="roster-table-footer"><p class="roster-compare-hint muted small">${compareCount} selected for compare</p></footer>`:'';
  if(!rows.length)return `<div class="directory-empty"><h2>No matching members</h2><p>Try another name or clear the filters.</p>${button('Clear filters','clear-roster-filters','small-button')}</div>`;
- return `<div class="roster-table-shell"><div class="directory-table-scroll roster-table-scroll" tabindex="0" role="region" aria-label="Roster table, scroll for more columns"><table class="data-table directory-table roster-grid" style="min-width:${252+columns.reduce((sum,col)=>sum+col.width,0)}px"><caption class="sr-only">Clinic member roster</caption><thead><tr><th scope="col" class="comparison-select-column roster-sticky-head"><span class="sr-only">Compare</span></th><th scope="col" class="roster-sticky-head" style="min-width:195px" aria-sort="${ui.sort==='name'?(ui.descending?'descending':'ascending'):'none'}"><button type="button" data-action="sort-roster" data-sort="name">Name${ui.sort==='name'?icon('down','sort-icon '+(ui.descending?'descending':'ascending')):''}</button></th>${columns.map(col=>`<th scope="col" class="roster-sticky-head" style="min-width:${col.width}px" aria-sort="${ui.sort===col.key?(ui.descending?'descending':'ascending'):'none'}"><button type="button" data-action="sort-roster" data-sort="${col.key}">${col.label}${ui.sort===col.key?icon('down','sort-icon '+(ui.descending?'descending':'ascending')):''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr class="${rosterCompareSelection().includes(row.p.id)?'is-selected':''}"><td class="comparison-select-column">${comparisonCheckbox('roster',row.p.id,row.assessment,row.p.name)}</td><th scope="row"><div class="directory-identity">${photoAvatar(row.p,'mini')}<button type="button" class="directory-person" data-action="open-roster-person" data-id="${row.p.id}"><span>${escapeHTML(row.p.name)}</span></button></div></th>${columns.map(col=>`<td>${rosterCell(row,col.key)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${footer}</div>`;
+ return `<div class="roster-table-shell"><div class="directory-table-scroll roster-table-scroll" tabindex="0" role="region" aria-label="Roster table, scroll for more columns"><table class="data-table directory-table roster-grid" style="min-width:${252+columns.reduce((sum,col)=>sum+col.width,0)}px"><caption class="sr-only">Clinic member roster</caption><thead><tr><th scope="col" class="comparison-select-column roster-sticky-head"><span class="sr-only">Compare</span></th><th scope="col" class="roster-sticky-head" style="min-width:195px" aria-sort="${ui.sort==='name'?(ui.descending?'descending':'ascending'):'none'}"><button type="button" data-action="sort-roster" data-sort="name">Name${ui.sort==='name'?icon('down','sort-icon '+(ui.descending?'descending':'ascending')):''}</button></th>${columns.map(col=>`<th scope="col" class="roster-sticky-head" style="min-width:${col.width}px" aria-sort="${ui.sort===col.key?(ui.descending?'descending':'ascending'):'none'}"><button type="button" data-action="sort-roster" data-sort="${col.key}">${col.label}${ui.sort===col.key?icon('down','sort-icon '+(ui.descending?'descending':'ascending')):''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr class="${rosterCompareSelection().includes(row.p.id)?'is-selected':''}"><td class="comparison-select-column">${comparisonCheckbox('roster',row.p.id,row.assessment,row.p.name)}</td><th scope="row"><div class="directory-identity">${rosterIdentityAvatar(row.p)}<button type="button" class="directory-person" data-action="open-roster-person" data-id="${row.p.id}"><span>${escapeHTML(row.p.name)}</span></button></div></th>${columns.map(col=>`<td>${rosterCell(row,col.key)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${footer}</div>`;
 }
 function rosterColumnsDialog(){const selected=rosterColumns().map(col=>col.key);return `<div class="modal-backdrop"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><header class="dialog-header"><h2 id="dialog-title">Roster columns</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header><p class="directory-dialog-intro">Name stays visible.</p><div class="roster-column-options">${rosterColumnDefinitions.map(col=>`<label class="check-label"><input type="checkbox" name="roster-column" value="${col.key}" ${selected.includes(col.key)?'checked':''}>${col.label}${col.key==='weight'?' · kg':''}${col.key==='force'?' · kg':''}</label>`).join('')}</div><footer class="directory-dialog-footer">${button('Cancel','close-modal')}${button('Apply columns','apply-roster-columns','primary')}</footer></section></div>`;}
 function refreshRoster({refreshToolbar=false}={}){
@@ -246,17 +251,16 @@ function refreshRoster({refreshToolbar=false}={}){
  if(tools)tools.outerHTML=rosterHeadToolsMarkup();
  if(refreshToolbar){const toolbar=$('.roster-toolbar');if(toolbar)toolbar.outerHTML=rosterFilterToolbar(visiblePeople());}
 }
-function newPersonClinicians(){return state.rosterPolicy==='assigned'&&!isAdmin()?[clinician()]:clinicians;}
-function addPersonDialog(){return `<div class="modal-backdrop"><section class="dialog directory-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="add-person-intro"><header class="dialog-header"><h2 id="dialog-title">Add person</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header><p id="add-person-intro" class="directory-dialog-intro">Add a photo and name. Personal details can follow.</p><form id="add-person-form">${photoCaptureControl('new-person',state.overlay)}<label class="field-label" for="new-person-name">Full name</label><input id="new-person-name" name="name" type="text" autocomplete="off" required maxlength="80" placeholder="First and last name"><label class="field-label" for="new-person-email">Email <span class="muted">(optional)</span></label><input id="new-person-email" name="email" type="email" autocomplete="off" maxlength="120" placeholder="name@example.com"><label class="field-label" for="new-person-clinician">Assigned clinician</label><select id="new-person-clinician">${newPersonClinicians().map(c=>`<option value="${c.id}" ${c.id===state.clinicianId?'selected':''}>${escapeHTML(c.name)}</option>`).join('')}</select><footer class="directory-dialog-footer">${button('Cancel','close-modal')}<button type="submit" class="button primary">Add person</button></footer></form></section></div>`;}
+function addPersonDialog(){return `<div class="modal-backdrop"><section class="dialog directory-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="add-person-intro"><header class="dialog-header"><h2 id="dialog-title">Add person</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header><p id="add-person-intro" class="directory-dialog-intro">Add a photo and name. Personal details can follow.</p><form id="add-person-form">${photoCaptureControl('new-person',state.overlay)}<label class="field-label" for="new-person-name">Full name</label><input id="new-person-name" name="name" type="text" autocomplete="off" required maxlength="80" placeholder="First and last name"><label class="field-label" for="new-person-email">Email <span class="muted">(optional)</span></label><input id="new-person-email" name="email" type="email" autocomplete="off" maxlength="120" placeholder="name@example.com"><footer class="directory-dialog-footer">${button('Cancel','close-modal')}<button type="submit" class="button primary">Add person</button></footer></form></section></div>`;}
 function saveNewPerson(){
- if(state.actor!=='coach'||state.overlay?.type!=='add-person'||state.overlay.photoLoading)return;
- const form=$('#add-person-form'),field=$('#new-person-name'),name=field.value.trim().replace(/\s+/g,' '),email=$('#new-person-email').value.trim(),assigned=$('#new-person-clinician').value;
+ if(state.actor!=='coach'||!hasJob('add-members')||state.overlay?.type!=='add-person'||state.overlay.photoLoading)return;
+ const form=$('#add-person-form'),field=$('#new-person-name'),name=field.value.trim().replace(/\s+/g,' '),email=$('#new-person-email').value.trim();
  field.setCustomValidity(name?'':'Enter a name.');
  const emailField=$('#new-person-email');
  if(email&&!rosterImportEmailShapeOk(email)){emailField.setCustomValidity('Enter a valid email.');}else emailField.setCustomValidity('');
- if(!form.reportValidity()||!newPersonClinicians().some(c=>c.id===assigned))return;
+ if(!form.reportValidity())return;
  const words=name.split(' '),initials=[words[0],...(words.length>1?[words.at(-1)]:[])].map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
- const member={id:'person-'+crypto.randomUUID(),name,initials,assigned,color:'',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false,createdInDemo:true};
+ const member={id:'person-'+crypto.randomUUID(),name,initials,staffIds:[state.clinicianId],color:'',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false,createdInDemo:true};
  people.push(member);if(state.overlay.photo)state.memberPhotos[member.id]=state.overlay.photo;if(email)state.memberDetails[member.id]={...(state.memberDetails[member.id]||{}),email};if(typeof pulseEmitMembershipEvent==='function')pulseEmitMembershipEvent(member,'user_created',Date.now());state.overlay=null;
  Object.assign(directoryUI().roster,{query:'',filterKind:'all',filterValue:'all'});
  openDirectoryPerson(member.id,'roster','profile');
@@ -375,20 +379,21 @@ function templatesHubRail(activeLibraryId){
  </nav>`;
 }
 function templatesPaneHead(active,library){
- const saveAssessment=library==='assessments'?button('Save','save-assessment-workspace','primary'):'';
- const saveSessionPlan=library==='sessions'&&sessionWorkspaceTab()==='session-plan'?button('Save','save-session-workspace','primary'):'';
+ const saveAssessment=library==='assessments'?button('Save','save-assessment-workspace','pane-control primary'):'';
+ const saveSessionPlan=library==='sessions'&&sessionWorkspaceTab()==='session-plan'?button('Save','save-session-workspace','pane-control primary'):'';
  const createByLibrary={
   sessions:{action:'new-session-template',ariaLabel:'New session template'},
   programs:{action:'new-template',ariaLabel:'New program template'}
  };
  const create=createByLibrary[library];
  const showCreate=create&&!(library==='sessions'&&(sessionWorkspaceTab()==='session-plan'||state.sessionTemplateFocusId));
- const action=saveAssessment||saveSessionPlan||(showCreate?button(icon('plus','icon-sm')+' New template',create.action,'primary',`aria-label="${create.ariaLabel}"`):'');
+ const createAction=showCreate?button(icon('plus','icon-sm')+' New template',create.action,'pane-control primary',`aria-label="${create.ariaLabel}"`):'';
+ const action=saveAssessment||saveSessionPlan||createAction;
  const desc=active.description?`<p class="settings-pane-desc">${escapeHTML(active.description)}</p>`:'';
  return `<header class="settings-pane-head">
   <div class="settings-pane-head-row">
    <div class="settings-pane-head-text"><h1>${escapeHTML(active.label)}</h1>${desc}</div>
-   ${action?`<div class="settings-pane-head-actions">${action}</div>`:''}
+   ${action?`<div class="settings-pane-head-actions team-settings-head-actions">${action}</div>`:''}
   </div>
  </header>`;
 }
@@ -461,8 +466,8 @@ function assignProgramTemplate(){
  state.overlay=null;Object.assign(directoryUI().programs,{tab:'assigned',query:'',library:'programs'});openDirectoryPerson(member.id,'programs');toast('Program assigned to '+member.name+'.');
 }
 const directoryActions={
- 'add-person':()=>{if(state.actor!=='coach')return;openModal('add-person');$('#new-person-name')?.focus();},
- 'roster-import-open':()=>{if(state.actor!=='coach')return;openModal('roster-import',{step:'prepare',fileError:'',fileName:'',preview:null});},
+ 'add-person':()=>{if(state.actor!=='coach'||!hasJob('add-members'))return;openModal('add-person');$('#new-person-name')?.focus();},
+ 'roster-import-open':()=>{if(state.actor!=='coach'||!hasJob('add-members'))return;openModal('roster-import',{step:'prepare',fileError:'',fileName:'',preview:null});},
  'roster-import-download-template':()=>{if(state.overlay?.type!=='roster-import')return;downloadRosterImportTemplate();},
  'roster-import-back':()=>{if(state.overlay?.type!=='roster-import'||state.overlay.step!=='review')return;state.overlay={type:'roster-import',step:'prepare',fileError:'',fileName:'',preview:null};renderOverlay();},
  'roster-import-confirm':confirmRosterImport,
@@ -476,7 +481,7 @@ const directoryActions={
  'open-roster-activity':el=>openDirectoryPerson(el.dataset.id,'roster','history'),
  'sort-roster':el=>{const ui=rosterUI(),key=el.dataset.sort;if(!ROSTER_SORT_KEYS.has(key))return;ui.descending=ui.sort===key?!ui.descending:false;ui.sort=key;refreshRoster();$(`[data-action="sort-roster"][data-sort="${key}"]`)?.focus({preventScroll:true});},
  'clear-roster-filters':()=>{Object.assign(directoryUI().roster,{query:'',filterKind:'all',filterValue:'all',sort:'name',descending:false});refreshRoster({refreshToolbar:true});if(rosterUI().filterOpen)$('#roster-filter-kind')?.focus();else $('#directory-search')?.focus();},
- 'templates-library':el=>{if(!TEMPLATE_LIBRARIES.some(item=>item.id===el.dataset.library))return;visitTeamHub(el.dataset.library);$(`[data-action="templates-library"][data-library="${el.dataset.library}"]`)?.focus();},
+ 'templates-library':el=>{if(!TEMPLATE_LIBRARIES.some(item=>item.id===el.dataset.library)||!hasJob('edit-templates'))return;visitTeamHub(el.dataset.library);$(`[data-action="templates-library"][data-library="${el.dataset.library}"]`)?.focus();},
  'team-assessment-positions':el=>{
   if(!isTeamHubNav()||teamHubResolveCard()!=='assessments')return;
   const value=Number(el.dataset.value);
@@ -524,8 +529,8 @@ const directoryActions={
  'programs-tab':el=>{if(!['templates','assigned'].includes(el.dataset.tab))return;Object.assign(directoryUI().programs,{tab:el.dataset.tab,query:'',library:'programs'});render();$(`[data-tab="${el.dataset.tab}"]`)?.focus();},
  'browse-templates':()=>{Object.assign(directoryUI().programs,{tab:'templates',query:'',library:'programs'});render();},
  'clear-programs-search':()=>{directoryUI().programs.query='';render();$('#programs-search')?.focus();},
- 'new-template':()=>{if(state.actor==='coach')openModal('program-editor',programWizardOpenData());},
- 'edit-template':el=>{if(state.actor==='coach'&&clinicProgramTemplates().some(p=>p.id===el.dataset.id)){const t=clinicProgramTemplates().find(p=>p.id===el.dataset.id);openModal('program-editor',programWizardOpenData({id:el.dataset.id,editorDraft:{...t,load:{...programLoad(t)}}}));}},
+ 'new-template':()=>{if(state.actor==='coach'&&hasJob('edit-templates'))openModal('program-editor',programWizardOpenData());},
+ 'edit-template':el=>{if(state.actor==='coach'&&hasJob('edit-templates')&&clinicProgramTemplates().some(p=>p.id===el.dataset.id)){const t=clinicProgramTemplates().find(p=>p.id===el.dataset.id);openModal('program-editor',programWizardOpenData({id:el.dataset.id,editorDraft:{...t,load:{...programLoad(t)}}}));}},
  'program-wizard-back':()=>{const o=state.overlay;if(o?.type!=='program-editor'||(o.wizardStep??0)<=0)return;persistProgramWizardDraft(o);o.wizardStep-=1;updateProgramWizard('#plan-name');},
  'program-wizard-next':()=>{const o=state.overlay;if(o?.type!=='program-editor')return;const step=Number(o.wizardStep??0);if(step>=PROGRAM_WIZARD_STEPS-1)return;const form=$('#template-form');if(step===0){const name=$('#plan-name');name?.setCustomValidity(name.value.trim()?'':'Enter a program name.');if(!name?.reportValidity())return;}else if(form&&!form.reportValidity())return;persistProgramWizardDraft(o);o.wizardStep=step+1;o.maxWizardStep=Math.max(Number(o.maxWizardStep??0),o.wizardStep);updateProgramWizard(step===0?'#program-mode-detail-title':step===1?'#plan-positions':'#plan-load-kind');},
  'program-wizard-mode':el=>{const o=state.overlay;if(o?.type!=='program-editor'||(o.wizardStep??0)!==1||!sessionModeKeys('session').includes(el.dataset.mode))return;persistProgramWizardDraft(o);o.editorDraft={...programEditorOverlayDraft(o),type:el.dataset.mode};o.paused=matchMedia('(prefers-reduced-motion: reduce)').matches;updateProgramWizard(`[data-action="program-wizard-mode"][data-mode="${el.dataset.mode}"]`);},

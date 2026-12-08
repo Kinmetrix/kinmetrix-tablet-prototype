@@ -33,7 +33,7 @@
 .roster-grid .directory-person,
 .roster-grid .program-name-button,
 .roster-grid .roster-activity-button{min-height:0}
-.roster-grid .photo-avatar-button{min-width:30px;min-height:30px}
+.roster-grid .roster-person-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .roster-grid .directory-identity>.avatar{margin:0}
 .roster-program-cell{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:normal;max-width:180px}
 .roster-program-cell .roster-program-button{align-self:stretch;justify-content:flex-start;min-height:0;min-width:0;max-width:100%}
@@ -100,3 +100,135 @@
 .roster-import-prepare{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 12px}
 .roster-import-upload{cursor:pointer}
 .roster-import-preview-scroll{max-height:min(52vh,420px);margin:12px 0}
+
+.roster-workspace .pulse-head-compact .settings-pane-head-row{
+ align-items:center;min-height:44px;margin-bottom:0;
+}
+.roster-workspace .pulse-head-compact .settings-pane-head-text{
+ display:flex;align-items:center;min-height:44px;padding-left:16px;
+}
+.roster-workspace .pulse-head-compact .settings-pane-head-text h1{
+ min-height:0;line-height:1.25;
+}
+.roster-workspace .settings-pane-head-actions.roster-head-actions{
+ gap:8px;align-items:center;align-self:stretch;padding:0 8px 0 0;flex-shrink:0;
+ min-height:44px;
+}
+.roster-workspace .roster-head-tools{
+ display:flex;align-items:center;gap:8px;
+}
+.roster-workspace .directory-toolbar.roster-toolbar{
+ display:flex;align-items:stretch;gap:0;margin:0;padding:0;
+ min-height:44px;flex-shrink:0;
+ border:0;border-bottom:1px solid var(--line);
+ background:var(--background);
+}
+.roster-workspace .roster-toolbar .search-wrap.directory-search{
+ flex:1;min-width:160px;max-width:none;margin:0;
+ display:flex;align-items:center;gap:8px;
+ min-height:44px;padding:0 16px;
+ border:0;border-radius:0;background:transparent;
+}
+.roster-workspace .roster-toolbar .directory-search>.icon{
+ position:static;top:auto;left:auto;width:18px;height:18px;flex-shrink:0;
+}
+.roster-workspace .roster-toolbar .directory-search input{
+ height:auto;min-height:42px;padding:0;border:0;border-radius:0;background:transparent;font-size:14px;
+}
+.roster-workspace .roster-toolbar .directory-search:focus-within{
+ outline:3px solid var(--ring);outline-offset:-3px;
+}
+.roster-workspace .roster-toolbar .directory-search input:focus-visible{outline:0}
+.roster-workspace .roster-toolbar-filters{
+ display:flex;align-items:stretch;gap:0;flex-shrink:0;
+}
+.roster-workspace .roster-filter-anchor{
+ position:relative;display:flex;align-self:stretch;
+ border-left:1px solid var(--border);
+}
+.roster-workspace .roster-toolbar-icon-button{
+ align-self:stretch;min-height:44px;min-width:44px;width:44px;height:44px;
+ border-radius:0;background:transparent;
+}
+.roster-workspace .roster-toolbar-icon-button:hover{background:transparent}
+.roster-workspace .roster-toolbar-icon-button:active{transform:scale(0.97)}
+.roster-workspace .roster-toolbar-icon-button:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
+.roster-workspace .roster-columns-button{border-left:1px solid var(--border)}
+.roster-workspace .roster-toolbar-icon-button[aria-pressed=true],
+.roster-workspace .roster-toolbar-icon-button[aria-expanded=true]{
+ background:transparent;color:var(--ink);
+ box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--foreground) 55%,var(--background));
+}
+.roster-workspace .roster-filter-popover{
+ top:calc(100% + 6px);padding:6px;
+ border-radius:0;background:var(--popover,var(--surface));
+ box-shadow:0 4px 24px oklch(0.145 0 0 / 0.12);
+}
+.roster-workspace .roster-filter-popover .directory-filter select{
+ border-radius:0;min-height:44px;
+}
+.roster-workspace .roster-table-scroll{
+ border:0;border-top:0;border-radius:0;background:transparent;
+}
+.roster-workspace .roster-grid{
+ border-collapse:separate;
+ border-spacing:0;
+}
+.roster-workspace .roster-grid thead{
+ position:sticky;top:0;z-index:3;
+ background:var(--background);
+ box-shadow:0 1px 0 var(--line);
+}
+.roster-workspace .roster-table-scroll .roster-grid thead th.roster-sticky-head{
+ position:static;z-index:auto;
+ background:var(--background);
+ box-shadow:none;
+ border-bottom:0;
+}
+.roster-workspace .directory-table thead th{
+ height:auto;min-height:44px;padding:8px 14px;
+ background:var(--background);font-size:12px;font-weight:600;color:var(--muted);
+}
+.roster-workspace .directory-table thead button{
+ min-height:44px;font-size:12px;font-weight:600;color:var(--muted);
+}
+.roster-workspace .directory-table th,
+.roster-workspace .directory-table td{
+ padding:12px 14px;
+}
+.roster-workspace .directory-table th:first-child,
+.roster-workspace .directory-table td:first-child{padding-left:14px}
+.roster-workspace .roster-grid .comparison-select-column{padding:0}
+.roster-workspace .directory-table td:last-child,
+.roster-workspace .directory-table th:last-child{padding-right:14px}
+.roster-workspace .roster-grid tbody tr{height:auto;background:transparent}
+.roster-workspace .roster-grid tbody td,
+.roster-workspace .roster-grid tbody th{
+ padding-top:12px;padding-bottom:12px;
+ border-top:0;border-bottom:1px solid var(--line);
+}
+.roster-workspace .directory-table tbody tr:hover,
+.roster-workspace .roster-grid tr.is-selected{
+ background:transparent;
+}
+.roster-workspace .roster-grid tr.is-selected{
+ box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--foreground) 55%,var(--background));
+}
+.roster-workspace .roster-grid tr.is-selected .directory-person{font-weight:600}
+.roster-workspace .roster-grid .directory-person:active,
+.roster-workspace .roster-grid .roster-program-button:active,
+.roster-workspace .roster-grid .roster-activity-button:active{
+ background:transparent;border-radius:0;
+}
+.roster-workspace .roster-grid .directory-person:focus-visible,
+.roster-workspace .roster-grid .roster-program-button:focus-visible,
+.roster-workspace .roster-grid .roster-activity-button:focus-visible{
+ outline:3px solid var(--ring);outline-offset:-3px;border-radius:0;
+}
+.roster-workspace .roster-table-footer{
+ margin:0;padding:12px 16px;border-top:0;background:var(--background);
+}
+.roster-workspace .directory-empty{
+ padding:16px 14px;border-top:1px solid var(--line);
+}
+.roster-workspace .directory-empty h2{font-size:16px;font-weight:600;margin:0 0 8px}

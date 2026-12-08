@@ -35,9 +35,12 @@
 .radial-direction.selected .radial-angle{font-weight:650}
 .radial-scale{font-size:13px;fill:var(--muted);font-family:inherit;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
 .radial-direction[role=button]{cursor:pointer;outline:none}
-.radial-direction:focus-visible circle:last-of-type{stroke:var(--focus);stroke-width:2}
+.radial-direction:focus-visible .radial-hit{stroke:var(--focus);stroke-width:2}
 .report-chart-region .chart-legend{margin:4px 0 0;gap:16px;font-size:12px}
 .legend-swatch.current-comparison{background:var(--signal)}
+.report-chart-region--assessment .chart-legend .legend-swatch:not(.previous):not(.stability-swatch){background:var(--km-assessment-accent)}
+.report-chart-region--session .chart-legend .legend-swatch:not(.previous):not(.stability-swatch){background:var(--km-session-accent)}
+.report-chart-region--program .chart-legend .legend-swatch:not(.previous):not(.stability-swatch){background:var(--km-program-accent)}
 .stability-swatch{height:11px;width:17px;background:var(--plot-reference);opacity:.45;border:1px dotted var(--plot-reference)}
 .report-chart-hint{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
 .report-inspector{padding:16px 0 0;min-width:0}
@@ -171,6 +174,59 @@
 .history-footnote{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6;max-width:85ch}
 
 .history-radar-legend .stability-swatch{height:0;background:none;border:0;border-top:2px dotted var(--plot-reference);border-radius:0}
+
+.history-radar--assessment .history-radar-measure{fill:color-mix(in srgb,var(--km-assessment-subtle) 72%,transparent);stroke:var(--km-assessment-accent)}
+.history-radar--assessment .history-radar-forward{stroke:var(--km-assessment-accent)}
+.history-radar--session .history-radar-measure{fill:color-mix(in srgb,var(--km-session-subtle) 72%,transparent);stroke:var(--km-session-accent)}
+.history-radar--session .history-radar-forward{stroke:var(--km-session-accent)}
+.history-radar--program .history-radar-measure{fill:color-mix(in srgb,var(--km-program-subtle) 72%,transparent);stroke:var(--km-program-accent)}
+.history-radar--program .history-radar-forward{stroke:var(--km-program-accent)}
+
+.report-radial--assessment .report-current-polygon{fill:color-mix(in srgb,var(--km-assessment-subtle) 55%,transparent);stroke:var(--km-assessment-accent)}
+.report-radial--session .report-current-polygon{fill:color-mix(in srgb,var(--km-session-subtle) 55%,transparent);stroke:var(--km-session-accent)}
+.report-radial--program .report-current-polygon{fill:color-mix(in srgb,var(--km-program-subtle) 55%,transparent);stroke:var(--km-program-accent)}
+.report-radial--assessment:has(.report-previous-polygon) .report-current-polygon{fill:color-mix(in srgb,var(--km-assessment-subtle) 38%,transparent)}
+.report-radial--session:has(.report-previous-polygon) .report-current-polygon{fill:color-mix(in srgb,var(--km-session-subtle) 38%,transparent)}
+.report-radial--program:has(.report-previous-polygon) .report-current-polygon{fill:color-mix(in srgb,var(--km-program-subtle) 38%,transparent)}
+.report-radial--assessment:not(.report-radial--overview) .radial-direction{color:var(--muted)}
+.report-radial--assessment:not(.report-radial--overview) .radial-direction.selected{color:var(--km-assessment-accent)}
+.report-radial--session:not(.report-radial--overview) .radial-direction{color:var(--muted)}
+.report-radial--session:not(.report-radial--overview) .radial-direction.selected{color:var(--km-session-accent)}
+.report-radial--program:not(.report-radial--overview) .radial-direction{color:var(--muted)}
+.report-radial--program:not(.report-radial--overview) .radial-direction.selected{color:var(--km-program-accent)}
+.report-radial--assessment:not(.report-radial--overview) .radial-vertex{fill:var(--surface);stroke:var(--km-assessment-accent);stroke-width:2}
+.report-radial--session:not(.report-radial--overview) .radial-vertex{fill:var(--surface);stroke:var(--km-session-accent);stroke-width:2}
+.report-radial--program:not(.report-radial--overview) .radial-vertex{fill:var(--surface);stroke:var(--km-program-accent);stroke-width:2}
+.report-radial--assessment:not(.report-radial--overview) .radial-direction.selected .radial-vertex{fill:var(--km-assessment-accent)}
+.report-radial--session:not(.report-radial--overview) .radial-direction.selected .radial-vertex{fill:var(--km-session-accent)}
+.report-radial--program:not(.report-radial--overview) .radial-direction.selected .radial-vertex{fill:var(--km-program-accent)}
+.report-radial--assessment .symmetry-highlight-line{stroke:var(--km-assessment-accent)}
+.report-radial--session .symmetry-highlight-line{stroke:var(--km-session-accent)}
+.report-radial--program .symmetry-highlight-line{stroke:var(--km-program-accent)}
+.report-chart-region--assessment .rep-sparkline path{stroke:var(--km-assessment-accent)}
+.report-chart-region--session .rep-sparkline path{stroke:var(--km-session-accent)}
+.report-chart-region--program .rep-sparkline path{stroke:var(--km-program-accent)}
+.report-direction-layout--assessment .rep-sparkline path{stroke:var(--km-assessment-accent)}
+.report-direction-layout--session .rep-sparkline path{stroke:var(--km-session-accent)}
+.report-direction-layout--program .rep-sparkline path{stroke:var(--km-program-accent)}
+.report-radial--overview .radial-hit{stroke:none;pointer-events:all}
+.report-radial--overview .person-orientation{opacity:.55}
+.report-radial--overview .radial-vertex{fill:var(--surface);stroke:var(--foreground);stroke-width:2}
+.report-radial--overview.report-radial--assessment .radial-vertex{stroke:var(--km-assessment-accent)}
+.report-radial--overview.report-radial--session .radial-vertex{stroke:var(--km-session-accent)}
+.report-radial--overview.report-radial--program .radial-vertex{stroke:var(--km-program-accent)}
+.report-radial--overview .overview-radial-legend-force{stroke:var(--foreground)}
+.report-radial--overview.report-radial--assessment .overview-radial-legend-force{stroke:var(--km-assessment-accent)}
+.report-radial--overview.report-radial--session .overview-radial-legend-force{stroke:var(--km-session-accent)}
+.report-radial--overview.report-radial--program .overview-radial-legend-force{stroke:var(--km-program-accent)}
+.report-radial--overview .radial-angle{fill:var(--muted);font-size:12px;font-weight:500}
+.report-radial--overview .radial-direction.selected .radial-angle{fill:var(--ink);font-weight:650}
+.report-radial--overview.report-radial--assessment .radial-direction.selected .radial-vertex{fill:var(--km-assessment-accent)}
+.report-radial--overview.report-radial--session .radial-direction.selected .radial-vertex{fill:var(--km-session-accent)}
+.report-radial--overview.report-radial--program .radial-direction.selected .radial-vertex{fill:var(--km-program-accent)}
+.report-radial--overview.report-radial--assessment .radial-direction.selected .radial-angle{fill:var(--km-assessment-accent)}
+.report-radial--overview.report-radial--session .radial-direction.selected .radial-angle{fill:var(--km-session-accent)}
+.report-radial--overview.report-radial--program .radial-direction.selected .radial-angle{fill:var(--km-program-accent)}
 
  .report-metric-tabs .metric-tab{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
  .report-metric-tabs .metric-tab>span:first-child{grid-column:1/-1}
