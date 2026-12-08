@@ -841,7 +841,7 @@ function teamHubPage() {
   const activeItem = teamHubCardMeta(card) || SETTINGS_RAIL_SECTIONS[0];
   return `<main class="directory-page settings-page settings-hub templates-hub team-hub-layout staff-single-pane" aria-label="${escapeHTML(activeItem.label)}">
     <div class="settings-hub-pane team-hub-pane pulse-layout" aria-label="${escapeHTML(activeItem.label)}">
-      ${boardPaneShell(`${teamHubDetailHead(activeItem, card)}<div class="team-hub-board-body">${teamHubDetailBody(card)}</div>`)}
+      ${boardPaneShell(`${teamHubDetailHead(activeItem, card)}<div class="team-hub-board-body${card === 'device' ? ' team-hub-board-body--device' : ''}">${teamHubDetailBody(card)}</div>`, card === 'device' ? 'is-device-pane' : '')}
     </div>
   </main>`;
 }
