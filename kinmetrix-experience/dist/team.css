@@ -160,10 +160,12 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .assessment-workspace--split{max-width:none;width:100%}
 .assessment-workspace--chooser{max-width:none;width:100%;flex:1;min-height:0}
 .assessment-workspace-lead{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
-.settings-pane-head-actions .save-area{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.settings-pane-head-actions .save-status{font-size:13px;color:var(--muted);white-space:nowrap}
-.settings-pane-head-actions .save-status.is-dirty{color:var(--ink);font-weight:500}
-.settings-pane-head-actions .save-status.is-dirty::before{content:"";display:inline-block;width:7px;height:7px;margin:-1px 8px 0 0;border-radius:50%;background:var(--signal);vertical-align:middle}
+.form-commit{display:flex;align-items:center;gap:12px;margin-top:16px;max-width:420px}
+.form-commit .save-area{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.form-commit .save-status{font-size:13px;color:var(--muted);white-space:nowrap}
+.form-commit .save-status.is-dirty{color:var(--ink);font-weight:500}
+.form-commit .save-status.is-dirty::before{content:"";display:inline-block;width:7px;height:7px;margin:-1px 8px 0 0;border-radius:50%;background:var(--signal);vertical-align:middle}
+.assessment-protocol-form .settings > .form-commit{max-width:none;margin-top:8px}
 .assessment-protocol-form{display:grid;grid-template-columns:27rem minmax(0,1fr);gap:24px;align-items:start;width:100%;max-width:none;flex:1;min-height:0}
 .assessment-protocol-form .settings{display:grid;gap:16px;align-content:start;min-width:0}
 .protocol-editor-stack{display:grid;gap:16px}
@@ -373,9 +375,9 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .team-hub-layout .pulse-head-compact .settings-pane-head-row{margin-bottom:0;align-items:center;flex-wrap:nowrap;width:100%;gap:12px}
 .team-hub-layout .pulse-head-compact .settings-pane-head-text{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0;padding-right:16px}
 .team-hub-layout .pulse-head-compact .settings-pane-desc{margin:0;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.team-hub-layout .pulse-head-compact .settings-pane-head-actions{flex-shrink:0;padding-right:16px}
-.team-hub-layout .settings-pane-head-actions.team-settings-head-actions{padding-top:0;padding-right:8px;align-items:center;gap:8px}
-.team-settings-save-header .save-status[hidden]{display:none}
+.team-hub-layout .pulse-head-compact .settings-pane-head-actions{flex-shrink:0;padding-right:6px}
+.team-hub-layout .settings-pane-head-actions.team-settings-head-actions{padding-top:0;padding-right:6px;align-items:center;gap:8px}
+.team-settings-save .save-status[hidden]{display:none}
 .team-hub-layout .team-hub-board-body{flex:0 0 auto;min-width:0;padding:16px 16px 24px}
 .team-hub-layout .pulse-scroll-body.is-device-pane{overflow:hidden}
 .team-hub-layout .team-hub-board-body--device{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:16px}

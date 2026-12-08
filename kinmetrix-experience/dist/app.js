@@ -123,20 +123,22 @@ function backNavButton(label, action, attrs = '', extraClass = '') {
   return `<button type="button" class="${cls}" data-action="${action}" ${attrs}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>${escapeHTML(label)}</span></button>`;
 }
 // A consistent, shallow navigation row above page identity and actions.
-function breadcrumbBar(items){
- return `<nav class="page-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map((item,index)=>`<li>${index?`<span class="breadcrumb-separator" aria-hidden="true">${icon('chevron','icon-sm')}</span>`:''}${item.action?`<button type="button" class="breadcrumb-link" data-action="${item.action}" ${item.attrs||''}>${escapeHTML(item.label)}</button>`:`<span class="breadcrumb-current" aria-current="page">${escapeHTML(item.label)}</span>`}</li>`).join('')}</ol></nav>`;
+function breadcrumbBar(items,actions=''){
+ const trail=`<ol>${items.map((item,index)=>`<li>${index?`<span class="breadcrumb-separator" aria-hidden="true">${icon('chevron','icon-sm')}</span>`:''}${item.action?`<button type="button" class="breadcrumb-link" data-action="${item.action}" ${item.attrs||''}>${escapeHTML(item.label)}</button>`:`<span class="breadcrumb-current" aria-current="page">${escapeHTML(item.label)}</span>`}</li>`).join('')}</ol>`;
+ const extra=actions?`<div class="page-breadcrumbs-actions">${actions}</div>`:'';
+ return `<nav class="page-breadcrumbs${actions?' page-breadcrumbs--with-actions':''}" aria-label="Breadcrumb">${trail}${extra}</nav>`;
 }
 function memberBreadcrumbRoot(){
  if(state.actor!=='coach'||state.guided)return [];
  const label=state.memberOrigin==='roster'?'Roster':state.memberOrigin==='pulse'?'Pulse':['settings','team','programs'].includes(state.memberOrigin)?'Settings':'Find';
  return [{label,action:'breadcrumb-directory'}];
 }
-function memberBreadcrumbs(){
+function memberBreadcrumbs(actions=''){
  const tab=['history','programs','profile'].includes(state.tab)?state.tab:'overview';
  const items=[...memberBreadcrumbRoot(),{label:person().name,action:'breadcrumb-member'}];
  if(state.workingRangeOpen) items.push({label:'Profile',action:'close-working-range'},{label:'Personal working range'});
  else items.push({label:tab[0].toUpperCase()+tab.slice(1)});
- return breadcrumbBar(items);
+ return breadcrumbBar(items,actions);
 }
 function sessionBreadcrumbs(){
  if(state.stage==='live')return '';
