@@ -175,6 +175,8 @@ assert.match(sessionOnlyHtml, /data-tab="overview"/);
 assert.match(sessionOnlyHtml, /data-tab="programs"/);
 assert.match(sessionOnlyHtml, /data-action="new-session"/);
 assert.doesNotMatch(sessionOnlyHtml, /overview-latest/);
+assert.doesNotMatch(sessionOnlyHtml, /Last visit/);
+assert.doesNotMatch(sessionOnlyHtml, /First visit/);
 
 console.log('member-sign-in-check: ok');
 `,

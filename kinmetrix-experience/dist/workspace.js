@@ -41,7 +41,8 @@ function memberWorkspaceView(){
  const waiverNext=waiverBlocksCurrent();
  const body=state.workingRangeOpen&&typeof workingRangeView==='function'?workingRangeView():state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
  const visitLine=state.history.some(h=>h.personId===p.id)?'Last visit Today':p.last?'Last visit '+p.last:'First visit';
- const context=continuing?`<button type="button" class="member-program-context" data-action="member-program-details" data-program-id="${continuing.id}" aria-label="View ${escapeHTML(continuing.name)} program"><span>${escapeHTML(continuing.name)}</span><span class="member-program-next">Next: session ${continuing.completed+1} of ${continuing.total}</span></button>`:`<p class="member-visit-context">${escapeHTML(visitLine)}</p>`;
+ const sessionOnly=memberSessionOnly();
+ const context=sessionOnly?'':continuing?`<button type="button" class="member-program-context" data-action="member-program-details" data-program-id="${continuing.id}" aria-label="View ${escapeHTML(continuing.name)} program"><span>${escapeHTML(continuing.name)}</span><span class="member-program-next">Next: session ${continuing.completed+1} of ${continuing.total}</span></button>`:`<p class="member-visit-context">${escapeHTML(visitLine)}</p>`;
  const email=memberDetails().email||profileExampleDetails[p.id]?.email||'';
  const who=`${photoAvatar(p,'large')}<div class="member-identity"><h1 tabindex="-1">${escapeHTML(p.name)}</h1>${email?`<p class="member-email">${escapeHTML(email)}</p>`:''}</div>`;
  const actions=`<div class="member-header-actions" role="group" aria-label="Session actions">${state.actor==='member'?button(icon('logout','icon-sm')+' Leave','signout','ghost','aria-label="Leave station"'):''}${memberSessionActions(continuing,waiverNext)}</div>`;

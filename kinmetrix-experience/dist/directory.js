@@ -241,7 +241,7 @@ function rosterCell(row,key){
  if(key==='height')return row.details.heightCm?escapeHTML(row.details.heightCm)+' cm':missing;
  if(key==='weight')return row.details.bodyWeightKg?escapeHTML(row.details.bodyWeightKg)+' kg':missing;
  if(key==='activity')return row.details.activityLevel?escapeHTML(profileOptionLabel(activityOptions,row.details.activityLevel).split(' · ')[0]):missing;
- if(key==='memberId'){const id=memberStoredMemberId(row.p.id);return id?escapeHTML(id):missing;}
+ if(key==='memberId'){const id=memberStoredMemberId(row.p.id);return id?escapeHTML(id):walkUpMethods().memberId?'<span class="muted">No ID</span>':missing;}
  return missing;
 }
 function rosterIdentityAvatar(p){
