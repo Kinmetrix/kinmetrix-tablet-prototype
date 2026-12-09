@@ -4,6 +4,7 @@ const TEAM_ONBOARDING_FIELDS = [
   {id: 'height', label: 'Height', on: true},
   {id: 'weight', label: 'Weight', on: true},
   {id: 'dob', label: 'Date of birth', on: false},
+  {id: 'memberId', label: 'Member ID', on: false},
   {id: 'team', label: 'Current team', on: true},
   {id: 'sport', label: 'Sport', on: true},
   {id: 'position', label: 'Position', on: true},
@@ -56,6 +57,9 @@ function teamSettings() {
     logo: 'assets/team-northside.png',
     forceUnit: 'kg',
     onboarding: Object.fromEntries(TEAM_ONBOARDING_FIELDS.map(field => [field.id, field.on])),
+    walkUp: {nameDob: true, qr: true, memberId: false},
+    memberIdLabel: 'Member ID',
+    memberStationAccess: 'full',
     waiverPolicy: 'before-session',
     sessionPlan: {sessionsPerWeek: 2, weeks: 6, templateId: 'light'}
   };
@@ -66,12 +70,51 @@ function teamSettings() {
   team.forceUnit = exportForceUnits[team.forceUnit] ? team.forceUnit : 'kg';
   team.onboarding = {...defaults.onboarding, ...team.onboarding};
   delete team.onboarding.waiver;
+  const walkUp = {...defaults.walkUp, ...team.walkUp};
+  team.walkUp = {nameDob: walkUp.nameDob !== false, qr: walkUp.qr !== false, memberId: walkUp.memberId === true};
+  team.memberIdLabel = String(team.memberIdLabel || defaults.memberIdLabel).trim() || defaults.memberIdLabel;
+  team.memberStationAccess = team.memberStationAccess === 'session-only' ? 'session-only' : 'full';
   if (!TEAM_WAIVER_POLICIES.some(item => item.id === team.waiverPolicy)) team.waiverPolicy = defaults.waiverPolicy;
   team.sessionPlan = {...defaults.sessionPlan, ...team.sessionPlan};
   if (!clinicSessionTemplates().some(item => item.id === team.sessionPlan.templateId)) team.sessionPlan.templateId = 'light';
   team.assessment = normalizeTeamAssessment(team.assessment);
   team.rom = normalizeTeamRom(team.rom, team.assessment);
   return team;
+}
+
+function walkUpMethods() {
+  return teamSettings().walkUp;
+}
+
+function walkUpHasMemberPath() {
+  const methods = walkUpMethods();
+  return methods.nameDob || methods.qr || methods.memberId;
+}
+
+function memberStationAccess() {
+  return teamSettings().memberStationAccess;
+}
+
+function memberIdLabel() {
+  return teamSettings().memberIdLabel;
+}
+
+function normalizeMemberId(value) {
+  return String(value ?? '').trim();
+}
+
+function memberIdKey(value) {
+  return normalizeMemberId(value).toLowerCase();
+}
+
+function memberStoredMemberId(personId) {
+  return normalizeMemberId(state.memberDetails[personId]?.memberId);
+}
+
+function memberIdTaken(value, exceptPersonId) {
+  const key = memberIdKey(value);
+  if (!key) return false;
+  return people.some(person => person.id !== exceptPersonId && memberIdKey(memberStoredMemberId(person.id)) === key);
 }
 
 const TEAM_ROM_DEFAULTS = {
@@ -867,6 +910,24 @@ function teamPreferencesBlocks() {
       <p class="directory-footnote">Member sign-in opens the pairing screen; identity confirmation is on that screen if needed. Choose which path gets the primary button after Lock.</p>
       ${[['coach', 'Clinician access'], ['member', 'Member self-service']].map(([value, label]) =>
         `<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
+      ).join('')}
+    </section>
+    <section class="settings-block" aria-labelledby="settings-walkup-title">
+      <h2 id="settings-walkup-title">Member walk-up</h2>
+      <p class="directory-footnote">Staff access stays available. Turn on the ways a member can identify themselves.</p>
+      <ul class="settings-toggle-list">
+        ${[['nameDob', 'Name and date of birth'], ['qr', 'Scan with the Kinmetrix app'], ['memberId', memberIdLabel()]].map(([id, label]) =>
+          `<li><label class="check-label"><input type="checkbox" name="walk-up-method" value="${id}" ${walkUpMethods()[id] ? 'checked' : ''}>${label}</label></li>`
+        ).join('')}
+      </ul>
+      <label class="field-label" for="member-id-label">Member ID label</label>
+      <input id="member-id-label" type="text" maxlength="40" value="${escapeHTML(memberIdLabel())}" autocomplete="off">
+    </section>
+    <section class="settings-block" aria-labelledby="settings-member-access-title">
+      <h2 id="settings-member-access-title">Member station access</h2>
+      <p class="directory-footnote">Session only hides history and profile. Members can still run today’s programs and start other exercises.</p>
+      ${[['full', 'Full member home'], ['session-only', 'Session only']].map(([value, label]) =>
+        `<label class="radio-row"><input type="radio" name="member-station-access" value="${value}" ${memberStationAccess() === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
       ).join('')}
     </section>` : ''}`;
 }

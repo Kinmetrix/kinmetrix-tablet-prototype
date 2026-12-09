@@ -117,6 +117,48 @@ function stationSignInScanChipMarkup() {
   </button>`;
 }
 
+function stationSignInIdentityChipMarkup() {
+  return `<button type="button" class="scan-qr-chip" data-action="member-signin-use-identity">
+    <span class="scan-qr-chip-visual" aria-hidden="true">
+      <span class="scan-identity-mark" aria-hidden="true">${icon('user')}</span>
+    </span>
+    <span class="scan-qr-chip-label">Use name and date of birth</span>
+  </button>`;
+}
+
+function stationSignInMemberIdChipMarkup() {
+  return `<button type="button" class="scan-qr-chip" data-action="member-signin-use-member-id">
+    <span class="scan-qr-chip-visual" aria-hidden="true">
+      <span class="scan-identity-mark" aria-hidden="true">${icon('user')}</span>
+    </span>
+    <span class="scan-qr-chip-label">${escapeHTML(memberIdLabel())}</span>
+  </button>`;
+}
+
+function stationSignInAltChips(current) {
+  const methods = walkUpMethods();
+  const chips = [];
+  if (methods.qr && current !== 'scan') chips.push(stationSignInScanChipMarkup());
+  if (methods.nameDob && current !== 'identity') chips.push(stationSignInIdentityChipMarkup());
+  if (methods.memberId && current !== 'member-id') chips.push(stationSignInMemberIdChipMarkup());
+  return chips.length ? `<div class="scan-qr-chip-row">${chips.join('')}</div>` : '';
+}
+
+function stationSignInDefaultStep() {
+  const methods = walkUpMethods();
+  if (methods.nameDob) return 'identity';
+  if (methods.memberId) return 'member-id';
+  if (methods.qr) return 'scan';
+  return 'identity';
+}
+
+function stationSignInResolveMemberById(value) {
+  const key = memberIdKey(value);
+  if (!key) return null;
+  const match = people.find(person => memberIdKey(memberStoredMemberId(person.id)) === key);
+  return match ? match.id : null;
+}
+
 function stationSignInScanMarkup(signIn) {
   const token = signIn?.pairToken || stationSignInPairToken();
   const label = stationSignInPairLabel(token);
@@ -131,12 +173,7 @@ function stationSignInScanMarkup(signIn) {
       </div>
       <button type="button" class="btn-text" data-action="member-signin-phone-ready">${icon('phone', 'icon-sm')} Already opened this on your phone?</button>
     </div>
-    <button type="button" class="scan-qr-chip" data-action="member-signin-use-identity">
-      <span class="scan-qr-chip-visual" aria-hidden="true">
-        <span class="scan-identity-mark" aria-hidden="true">${icon('user')}</span>
-      </span>
-      <span class="scan-qr-chip-label">Use name and date of birth</span>
-    </button>
+    ${stationSignInAltChips('scan')}
   </div>`;
 }
 
@@ -193,7 +230,42 @@ function stationSignInIdentityMarkup() {
     <p id="auth-error" class="form-error" role="alert" hidden></p>
     <button type="button" class="cta on-light" data-action="confirm-member-identity"><span>Continue</span>${stationSignInCtaArrow()}</button>
   </form>
-  ${stationSignInScanChipMarkup()}
+  ${stationSignInAltChips('identity')}
+  </div>`;
+}
+
+function stationSignInMemberIdMarkup() {
+  const label = escapeHTML(memberIdLabel());
+  return `<div class="identity-shell">
+  <form class="identity" id="station-sign-in-member-id-form" autocomplete="off">
+    <h2 class="day-title">Find your record</h2>
+    <p class="day-deck">Enter the ${label.toLowerCase()} on file.</p>
+    <label class="field">
+      <span>${label}</span>
+      <span class="field-shell">
+        <input id="member-id" name="memberId" type="text" spellcheck="false" maxlength="40" autocomplete="off" required>
+      </span>
+    </label>
+    <p id="auth-error" class="form-error" role="alert" hidden></p>
+    <button type="button" class="cta on-light" data-action="confirm-member-id"><span>Continue</span>${stationSignInCtaArrow()}</button>
+  </form>
+  ${stationSignInAltChips('member-id')}
+  </div>`;
+}
+
+function stationSignInConfirmMarkup(signIn) {
+  const person = people.find(item => item.id === signIn?.pendingPersonId);
+  if (!person) return stationSignInMemberIdMarkup();
+  return `<div class="identity-shell">
+  <div class="identity">
+    <h2 class="day-title">Is this you?</h2>
+    <p class="day-deck">Confirm to continue on this station.</p>
+    <div class="member-match">${photoAvatar(person, 'large')}<div class="member-identity"><h3>${escapeHTML(person.name)}</h3></div></div>
+    <div class="button-row">
+      <button type="button" class="button" data-action="member-signin-reject-match">Not me</button>
+      <button type="button" class="cta on-light" data-action="confirm-member-match"><span>Continue</span>${stationSignInCtaArrow()}</button>
+    </div>
+  </div>
   </div>`;
 }
 
@@ -202,5 +274,7 @@ function stationSignInStepContent(signIn) {
   if (signIn.step === 'waiting') return stationSignInWaitingMarkup();
   if (signIn.step === 'success') return stationSignInSuccessMarkup();
   if (signIn.step === 'identity') return stationSignInIdentityMarkup();
+  if (signIn.step === 'member-id') return stationSignInMemberIdMarkup();
+  if (signIn.step === 'confirm') return stationSignInConfirmMarkup(signIn);
   return stationSignInScanMarkup(signIn);
 }

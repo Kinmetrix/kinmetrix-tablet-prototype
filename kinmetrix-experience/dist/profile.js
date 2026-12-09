@@ -2,8 +2,8 @@
 const profileExampleDetails={alex:{email:'alex.morgan@example.com',heightCm:178,bodyWeightKg:78.4,handedness:'right',activityLevel:'moderate',primaryActivity:'Hiking and strength training',goals:'Build strength and return to regular training.'}};
 const handednessOptions=[['','Not recorded'],['right','Right-handed'],['left','Left-handed'],['both','Both / ambidextrous']];
 const activityOptions=[['','Not recorded'],['low','Low · mostly seated'],['light','Light · occasional activity'],['moderate','Moderate · regular activity'],['high','High · frequent training']];
-const profileFieldNames=['heightCm','bodyWeightKg','handedness','activityLevel','primaryActivity','goals'];
-function memberDetails(){return state.memberDetails[state.personId]||profileExampleDetails[state.personId]||{heightCm:null,bodyWeightKg:null,handedness:'',activityLevel:'',primaryActivity:'',goals:''};}
+const profileFieldNames=['heightCm','bodyWeightKg','handedness','activityLevel','primaryActivity','goals','memberId'];
+function memberDetails(){return {heightCm:null,bodyWeightKg:null,handedness:'',activityLevel:'',primaryActivity:'',goals:'',memberId:'',...(profileExampleDetails[state.personId]||{}),...(state.memberDetails[state.personId]||{})};}
 function canEditMemberDetails(){return state.actor==='coach'&&visiblePeople().some(p=>p.id===state.personId);}
 function profileDraftKey(){return `${state.clinicianId}:${state.personId}`;}
 function activeProfileDraft(){return canEditMemberDetails()?state.profileDrafts[profileDraftKey()]:null;}
@@ -11,6 +11,7 @@ function profileValue(value,unit=''){return value===null||value===undefined||val
 function profileOptionLabel(options,value){return options.find(option=>option[0]===value)?.[1]||'Not recorded';}
 function profileSelect(id,label,field,options,value){return `<div class="profile-edit-field"><label for="${id}">${label}</label><select id="${id}" data-profile-field="${field}">${options.map(([key,text])=>`<option value="${key}" ${key===value?'selected':''}>${text}</option>`).join('')}</select></div>`;}
 function profileDetailsReadView(d){return `<dl class="profile-detail-grid">
+ <div><dt>${escapeHTML(memberIdLabel())}</dt><dd>${profileValue(d.memberId)}</dd></div>
  <div><dt>Height</dt><dd>${profileValue(d.heightCm,'cm')}</dd></div>
  <div><dt>Body weight</dt><dd>${profileValue(d.bodyWeightKg,'kg')}</dd></div>
  <div><dt>Handedness</dt><dd class="profile-text-value">${d.handedness?escapeHTML(profileOptionLabel(handednessOptions,d.handedness)):profileValue(null)}</dd></div>
@@ -18,6 +19,7 @@ function profileDetailsReadView(d){return `<dl class="profile-detail-grid">
  </dl><dl class="profile-context-fields"><div><dt>Primary activity / sport</dt><dd>${profileValue(d.primaryActivity)}</dd></div><div><dt>Goals</dt><dd>${profileValue(d.goals)}</dd></div></dl>`;}
 function profileDetailsEditView(d){return `<form id="member-details-form" class="profile-edit-form" novalidate>
  ${photoCaptureControl('profile',d)}
+ <div class="profile-edit-field"><label for="profile-member-id">${escapeHTML(memberIdLabel())}</label><input id="profile-member-id" data-profile-field="memberId" type="text" maxlength="40" value="${escapeHTML(d.memberId||'')}" placeholder="Not recorded"></div>
  <div class="profile-edit-grid"><div class="profile-edit-field"><label for="profile-height">Height <span>cm</span></label><input id="profile-height" data-profile-field="heightCm" type="number" inputmode="decimal" min="0.1" step="0.1" value="${escapeHTML(d.heightCm??'')}" placeholder="Not recorded"></div>
  <div class="profile-edit-field"><label for="profile-weight">Body weight <span>kg</span></label><input id="profile-weight" data-profile-field="bodyWeightKg" type="number" inputmode="decimal" min="0.1" step="0.1" value="${escapeHTML(d.bodyWeightKg??'')}" placeholder="Not recorded"></div>
  ${profileSelect('profile-handedness','Handedness','handedness',handednessOptions,d.handedness)}
@@ -41,6 +43,7 @@ function saveMemberDetails(){
  const form=$('#member-details-form');if(!form?.reportValidity())return;
  const draft=activeProfileDraft(),next={};
  for(const field of profileFieldNames){const value=draft[field];next[field]=['heightCm','bodyWeightKg'].includes(field)?value===''||value===null?null:Number(value):String(value||'').trim();}
+ if(next.memberId&&memberIdTaken(next.memberId,state.personId)){toast('This '+memberIdLabel().toLowerCase()+' is already on the roster.');return;}
  if(['heightCm','bodyWeightKg'].some(key=>next[key]!==null&&(!Number.isFinite(next[key])||next[key]<=0)))return;
  if(!handednessOptions.some(([key])=>key===next.handedness)||!activityOptions.some(([key])=>key===next.activityLevel))return;
  state.memberDetails[state.personId]={...memberDetails(),...next,updatedAt:new Date().toISOString(),updatedBy:clinician().name};

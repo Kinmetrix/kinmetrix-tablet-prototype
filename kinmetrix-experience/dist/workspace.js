@@ -23,8 +23,12 @@ function memberHasSessionData(personId=state.personId){
  if(member.baseline||member.program)return true;
  return state.history.some(record=>record.personId===personId);
 }
+function memberSessionOnly(){
+ return state.actor==='member'&&memberStationAccess()==='session-only';
+}
 function memberTabNav(){
- return `<nav class="member-tabs" aria-label="Member workspace">${['overview','history','programs','profile'].map(tab=>{const locked=(tab==='history'||tab==='programs')&&!memberHasSessionData(),current=state.tab===tab;return `<button class="member-tab ${current?'active':''}" data-action="member-tab" data-tab="${tab}" ${locked?'disabled':''} ${current?'aria-current="page"':''}>${tab[0].toUpperCase()+tab.slice(1)}</button>`;}).join('')}</nav>`;
+ const tabs=memberSessionOnly()?['overview','programs']:['overview','history','programs','profile'];
+ return `<nav class="member-tabs" aria-label="Member workspace">${tabs.map(tab=>{const locked=!memberSessionOnly()&&(tab==='history'||tab==='programs')&&!memberHasSessionData(),current=state.tab===tab;return `<button class="member-tab ${current?'active':''}" data-action="member-tab" data-tab="${tab}" ${locked?'disabled':''} ${current?'aria-current="page"':''}>${tab[0].toUpperCase()+tab.slice(1)}</button>`;}).join('')}</nav>`;
 }
 function memberSessionActions(continuing,waiverNext){
  if(state.actor==='coach'&&!hasJob('run-sessions'))return '';
@@ -32,7 +36,8 @@ function memberSessionActions(continuing,waiverNext){
 }
 function memberWorkspaceView(){
  const p=person(),selected=selectedPersonProgram(),continuing=selected&&selected.completed<selected.total?selected:activeProgram();
- if((state.tab==='history'||state.tab==='programs')&&!memberHasSessionData())state.tab='overview';
+ if(memberSessionOnly()&&(state.tab==='history'||state.tab==='profile'))state.tab='overview';
+ else if((state.tab==='history'||state.tab==='programs')&&!memberHasSessionData())state.tab='overview';
  const waiverNext=waiverBlocksCurrent();
  const body=state.workingRangeOpen&&typeof workingRangeView==='function'?workingRangeView():state.tab==='profile'?profileView():state.tab==='history'?memberHistoryView():state.tab==='programs'?personProgramsView():overviewView();
  const visitLine=state.history.some(h=>h.personId===p.id)?'Last visit Today':p.last?'Last visit '+p.last:'First visit';
@@ -116,6 +121,11 @@ function openOverviewReps(){
  const ui=reportState();ui.page='radial';ui.direction=overviewState(r).direction;openRepReview();
 }
 function overviewView(){
+ if(memberSessionOnly()){
+  if(waiverBlocksCurrent())return `<section class="overview-empty" role="status"><h2>Waiver required</h2><p>A signed waiver is required before this member can start an assessment.</p>${button('Sign waiver','open-waiver-sign','primary')}</section>`;
+  const continuing=activeProgram();
+  return `<section class="overview-empty"><h2>${continuing?escapeHTML(continuing.name):'Today'}</h2><p>${continuing?`Next: session ${continuing.completed+1} of ${continuing.total}.`:'Choose a program or start an exercise.'}</p>${continuing?button('<span>Continue program</span>'+icon('arrow','icon-sm'),'continue-program','primary',`data-program-id="${continuing.id}"`):button('Start an assessment '+icon('arrow','icon-sm'),'assess','primary')}</section>`;
+ }
  const pr=profile(),latest=overviewResult();
  const pending=pr.pending&&state.actor==='coach'?`<div class="notice"><span>A new range assessment is ready for review.</span>${button('Review limits','review-pending','small-button')}</div>`:'';
  if(!latest&&waiverBlocksCurrent())return `${pending}<section class="overview-empty" role="status"><h2>Waiver required</h2><p>A signed waiver is required before this member can start an assessment.</p>${button('Sign waiver','open-waiver-sign','primary')}</section>`;

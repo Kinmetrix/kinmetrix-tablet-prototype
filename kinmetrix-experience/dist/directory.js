@@ -30,12 +30,14 @@ function returnToDirectory(){
 }
 const rosterColumnDefinitions=[
  {key:'sessions',label:'Sessions',width:80},{key:'force',label:'Avg peak force',width:126},{key:'stability',label:'Stability',width:92},{key:'visit',label:'Last activity',width:110},{key:'program',label:'Program',width:180},
- {key:'clinician',label:'Clinician',width:150},{key:'height',label:'Height',width:88},{key:'weight',label:'Body weight',width:100},{key:'activity',label:'Activity level',width:110}
+ {key:'clinician',label:'Clinician',width:150},{key:'height',label:'Height',width:88},{key:'weight',label:'Body weight',width:100},{key:'activity',label:'Activity level',width:110},
+ {key:'memberId',label:'Member ID',width:120}
 ];
 const rosterDefaultColumns=['sessions','force','stability','visit','program'];
 const ROSTER_IMPORT_MAX_ROWS=200;
 const ROSTER_IMPORT_HEADERS=['name','email'];
-const ROSTER_SORT_KEYS=new Set(['name','sessions','force','stability','visit','program','clinician','height','weight','activity']);
+const ROSTER_IMPORT_HEADERS_WITH_ID=['name','email','member_id'];
+const ROSTER_SORT_KEYS=new Set(['name','sessions','force','stability','visit','program','clinician','height','weight','activity','memberId']);
 function rosterImportTemplateText(){return ROSTER_IMPORT_HEADERS.join(',')+'\r\nTaylor Brooks,taylor@example.com\r\n';}
 function parseCsvFieldLine(line){
  const cells=[];let cur='',inQuotes=false;
@@ -53,25 +55,29 @@ function parseRosterImportCSV(text){
  const normalized=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
  const raw=normalized.split('\n').filter(line=>line.trim()!=='');
  if(!raw.length)return {error:'This file is empty.'};
- const headerCells=parseCsvFieldLine(raw[0]);
- if(headerCells.length!==ROSTER_IMPORT_HEADERS.length||headerCells.some((cell,index)=>cell.trim().toLowerCase()!==ROSTER_IMPORT_HEADERS[index])){
+ const headerCells=parseCsvFieldLine(raw[0]).map(cell=>cell.trim().toLowerCase());
+ const withId=headerCells.length===ROSTER_IMPORT_HEADERS_WITH_ID.length&&headerCells.every((cell,index)=>cell===ROSTER_IMPORT_HEADERS_WITH_ID[index]);
+ const basic=headerCells.length===ROSTER_IMPORT_HEADERS.length&&headerCells.every((cell,index)=>cell===ROSTER_IMPORT_HEADERS[index]);
+ if(!withId&&!basic){
   if(headerCells.length===1&&headerCells[0].includes(';'))return {error:'This file uses semicolons. Save the sheet as comma-separated CSV (UTF-8), or use the downloaded template.'};
   return {error:'Use the downloaded template.'};
  }
  const dataLines=raw.slice(1);
  if(!dataLines.length)return {error:'Add at least one member row under the header.'};
  if(dataLines.length>ROSTER_IMPORT_MAX_ROWS)return {error:'Import accepts up to 200 rows.'};
- return {rows:dataLines.map((line,index)=>({line:index+2,name:(parseCsvFieldLine(line)[0]??'').trim(),email:(parseCsvFieldLine(line)[1]??'').trim()}))};
+ return {rows:dataLines.map((line,index)=>({line:index+2,name:(parseCsvFieldLine(line)[0]??'').trim(),email:(parseCsvFieldLine(line)[1]??'').trim(),memberId:withId?(parseCsvFieldLine(line)[2]??'').trim():''}))};
 }
 function rosterImportEmailShapeOk(email){const value=email.trim();if(!value)return true;const at=value.indexOf('@');return at>0&&at<value.length-1;}
 function memberStoredEmail(personId){return String(state.memberDetails[personId]?.email||'').trim().toLowerCase();}
 function buildRosterImportPreview(rows){
  const rosterNames=new Set(people.map(p=>p.name.trim().toLowerCase()));
  const rosterEmails=new Set(people.map(p=>memberStoredEmail(p.id)).filter(Boolean));
- const seenNames=new Set(),seenEmails=new Set();
+ const rosterIds=new Set(people.map(p=>memberIdKey(memberStoredMemberId(p.id))).filter(Boolean));
+ const seenNames=new Set(),seenEmails=new Set(),seenIds=new Set();
  return rows.map(row=>{
   const name=row.name.trim().replace(/\s+/g,' ');
   const email=row.email.trim(),emailKey=email.toLowerCase();
+  const memberId=normalizeMemberId(row.memberId||''),idKey=memberIdKey(memberId);
   let issue='';
   if(!name)issue='Enter a name.';
   else if(rosterNames.has(name.toLowerCase()))issue='Already on roster.';
@@ -79,8 +85,10 @@ function buildRosterImportPreview(rows){
   else if(email&&!rosterImportEmailShapeOk(email))issue='Enter a valid email.';
   else if(emailKey&&rosterEmails.has(emailKey))issue='Email already on roster.';
   else if(emailKey&&seenEmails.has(emailKey))issue='Duplicate email in this file.';
-  if(!issue){seenNames.add(name.toLowerCase());if(emailKey)seenEmails.add(emailKey);}
-  return {name,email,status:issue?'Blocked':'Ready',issue};
+  else if(idKey&&rosterIds.has(idKey))issue=memberIdLabel()+' already on roster.';
+  else if(idKey&&seenIds.has(idKey))issue='Duplicate '+memberIdLabel().toLowerCase()+' in this file.';
+  if(!issue){seenNames.add(name.toLowerCase());if(emailKey)seenEmails.add(emailKey);if(idKey)seenIds.add(idKey);}
+  return {name,email,memberId,status:issue?'Blocked':'Ready',issue};
  });
 }
 function downloadRosterImportTemplate(){
@@ -122,7 +130,10 @@ function confirmRosterImport(){
   const name=row.name.trim().replace(/\s+/g,' '),words=name.split(' '),initials=[words[0],...(words.length>1?[words.at(-1)]:[])].map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
   const member={id:'person-'+crypto.randomUUID(),name,initials,staffIds:[state.clinicianId],color:'',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false,createdInDemo:true};
   people.push(member);
-  if(row.email.trim())state.memberDetails[member.id]={...(state.memberDetails[member.id]||{}),email:row.email.trim()};
+  const details={};
+  if(row.email.trim())details.email=row.email.trim();
+  if(row.memberId)details.memberId=normalizeMemberId(row.memberId);
+  if(Object.keys(details).length)state.memberDetails[member.id]={...(state.memberDetails[member.id]||{}),...details};
   if(typeof pulseEmitMembershipEvent==='function')pulseEmitMembershipEvent(member,'user_created',Date.now());
  }
  state.overlay={type:'roster-import',step:'result',added:valid.length,skipped};
@@ -163,7 +174,7 @@ function rosterPassesFilter(row,ui){
  }
  return true;
 }
-function rosterColumns(){const ui=rosterUI();ui.columns??=[...rosterDefaultColumns];return rosterColumnDefinitions.filter(col=>ui.columns.includes(col.key));}
+function rosterColumns(){const ui=rosterUI();ui.columns??=[...rosterDefaultColumns];const keys=new Set(ui.columns);if(walkUpMethods().memberId)keys.add('memberId');return rosterColumnDefinitions.filter(col=>keys.has(col.key)).map(col=>col.key==='memberId'?{...col,label:memberIdLabel()}:col);}
 function rosterHeadToolsMarkup(){
  const count=rosterCompareSelection().length;
  return `<div class="roster-head-tools" id="roster-head-tools">${count?button('Clear','comparison-clear','ghost small-button',`data-source="roster"`):''}${button(icon('compare','icon-sm')+' Compare'+(count?` (${count})`:''),'comparison-open','small-button','data-source="roster" aria-haspopup="dialog" '+(count<2?'disabled':''))}</div>`;
@@ -230,6 +241,7 @@ function rosterCell(row,key){
  if(key==='height')return row.details.heightCm?escapeHTML(row.details.heightCm)+' cm':missing;
  if(key==='weight')return row.details.bodyWeightKg?escapeHTML(row.details.bodyWeightKg)+' kg':missing;
  if(key==='activity')return row.details.activityLevel?escapeHTML(profileOptionLabel(activityOptions,row.details.activityLevel).split(' · ')[0]):missing;
+ if(key==='memberId'){const id=memberStoredMemberId(row.p.id);return id?escapeHTML(id):missing;}
  return missing;
 }
 function rosterIdentityAvatar(p){
@@ -252,17 +264,19 @@ function refreshRoster({refreshToolbar=false}={}){
  if(refreshToolbar){const toolbar=$('.roster-toolbar');if(toolbar)toolbar.outerHTML=rosterFilterToolbar(visiblePeople());}
  if(typeof syncRosterSelectAllControl==='function')syncRosterSelectAllControl();
 }
-function addPersonDialog(){return `<div class="modal-backdrop"><section class="dialog directory-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="add-person-intro"><header class="dialog-header"><h2 id="dialog-title">Add member</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header><p id="add-person-intro" class="directory-dialog-intro">Add a photo and name. Personal details can follow.</p><form id="add-person-form">${photoCaptureControl('new-person',state.overlay)}<label class="field-label" for="new-person-name">Full name</label><input id="new-person-name" name="name" type="text" autocomplete="off" required maxlength="80" placeholder="First and last name"><label class="field-label" for="new-person-email">Email <span class="muted">(optional)</span></label><input id="new-person-email" name="email" type="email" autocomplete="off" maxlength="120" placeholder="name@example.com"><footer class="directory-dialog-footer">${button('Cancel','close-modal')}<button type="submit" class="button primary">Add member</button></footer></form></section></div>`;}
+function addPersonDialog(){const idLabel=escapeHTML(memberIdLabel());return `<div class="modal-backdrop"><section class="dialog directory-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="add-person-intro"><header class="dialog-header"><h2 id="dialog-title">Add member</h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></header><p id="add-person-intro" class="directory-dialog-intro">Add a photo and name. Personal details can follow.</p><form id="add-person-form">${photoCaptureControl('new-person',state.overlay)}<label class="field-label" for="new-person-name">Full name</label><input id="new-person-name" name="name" type="text" autocomplete="off" required maxlength="80" placeholder="First and last name"><label class="field-label" for="new-person-email">Email <span class="muted">(optional)</span></label><input id="new-person-email" name="email" type="email" autocomplete="off" maxlength="120" placeholder="name@example.com"><label class="field-label" for="new-person-member-id">${idLabel} <span class="muted">(optional)</span></label><input id="new-person-member-id" name="memberId" type="text" autocomplete="off" maxlength="40" placeholder="${idLabel}"><footer class="directory-dialog-footer">${button('Cancel','close-modal')}<button type="submit" class="button primary">Add member</button></footer></form></section></div>`;}
 function saveNewPerson(){
  if(state.actor!=='coach'||!hasJob('add-members')||state.overlay?.type!=='add-person'||state.overlay.photoLoading)return;
- const form=$('#add-person-form'),field=$('#new-person-name'),name=field.value.trim().replace(/\s+/g,' '),email=$('#new-person-email').value.trim();
+ const form=$('#add-person-form'),field=$('#new-person-name'),name=field.value.trim().replace(/\s+/g,' '),email=$('#new-person-email').value.trim(),memberId=normalizeMemberId($('#new-person-member-id')?.value);
  field.setCustomValidity(name?'':'Enter a name.');
  const emailField=$('#new-person-email');
  if(email&&!rosterImportEmailShapeOk(email)){emailField.setCustomValidity('Enter a valid email.');}else emailField.setCustomValidity('');
+ const idField=$('#new-person-member-id');
+ if(idField){if(memberId&&memberIdTaken(memberId))idField.setCustomValidity('This '+memberIdLabel().toLowerCase()+' is already on the roster.');else idField.setCustomValidity('');}
  if(!form.reportValidity())return;
  const words=name.split(' '),initials=[words[0],...(words.length>1?[words.at(-1)]:[])].map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
  const member={id:'person-'+crypto.randomUUID(),name,initials,staffIds:[state.clinicianId],color:'',detail:'New member',status:'First visit',last:null,target:null,program:false,baseline:false,createdInDemo:true};
- people.push(member);if(state.overlay.photo)state.memberPhotos[member.id]=state.overlay.photo;if(email)state.memberDetails[member.id]={...(state.memberDetails[member.id]||{}),email};if(typeof pulseEmitMembershipEvent==='function')pulseEmitMembershipEvent(member,'user_created',Date.now());state.overlay=null;
+ people.push(member);if(state.overlay.photo)state.memberPhotos[member.id]=state.overlay.photo;if(email||memberId)state.memberDetails[member.id]={...(state.memberDetails[member.id]||{}),...(email?{email}:{}),...(memberId?{memberId}:{})};if(typeof pulseEmitMembershipEvent==='function')pulseEmitMembershipEvent(member,'user_created',Date.now());state.overlay=null;
  Object.assign(directoryUI().roster,{query:'',filterKind:'all',filterValue:'all'});
  openDirectoryPerson(member.id,'roster','profile');
  $('.member-identity h1')?.setAttribute('tabindex','-1');$('.member-identity h1')?.focus({preventScroll:true});toast(name+' added.');
@@ -542,7 +556,7 @@ const directoryActions={
 document.addEventListener('input',event=>{
  const el=event.target;if(el.id==='directory-search'){directoryUI().roster.query=el.value;refreshRoster();}
  if(el.id==='programs-search'){directoryUI().programs.query=el.value;$('#programs-results').innerHTML=programsResults();}
- if(el.id==='plan-name'||el.id==='new-person-name'||el.id==='new-person-email')el.setCustomValidity('');
+ if(el.id==='plan-name'||el.id==='new-person-name'||el.id==='new-person-email'||el.id==='new-person-member-id')el.setCustomValidity('');
 });
 document.addEventListener('change',event=>{
  const el=event.target;

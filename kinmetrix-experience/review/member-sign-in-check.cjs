@@ -115,6 +115,67 @@ assert.equal(state.actor, 'coach');
 assert.equal(state.clinicianId, 'jordan');
 assert.equal(state.nav, 'pulse');
 
+state = initialState();
+const walkUp = walkUpMethods();
+assert.equal(walkUp.nameDob, true);
+assert.equal(walkUp.qr, true);
+assert.equal(walkUp.memberId, false);
+assert.equal(memberStationAccess(), 'full');
+assert.equal(memberIdLabel(), 'Member ID');
+
+teamSettings();
+state.team.walkUp = { nameDob: true, qr: false, memberId: false };
+state.nav = 'member-sign-in';
+state.stationSignIn = { step: 'identity', pairToken: '123456' };
+const noQrHtml = memberSignInView();
+assert.doesNotMatch(noQrHtml, /data-action="member-signin-use-scan"/);
+assert.match(noQrHtml, /id="member-last"/);
+
+state = initialState();
+teamSettings();
+state.team.walkUp = { nameDob: false, qr: false, memberId: true };
+state.memberDetails.alex = { ...(state.memberDetails.alex || {}), memberId: 'NS-1042' };
+state.nav = 'member-sign-in';
+state.stationSignIn = { step: 'member-id', pairToken: '123456' };
+const memberIdHtml = memberSignInView();
+assert.match(memberIdHtml, /id="member-id"/);
+assert.doesNotMatch(memberIdHtml, /id="member-last"/);
+assert.doesNotMatch(memberIdHtml, /data-action="member-signin-use-scan"/);
+
+Object.assign(mockFields, {
+  '#member-id': { value: 'NS-1042' },
+  '#auth-error': { hidden: true, textContent: '' },
+});
+actions['confirm-member-id']();
+assert.equal(state.stationSignIn.step, 'confirm');
+assert.equal(state.stationSignIn.pendingPersonId, 'alex');
+assert.match(memberSignInView(), /Alex Morgan/);
+
+actions['confirm-member-match']();
+assert.equal(state.actor, 'member');
+assert.equal(state.personId, 'alex');
+assert.equal(state.nav, 'people');
+
+state = initialState();
+teamSettings();
+state.team.walkUp = { nameDob: false, qr: false, memberId: false };
+state.defaultEntry = 'member';
+const idleNone = welcomeView();
+assert.doesNotMatch(idleNone, /data-action="phone-entry"/);
+assert.match(idleNone, /data-action="staff-entry"/);
+
+state = initialState();
+teamSettings();
+state.team.memberStationAccess = 'session-only';
+commitIdentity({ actor: 'member', id: 'maya' });
+const sessionOnlyHtml = memberWorkspaceView();
+assert.doesNotMatch(sessionOnlyHtml, /data-tab="history"/);
+assert.doesNotMatch(sessionOnlyHtml, /data-tab="profile"/);
+assert.match(sessionOnlyHtml, /data-tab="overview"/);
+assert.match(sessionOnlyHtml, /data-tab="programs"/);
+assert.match(sessionOnlyHtml, /data-action="new-session"/);
+assert.doesNotMatch(sessionOnlyHtml, /overview-latest/);
+
 console.log('member-sign-in-check: ok');
 `,
   context,

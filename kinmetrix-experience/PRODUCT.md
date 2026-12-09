@@ -24,13 +24,13 @@ A shared clinic station, not a personal phone app. Idle is a walk-up sign; after
 
 ## Operating Context
 
-One iPad on a stand in a clinic. Member path: phone pairing (QR / station code) or confirm-on-station (pick a member). Clinician path: pick a clinician. Lock returns to idle.
+One iPad on a stand in a clinic. Member path: phone pairing (QR / station code) or confirm-on-station (name and date of birth, and optional Member ID). Staff path: pick staff and enter a PIN. Lock returns to idle.
 
 ## Capabilities and Constraints
 
 - Canvas is 1180×820. Host viewports smaller than that scale the canvas; do not add phone breakpoints on station chrome.
 - Pairing, QR, and encoded `app.kinmetrix.com/station/pair` links are not live. Waiting auto-completes as a fixture member.
-- Station sign-in matches clinic file: last name and date of birth on **Confirm on station**, or scan with the Kinmetrix app. Fixture roster only (no live directory). Clinicians pick a name and enter a four-digit PIN on Staff access; the prototype accepts any PIN.
+- Station sign-in matches clinic file using the team’s walk-up switches: last name and date of birth, optional Member ID, and/or scan with the Kinmetrix app. Fixture roster only (no live directory). Staff pick a name and enter a four-digit PIN on Staff access; the prototype accepts any PIN. Session-only access hides history and profile after member sign-in.
 - User-visible copy is product-ready (no demo/prototype labels).
 
 ## Brand Commitments

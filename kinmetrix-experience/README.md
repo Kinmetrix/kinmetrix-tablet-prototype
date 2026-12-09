@@ -17,8 +17,10 @@ User-visible copy is product-ready (no demo/prototype labels); stub behavior is 
 For internal testing (not shown in the UI):
 
 - **Staff access**: pick Sam, Jordan, or admin Casey, enter any four-digit PIN, then continue.
-- **Member sign-in**: **Use name and date of birth** on the pairing screen, or scan in the app. Fixture matches (last name, DOB): Morgan **03/15/1992** → Alex; Thompson **07/22/1998** → Maya; Kim **05/10/1995** → Daniel. Wrong combos show *No matching member. Check the name and date.*
+- **Member sign-in**: Defaults are **name and date of birth** plus **QR**. **Member ID** is off until turned on in Settings → Preferences. Fixture last name + DOB: Morgan **03/15/1992** → Alex; Thompson **07/22/1998** → Maya; Kim **05/10/1995** → Daniel. Fixture Member IDs: Alex **NS-1042**, Maya **NS-2218**, Daniel **NS-3301**. Member ID asks *Is this you?* before opening the workspace. Wrong values show *No matching member.*
 - **Scan with the Kinmetrix app** opens illustrative QR and station code; encoded link `https://app.kinmetrix.com/station/pair?token=…` is not live. **Already opened this on your phone?** moves through waiting → signed in as Alex Morgan.
+- **Walk-up switches** (admin, Preferences): name and date of birth, QR, and Member ID are independent. Staff access stays on. If every member path is off, idle only shows staff access.
+- **Member station access** (admin, Preferences): **Full member home** (default) or **Session only** (today’s programs and New; no history or profile).
 - **Lock** returns to the welcome card: **Member sign-in** primary and **Clinician access** secondary (or reversed when **Default station entry** is clinician-first). Fresh stations default to **Member self-service**.
 
 ## iPad canvas on the web
