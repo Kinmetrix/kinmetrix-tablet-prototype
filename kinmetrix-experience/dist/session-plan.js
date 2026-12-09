@@ -1,6 +1,6 @@
 /* Follow-up session plan after an assessment. Defaults come from team settings. */
 function canOpenSessionPlan(record) {
-  return state.actor === 'coach' && !state.guided && record && !record.partial && record.purpose === 'assessment';
+  return state.actor === 'coach' && record && !record.partial && record.purpose === 'assessment';
 }
 
 function sessionPlanReportButton(record) {

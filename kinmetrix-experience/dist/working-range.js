@@ -93,7 +93,7 @@ function workingRangeChips(d,focus){
 
 function workingRangeMeta(d,a){
  const delta=workingRangeRound(a.avg-d.lastAvg);
- const edit=state.actor==='coach'&&!state.guided?`<label class="working-range-edit">Saved max <input type="number" min="1" max="${SETUP_MAX_TILT}" step="0.1" value="${Number(a.working).toFixed(1)}" data-action="working-range-max" data-angle="${d.angle}"></label>`:'';
+ const edit=state.actor==='coach'?`<label class="working-range-edit">Saved max <input type="number" min="1" max="${SETUP_MAX_TILT}" step="0.1" value="${Number(a.working).toFixed(1)}" data-action="working-range-max" data-angle="${d.angle}"></label>`:'';
  return `<div class="working-range-stat"><strong>${workingRangeRound(a.working)}°</strong><span>${a.entry?.source==='estimated'?'Estimated from neighboring angles':hasRomMap()?'Saved max':'No saved range yet'}</span>${edit}</div>
   <span class="working-range-delta">${delta>=0?'+':'−'}${Math.abs(delta)}° avg vs last</span>`;
 }
@@ -168,7 +168,7 @@ Object.assign(actions,{
  'working-range-max':()=>{}
 });
 document.addEventListener('change',event=>{
- const el=event.target;if(el.dataset.action!=='working-range-max'||state.actor!=='coach'||state.guided||!person())return;
+ const el=event.target;if(el.dataset.action!=='working-range-max'||state.actor!=='coach'||!person())return;
  const angle=Number(el.dataset.angle),max=Number(el.value);
  if(!ROM_PAD_ANGLES.includes(angle)||!Number.isFinite(max))return;
  const prior=profile(),romMap={...(prior.romMap||{})};
