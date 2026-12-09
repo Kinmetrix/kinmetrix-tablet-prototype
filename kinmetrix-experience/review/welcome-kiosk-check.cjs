@@ -1,4 +1,4 @@
-// Welcome kiosk layout: one card, one clinician control, defaultEntry drives primary emphasis.
+// Welcome kiosk layout: one card, one staff chip, member sign-in CTA.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -72,7 +72,6 @@ function staffEntryCount(html) {
   return (html.match(/data-action="staff-entry"/g) || []).length;
 }
 
-state.defaultEntry = 'member';
 const memberFirst = welcomeView();
 assert.equal(staffEntryCount(memberFirst), 1, 'member default: exactly one clinician control');
 assert.ok(memberFirst.includes('class="eyebrow enter delay-1"'), 'idle shows clinic chip');
@@ -115,16 +114,6 @@ assert.ok(
   !memberFirst.includes('welcome-footer"><button class="text-button" data-action="staff-entry"'),
   'footer must not duplicate clinician access',
 );
-
-state.defaultEntry = 'coach';
-const coachFirst = welcomeView();
-assert.equal(staffEntryCount(coachFirst), 1, 'coach default: idle still has one chip door');
-assert.ok(coachFirst.includes('welcome-sign-in-cta is-primary'));
-assert.ok(coachFirst.includes('data-action="phone-entry"'), 'idle still offers member sign-in');
-assert.ok(!coachFirst.includes('staff-door'));
-
-const fresh = initialState();
-assert.equal(fresh.defaultEntry, 'member', 'fresh station should default to member self-service');
 
 state.nav = 'staff-sign-in';
 state.staffSignIn = { step: 'pick', pinBuffer: '', pendingClinicianId: null };

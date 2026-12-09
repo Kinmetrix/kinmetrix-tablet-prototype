@@ -17,11 +17,11 @@ User-visible copy is product-ready (no demo/prototype labels); stub behavior is 
 For internal testing (not shown in the UI):
 
 - **Staff access**: pick Sam, Jordan, or admin Casey, enter any four-digit PIN, then continue.
-- **Member sign-in**: Defaults are **name and date of birth** plus **QR**. **Member ID** is off until turned on in Settings → Preferences. Fixture last name + DOB: Morgan **03/15/1992** → Alex; Thompson **07/22/1998** → Maya; Kim **05/10/1995** → Daniel. Fixture Member IDs: Alex **NS-1042**, Maya **NS-2218**, Daniel **NS-3301**. Member ID asks *Is this you?* before opening the workspace. Wrong values show *No matching member.*
+- **Member sign-in**: Defaults are **name and date of birth** plus **QR**. **Member ID** is off until turned on in Settings → Staff access. Fixture last name + DOB: Morgan **03/15/1992** → Alex; Thompson **07/22/1998** → Maya; Kim **05/10/1995** → Daniel. Fixture Member IDs: Alex **NS-1042**, Maya **NS-2218**, Daniel **NS-3301**. Member ID asks *Is this you?* before opening the workspace. Wrong values show *No matching member.*
 - **Scan with the Kinmetrix app** opens illustrative QR and station code; encoded link `https://app.kinmetrix.com/station/pair?token=…` is not live. **Already opened this on your phone?** moves through waiting → signed in as Alex Morgan.
-- **Walk-up switches** (admin, Preferences): name and date of birth, QR, and Member ID are independent. Staff access stays on. If every member path is off, idle only shows staff access.
-- **Member station access** (admin, Preferences): **Full member home** (default) or **Session only** (today’s programs and New; no history or profile).
-- **Lock** returns to the welcome card. With member walk-up on, **Tap to sign in** is the member path and the clinic chip is **Staff access**. If every member path is off, idle is staff-only. Fresh stations default to **Member self-service**.
+- **Walk-up switches** (admin, Staff access): name and date of birth, QR, and Member ID are independent. Staff PIN stays on. If every member path is off, idle only shows staff access.
+- **Member station access** (admin, Staff access): **Full member home** (default) or **Session only** (today’s programs and New; no history or profile).
+- **Lock** returns to the welcome card. **Tap to sign in** is the member path; the clinic chip is **Staff access**. If every member path is off, idle is staff-only.
 
 ## iPad canvas on the web
 

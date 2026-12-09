@@ -159,7 +159,6 @@ assert.equal(state.nav, 'people');
 state = initialState();
 teamSettings();
 state.team.walkUp = { nameDob: false, qr: false, memberId: false };
-state.defaultEntry = 'member';
 const idleNone = welcomeView();
 assert.doesNotMatch(idleNone, /data-action="phone-entry"/);
 assert.match(idleNone, /data-action="staff-entry"/);

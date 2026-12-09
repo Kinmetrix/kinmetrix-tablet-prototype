@@ -459,6 +459,8 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-kpi-mini-chart-path{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .pulse-kpi-mini-chart-end{fill:var(--kpi-tone,var(--plot))}
 .pulse-kpi-mini-chart--step .pulse-kpi-mini-chart-path{stroke-linejoin:miter}
+.pulse-kpi-mini-chart--empty .pulse-kpi-mini-chart-rule{stroke:color-mix(in srgb,var(--border) 88%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.pulse-kpi-mini-chart--empty .pulse-kpi-mini-chart-rule--base{stroke:color-mix(in srgb,var(--border) 100%,transparent)}
 .pulse-kpi-strip-card.is-up{--kpi-tone:var(--kpi-up)}
 .pulse-kpi-strip-card.is-down{--kpi-tone:var(--kpi-down)}
 .pulse-kpi-strip-button--compact{min-height:148px;align-content:stretch}
@@ -481,10 +483,15 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-activity-chart-legend-swatch--flat,.pulse-activity-chart-seg--flat,.pulse-activity-chart-tooltip-swatch--flat{--seg:var(--pulse-perf-flat)}
 .pulse-activity-chart-legend-swatch--down,.pulse-activity-chart-seg--down,.pulse-activity-chart-tooltip-swatch--down{--seg:var(--pulse-perf-down)}
 .pulse-activity-chart-bucket-button{flex-shrink:0}
-.pulse-activity-chart-body{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:stretch;flex:1 1 0;min-height:0}
+.pulse-activity-chart-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:stretch;flex:1 1 0;min-width:0;min-height:0;position:relative}
 .pulse-activity-chart-y{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));align-items:space-between;justify-items:end;gap:0;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--muted) 88%,var(--ink));padding:0 0 16px;width:2rem;line-height:1}
 .pulse-activity-chart-y--compact{grid-template-rows:1fr 1fr}
-.pulse-activity-chart-plot{position:relative;min-width:0;min-height:124px;height:100%;display:flex;flex-direction:column}
+.pulse-activity-chart-plot-wrap{position:relative;min-width:0;min-height:124px;height:100%;display:flex;flex-direction:column}
+.pulse-activity-chart-plot{position:relative;min-width:0;min-height:124px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.pulse-activity-chart-card.is-empty-plot .pulse-activity-chart-bar-stack{visibility:hidden}
+.pulse-activity-chart-empty{position:absolute;inset:0 0 calc(16px + var(--pulse-chart-x-band));z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;pointer-events:none}
+.pulse-activity-chart-empty-title{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.25;color:var(--foreground)}
+.pulse-activity-chart-empty-copy{margin:0;max-width:28rem;font-size:13px;font-weight:400;line-height:1.4;color:var(--muted-foreground)}
 .pulse-activity-chart-grid{
  position:absolute;inset:0 0 calc(16px + var(--pulse-chart-x-band));z-index:0;pointer-events:none;
  background:linear-gradient(to bottom,color-mix(in srgb,var(--plot-grid) 55%,transparent) 1px,transparent 1px);

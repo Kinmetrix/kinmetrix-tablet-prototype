@@ -19,9 +19,9 @@ const SETTINGS_HUB_PANES = [
   {id: 'onboarding', label: 'User setup', description: 'Choose which details to collect for new members.'},
   {id: 'waiver', label: 'Waiver', description: 'Policy and on-file signatures for this team.'},
   {id: 'device', label: 'Device', description: 'Connection, calibration, and help for the paired unit.'},
-  {id: 'preferences', label: 'Preferences', description: 'Units, theme, and default station entry.'},
+  {id: 'preferences', label: 'Preferences', description: 'Units and theme for this station.'},
   {id: 'clinic', label: 'Team', description: 'Clinic name shown on this station.'},
-  {id: 'staff-access', label: 'Staff access', description: 'Choose who each staff member may work with, and which jobs they may do.'}
+  {id: 'staff-access', label: 'Staff access', description: 'Member sign-in, station access, staff jobs, and who each staff member may work with.'}
 ];
 const SETTINGS_RAIL_SECTIONS = SETTINGS_HUB_PANES.filter(item => item.id !== 'device');
 const SETTINGS_HUB_ICONS = {
@@ -37,8 +37,8 @@ const SETTINGS_HUB_ICONS = {
 };
 const SETTINGS_HUB_SECTIONS = [
   {id: 'templates', label: 'Templates', cardIds: ['assessments', 'sessions', 'programs']},
-  {id: 'team', label: 'Team & compliance', cardIds: ['onboarding', 'waiver', 'clinic', 'staff-access']},
-  {id: 'station', label: 'Station', cardIds: ['device', 'preferences']}
+  {id: 'team', label: 'Team & compliance', cardIds: ['onboarding', 'waiver', 'clinic']},
+  {id: 'station', label: 'Station', cardIds: ['device', 'preferences', 'staff-access']}
 ];
 
 const WAIVER_HUB_TABS = [
@@ -705,6 +705,7 @@ function visitTeamHub(card = null) {
   rosterUI().filterOpen = false;
   render();
   window.scrollTo(0, 0);
+  document.querySelector('.pulse-scroll-body')?.scrollTo(0, 0);
 }
 
 function visitSettings(section = null) {
@@ -726,8 +727,8 @@ function teamHubCardButton(item) {
     waiver: 'Set signing requirements and view saved signatures.',
     clinic: 'Update the clinic name and logo shown on this station.',
     device: 'Check connection, calibration, and device help.',
-    preferences: 'Set units, appearance, and default station entry.',
-    'staff-access': 'Choose who each staff member may work with, and which jobs they may do.'
+    preferences: 'Set units and appearance for this station.',
+    'staff-access': 'Set how members sign in, and who each staff member may work with.'
   };
   const hint = descriptions[item.id] || item.description;
   const glyph = SETTINGS_HUB_ICONS[item.id] || 'info';
@@ -904,17 +905,13 @@ function teamPreferencesBlocks() {
         <button type="button" data-action="settings-theme" data-theme="light" class="${theme === 'light' ? 'active' : ''}" aria-pressed="${theme === 'light'}">Light</button>
         <button type="button" data-action="settings-theme" data-theme="dark" class="${theme === 'dark' ? 'active' : ''}" aria-pressed="${theme === 'dark'}">Dark</button>
       </div>
-    </section>
-    ${isAdmin() ? `<section class="settings-block" aria-labelledby="settings-entry-title">
-      <h2 id="settings-entry-title">Default station entry</h2>
-      <p class="directory-footnote">Member sign-in opens the pairing screen; identity confirmation is on that screen if needed. Choose which path gets the primary button after Lock.</p>
-      ${[['coach', 'Clinician access'], ['member', 'Member self-service']].map(([value, label]) =>
-        `<label class="radio-row"><input type="radio" name="default-entry" value="${value}" ${state.defaultEntry === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
-      ).join('')}
-    </section>
-    <section class="settings-block" aria-labelledby="settings-walkup-title">
-      <h2 id="settings-walkup-title">Member walk-up</h2>
-      <p class="directory-footnote">Staff access stays available. Turn on the ways a member can identify themselves.</p>
+    </section>`;
+}
+
+function teamMemberAccessBlocks() {
+  return `<section class="settings-block" aria-labelledby="settings-walkup-title">
+      <h2 id="settings-walkup-title">How members sign in</h2>
+      <p class="directory-footnote">Choose how a member finds their record. Staff PIN is always available.</p>
       <ul class="settings-toggle-list">
         ${[['nameDob', 'Name and date of birth'], ['qr', 'Scan with the Kinmetrix app'], ['memberId', memberIdLabel()]].map(([id, label]) =>
           `<li><label class="check-label"><input type="checkbox" name="walk-up-method" value="${id}" ${walkUpMethods()[id] ? 'checked' : ''}>${label}</label></li>`
@@ -929,7 +926,7 @@ function teamPreferencesBlocks() {
       ${[['full', 'Full member home'], ['session-only', 'Session only']].map(([value, label]) =>
         `<label class="radio-row"><input type="radio" name="member-station-access" value="${value}" ${memberStationAccess() === value ? 'checked' : ''}><span><strong>${label}</strong></span></label>`
       ).join('')}
-    </section>` : ''}`;
+    </section>`;
 }
 
 function teamStationBlocks() {
@@ -1000,7 +997,8 @@ function teamStaffAccessBody() {
   const selectedId = staffAccessSelectedId();
   const staff = clinicians.find(item => item.id === selectedId);
   const jobs = Array.isArray(staff?.jobs) ? staff.jobs : [];
-  return `<section class="settings-block" aria-label="Staff">
+  return `${teamMemberAccessBlocks()}
+    <section class="settings-block" aria-label="Staff">
       <p class="field-label">Staff</p>
       <div class="staff-access-people" role="group" aria-label="Staff">
         ${clinicians.map(item => `<button type="button" class="staff-access-person${item.id === selectedId ? ' is-selected' : ''}" data-action="staff-access-select" data-id="${item.id}" aria-pressed="${item.id === selectedId}"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.role)}</small></button>`).join('')}

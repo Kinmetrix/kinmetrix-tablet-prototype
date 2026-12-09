@@ -395,6 +395,22 @@ function pulseChartYTicks(maxTotal) {
   return mid === maxTotal ? [maxTotal, Math.ceil(maxTotal / 2), 0] : [maxTotal, mid, 0];
 }
 
+function pulseChartSeriesIsEmpty(series) {
+  return !series?.buckets?.some(bucket => bucket.total > 0);
+}
+
+function pulseChartEmptyMarkup(model) {
+  const noRoster = !model.roster?.length;
+  const title = noRoster ? 'No members yet' : 'No readings in this stretch';
+  const copy = noRoster
+    ? 'Work with a member and their sessions land here.'
+    : 'Completed sessions will plot here.';
+  return `<div class="pulse-activity-chart-empty" role="status">
+    <p class="pulse-activity-chart-empty-title">${title}</p>
+    <p class="pulse-activity-chart-empty-copy">${copy}</p>
+  </div>`;
+}
+
 function pulseChartCard(model, {title, series, segments}) {
   const {ui, window} = model;
   const mode = series.mode;
@@ -440,17 +456,21 @@ function pulseChartCard(model, {title, series, segments}) {
   const legend = `<ul class="pulse-activity-chart-legend">${segments.map(seg =>
     `<li><span class="pulse-activity-chart-legend-swatch pulse-activity-chart-legend-swatch--${seg.id}"></span>${escapeHTML(seg.label)}</li>`
   ).join('')}</ul>`;
-  return `<section class="pulse-activity-chart-card" aria-label="${escapeHTML(title)}">
+  const empty = pulseChartSeriesIsEmpty(series);
+  return `<section class="pulse-activity-chart-card${empty ? ' is-empty-plot' : ''}" aria-label="${escapeHTML(title)}">
     <header class="pulse-activity-chart-head">
       <h2 class="pulse-activity-chart-title">${escapeHTML(title)}</h2>
       ${bucketControl}
     </header>
     <div class="pulse-activity-chart-body">
       <div class="pulse-activity-chart-y${yClass}" aria-hidden="true">${yMarkup}</div>
-      <div class="pulse-activity-chart-plot">
-        <div class="pulse-activity-chart-grid" aria-hidden="true"></div>
-        <div class="pulse-activity-chart-bars"${barsAttrs}>${bars}</div>
-        <div class="pulse-activity-chart-tooltip" id="pulse-activity-chart-tooltip" role="tooltip" hidden></div>
+      <div class="pulse-activity-chart-plot-wrap">
+        <div class="pulse-activity-chart-plot">
+          <div class="pulse-activity-chart-grid" aria-hidden="true"></div>
+          <div class="pulse-activity-chart-bars"${barsAttrs}>${bars}</div>
+          <div class="pulse-activity-chart-tooltip" id="pulse-activity-chart-tooltip" role="tooltip" hidden></div>
+        </div>
+        ${empty ? pulseChartEmptyMarkup(model) : ''}
       </div>
     </div>
     <footer class="pulse-activity-chart-foot">${legend}</footer>
@@ -745,12 +765,32 @@ function pulseKpiMiniStepPath(coords) {
   return path;
 }
 
+function pulseKpiMiniChartHasSeries(values) {
+  const finite = pulseKpiMiniChartFinite(values || []);
+  if (finite.length < 2) return false;
+  return finite.some(value => value !== 0);
+}
+
+function pulseKpiMiniChartEmptyMarkup() {
+  const {width, height, padX, padY, plotW, plotH} = PULSE_KPI_MINI_CHART;
+  const x1 = padX;
+  const x2 = padX + plotW;
+  const yTop = padY;
+  const yMid = padY + plotH / 2;
+  const yBase = padY + plotH;
+  return `<svg class="pulse-kpi-mini-chart pulse-kpi-mini-chart--empty" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+    <line class="pulse-kpi-mini-chart-rule" x1="${x1}" y1="${yTop}" x2="${x2}" y2="${yTop}"/>
+    <line class="pulse-kpi-mini-chart-rule" x1="${x1}" y1="${yMid}" x2="${x2}" y2="${yMid}"/>
+    <line class="pulse-kpi-mini-chart-rule pulse-kpi-mini-chart-rule--base" x1="${x1}" y1="${yBase}" x2="${x2}" y2="${yBase}"/>
+  </svg>`;
+}
+
 function pulseKpiMiniChartMarkup(values, {step = false, chartId = 'pulse-kpi'} = {}) {
-  if (!values || pulseKpiMiniChartFinite(values).length < 2) return '';
+  if (!pulseKpiMiniChartHasSeries(values)) return pulseKpiMiniChartEmptyMarkup();
   const scale = pulseKpiMiniChartScale(values, {step});
   const coords = pulseKpiMiniChartCoords(values, scale);
   const path = step ? pulseKpiMiniStepPath(coords) : pulseKpiMiniLinePath(coords);
-  if (!path) return '';
+  if (!path) return pulseKpiMiniChartEmptyMarkup();
   const kind = step ? 'step' : 'line';
   const last = [...coords].reverse().find(Boolean);
   const endX = last.x;
@@ -1821,7 +1861,7 @@ function pulseKpiStripCardBody(kpi, model) {
       chart = pulseKpiMiniChartMarkup(pulseKpiStrengthLineValues(model.activityAll, model.window, model.ui.activityChartBucket), {chartId: 'pulse-kpi-strength'});
     }
   }
-  if (!chart) return `<span class="pulse-kpi-strip-main">${main}</span>`;
+  if (!chart) chart = pulseKpiMiniChartEmptyMarkup();
   return `<span class="pulse-kpi-strip-compact">
     <span class="pulse-kpi-strip-main">${main}</span>
     <span class="pulse-kpi-strip-compact-right">
@@ -2003,7 +2043,7 @@ function pulseActivityListGrouped(model) {
   const groups = pulseMemberGroups(activity, ui.activitySort, members);
   if (!groups.length) {
     const message = membersScreen && !model.members.length
-      ? 'No members on the team yet.'
+      ? 'No members yet.'
       : membersScreen || activityAll.length ? 'No activity matches this filter.' : 'No activity in this period.';
     return `<li class="pulse-activity-empty muted">${message}</li>`;
   }
@@ -2196,7 +2236,7 @@ function pulseMembersRows(model) {
 function pulseMembersListMarkup(model) {
   const rows = pulseMembersRows(model);
   if (!rows.length) {
-    return `<li class="pulse-activity-empty muted">${model.members.length ? 'No members match this search.' : 'No members on the team yet.'}</li>`;
+    return `<li class="pulse-activity-empty muted">${model.members.length ? 'No members match this search.' : 'No members yet.'}</li>`;
   }
   return rows.map(row => {
     const name = escapeHTML(row.person.name);

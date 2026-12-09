@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Staff run a shared landscape iPad at a Kinmetrix station. Members (athletes) walk up to sign in and view sessions. An admin can open Staff access to choose who each staff member may work with and which jobs they may do, plus default station entry. Admins do not see every member unless those members were given to them.
+Staff run a shared landscape iPad at a Kinmetrix station. Members (athletes) walk up to sign in and view sessions. An admin can open Staff access to set how members sign in, who each staff member may work with, and which jobs they may do. Admins do not see every member unless those members were given to them.
 
 *Inferred from `../prototype/docs/personas.md` and `README.md`.*
 

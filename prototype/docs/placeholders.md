@@ -35,8 +35,8 @@ Depends on BLE, sensors, or station firmware. Layout and interaction may ship; s
 | --- | --- | --- |
 | Login / password | `login.html`, `password-login.html` | No auth; index bypasses login |
 | Password reset / set | Ignored (`password-reset`, `set-password`) | Out of mirror |
-| Clinician access | Experience welcome · clinician switcher | Pick a clinician and **Continue**; no PIN or other secret |
-| Member station sign-in | Experience member sign-in | QR/link not live; phone path completes as Alex. **Use name and date of birth** and **Member ID** match fixture roster values (see experience README); no live directory lookup. Walk-up switches and session-only access are in-memory team settings |
+| Staff access | Experience welcome · staff switcher | Pick staff and enter a four-digit PIN; the prototype accepts any PIN |
+| Member station sign-in | Experience member sign-in | QR/link not live; phone path completes as Alex. **Use name and date of birth** and **Member ID** match fixture roster values (see experience README); no live directory lookup. Walk-up switches and session-only access live on Staff access (in-memory team settings) |
 
 ## Data and backend
 
