@@ -43,31 +43,6 @@ function stationSignInDeepLink(token) {
   return `https://app.kinmetrix.com/station/pair?token=${token}`;
 }
 
-const STATION_SIGN_IN_DOB_FIXTURES = {
-  morgan: { month: '03', day: '15', year: '1992', id: 'alex' },
-  thompson: { month: '07', day: '22', year: '1998', id: 'maya' },
-  kim: { month: '05', day: '10', year: '1995', id: 'daniel' },
-};
-
-function stationSignInPad2(value) {
-  return String(value ?? '').replace(/\D/g, '').padStart(2, '0').slice(-2);
-}
-
-function stationSignInNormalizeYear(value) {
-  return String(value ?? '').replace(/\D/g, '').slice(0, 4);
-}
-
-function stationSignInResolveMemberByDob(lastName, month, day, year) {
-  const key = String(lastName ?? '').trim().toLowerCase();
-  const fixture = STATION_SIGN_IN_DOB_FIXTURES[key];
-  if (!fixture) return null;
-  const m = stationSignInPad2(month);
-  const d = stationSignInPad2(day);
-  const y = stationSignInNormalizeYear(year);
-  if (m === fixture.month && d === fixture.day && y === fixture.year) return fixture.id;
-  return null;
-}
-
 function stationSignInQrSvg() {
   const size = stationSignInQrMatrix.length;
   const rects = [];
@@ -150,13 +125,6 @@ function stationSignInDefaultStep() {
   if (methods.memberId) return 'member-id';
   if (methods.qr) return 'scan';
   return 'identity';
-}
-
-function stationSignInResolveMemberById(value) {
-  const key = memberIdKey(value);
-  if (!key) return null;
-  const match = people.find(person => memberIdKey(memberStoredMemberId(person.id)) === key);
-  return match ? match.id : null;
 }
 
 function stationSignInScanMarkup(signIn) {

@@ -91,11 +91,11 @@ assert.doesNotMatch(scanHtml, /id="member-select"/);
 assert.doesNotMatch(scanHtml, /confirm-member-code/);
 
 Object.assign(mockFields, {
-  '#member-last': { value: 'Thompson' },
-  '#dob-month': { value: '7' },
-  '#dob-day': { value: '22' },
-  '#dob-year': { value: '1998' },
-  '#auth-error': { textContent: '' },
+  '#member-last': { value: 'Demo' },
+  '#dob-month': { value: '1' },
+  '#dob-day': { value: '1' },
+  '#dob-year': { value: '1' },
+  '#auth-error': { textContent: '', hidden: true },
 });
 
 render = () => {};
@@ -104,9 +104,23 @@ state.nav = 'member-sign-in';
 state.stationSignIn = { step: 'identity', pairToken: '123456' };
 actions['confirm-member-identity']();
 assert.equal(state.actor, 'member');
-assert.equal(state.personId, 'maya');
+assert.equal(state.personId, 'alex');
 assert.equal(state.nav, 'people');
 assert.equal(state.stationSignIn, null);
+
+state = initialState();
+state.nav = 'member-sign-in';
+state.stationSignIn = { step: 'identity', pairToken: '123456' };
+Object.assign(mockFields, {
+  '#member-last': { value: '' },
+  '#dob-month': { value: '1' },
+  '#dob-day': { value: '1' },
+  '#dob-year': { value: '1' },
+  '#auth-error': { textContent: '', hidden: true },
+});
+actions['confirm-member-identity']();
+assert.notEqual(state.actor, 'member');
+assert.match(mockFields['#auth-error'].textContent, /Enter your last name/);
 
 state = initialState();
 state.nav = 'welcome';
@@ -143,7 +157,15 @@ assert.doesNotMatch(memberIdHtml, /id="member-last"/);
 assert.doesNotMatch(memberIdHtml, /data-action="member-signin-use-scan"/);
 
 Object.assign(mockFields, {
-  '#member-id': { value: 'NS-1042' },
+  '#member-id': { value: '' },
+  '#auth-error': { hidden: true, textContent: '' },
+});
+actions['confirm-member-id']();
+assert.equal(state.stationSignIn.step, 'member-id');
+assert.match(mockFields['#auth-error'].textContent, /Enter your/);
+
+Object.assign(mockFields, {
+  '#member-id': { value: 'demo-any-id' },
   '#auth-error': { hidden: true, textContent: '' },
 });
 actions['confirm-member-id']();
@@ -189,8 +211,8 @@ assert.doesNotMatch(appSource, /member-signin-use-code/);
 assert.doesNotMatch(appSource, /confirm-member-code/);
 assert.match(appSource, /clinician-pin/);
 assert.match(appSource, /clinician-pin-digit/);
-assert.match(appSource, /stationSignInResolveMemberByDob/);
 assert.match(appSource, /member-sign-in/);
 assert.match(appSource, /memberSignInView/);
+assert.doesNotMatch(appSource, /stationSignInResolveMemberByDob/);
 assert.match(stationSource, /id="member-last"/);
-assert.match(stationSource, /stationSignInResolveMemberByDob/);
+assert.doesNotMatch(stationSource, /stationSignInResolveMemberByDob/);
