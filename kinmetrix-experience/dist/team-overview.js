@@ -442,12 +442,6 @@ function pulseChartCard(model, {title, series, segments}) {
       <template>${tooltip}</template>
     </div>`;
   }).join('');
-  const bucketControl = `<div class="pulse-activity-filter-anchor">
-    <button type="button" class="pulse-activity-bar-button pulse-activity-chart-bucket-button${mode !== pulseDefaultChartBucket(window) ? ' is-active' : ''}" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(PULSE_CHART_BUCKETS[mode])}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>
-      ${icon('calendar', 'icon-sm')} ${escapeHTML(PULSE_CHART_BUCKETS[mode])}
-    </button>
-    ${pulseActivityChartBucketPopover(ui, window)}
-  </div>`;
   const yTicks = pulseChartYTicks(series.maxTotal);
   const yMarkup = yTicks.map(tick => `<span class="tabular">${tick}</span>`).join('');
   const yClass = yTicks.length === 2 ? ' pulse-activity-chart-y--compact' : '';
@@ -459,8 +453,7 @@ function pulseChartCard(model, {title, series, segments}) {
   const empty = pulseChartSeriesIsEmpty(series);
   return `<section class="pulse-activity-chart-card${empty ? ' is-empty-plot' : ''}" aria-label="${escapeHTML(title)}">
     <header class="pulse-activity-chart-head">
-      <h2 class="pulse-activity-chart-title">${escapeHTML(title)}</h2>
-      ${bucketControl}
+      <h2 class="pulse-activity-chart-title">${pulseChartTitleMarkup(model)}</h2>
     </header>
     <div class="pulse-activity-chart-body">
       <div class="pulse-activity-chart-y${yClass}" aria-hidden="true">${yMarkup}</div>
@@ -2338,12 +2331,29 @@ function pulseMedianForceScreen(model) {
   return `${pulseChartCard(model, {title: pulseChartTitle(model.ui), series, segments: PULSE_CHART_SEGMENTS.strength})}${pulseMedianForceTable(model)}`;
 }
 
-function pulseChartTitle(ui) {
+function pulseChartSeriesLabel(ui) {
   const screen = pulseSelectedScreen(ui);
-  if (screen === 'members') return 'Members over time';
-  if (screen === 'membersSeen') return 'Members seen over time';
-  if (screen === 'medianForce') return 'Strength over time';
-  return 'Activity over time';
+  if (screen === 'members') return 'Members';
+  if (screen === 'membersSeen') return 'Members seen';
+  if (screen === 'medianForce') return 'Strength';
+  return 'Activity';
+}
+
+function pulseChartGrainLabel(ui) {
+  return (PULSE_CHART_BUCKETS[ui.activityChartBucket] || 'Day').toLowerCase();
+}
+
+function pulseChartTitle(ui) {
+  return `${pulseChartSeriesLabel(ui)} by ${pulseChartGrainLabel(ui)}`;
+}
+
+function pulseChartTitleMarkup(model) {
+  const {ui} = model;
+  const spoken = PULSE_CHART_BUCKETS[ui.activityChartBucket] || 'Day';
+  return `${escapeHTML(pulseChartSeriesLabel(ui))} by <span class="pulse-activity-filter-anchor">
+    <button type="button" class="pulse-activity-chart-grain" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(spoken)}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>${escapeHTML(pulseChartGrainLabel(ui))}</button>
+    ${pulseActivityChartBucketPopover(ui, model.window)}
+  </span>`;
 }
 
 function pulseSelectedScreen(ui) {
