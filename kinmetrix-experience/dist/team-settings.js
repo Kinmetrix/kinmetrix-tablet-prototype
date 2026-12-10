@@ -614,7 +614,7 @@ function isTeamHubCardId(id) {
 
 function settingsHubCardVisible(id) {
   const card = normalizeSettingsCard(id);
-  if (card === 'staff-access') return isAdmin();
+  if (card === 'staff-access' || card === 'clinic') return isAdmin();
   if (['assessments', 'sessions', 'programs'].includes(card)) return hasJob('edit-templates');
   if (['onboarding', 'waiver', 'clinic', 'device', 'preferences'].includes(card)) return hasJob('clinic-settings');
   return true;
@@ -1069,7 +1069,9 @@ function settingsPage() {
 
 function saveTeamSettingsHome() {
   const card = teamHubResolveCard();
-  if (state.actor !== 'coach' || !hasJob('clinic-settings') || !isTeamHubNav() || (card !== 'clinic' && card !== 'station')) return;
+  if (state.actor !== 'coach' || !isTeamHubNav() || (card !== 'clinic' && card !== 'station')) return;
+  if ((card === 'clinic' || card === 'station') && !isAdmin()) return;
+  if (card === 'station' && !hasJob('clinic-settings')) return;
   const team = teamSettings();
   if (card === 'clinic' || card === 'station') {
     const name = ($('#team-name')?.value || '').trim().replace(/\s+/g, ' ');
@@ -1086,11 +1088,14 @@ function saveTeamSettingsHome() {
 
 const teamSettingsActions = {
   'change-team-logo': () => {
-    if (state.actor !== 'coach' || !hasJob('clinic-settings') || !isTeamHubNav() || teamHubResolveCard() !== 'clinic') return;
+    if (state.actor !== 'coach' || !isAdmin() || !isTeamHubNav() || teamHubResolveCard() !== 'clinic') return;
     toast('Photo saved.');
   },
   'nav-team': () => visitTeamHub(null),
-  'open-team-settings': () => visitTeamHub('clinic'),
+  'open-team-settings': () => {
+    if (!isAdmin()) return;
+    visitTeamHub('clinic');
+  },
   'nav-settings': () => visitTeamHub(null),
   'team-hub-card': el => {
     if (!isTeamHubCardId(el.dataset.card) || !settingsHubCardVisible(el.dataset.card)) return;
