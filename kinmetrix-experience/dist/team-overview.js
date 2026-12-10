@@ -388,11 +388,22 @@ function pulseChartTooltipMarkup(bucket, mode, segments) {
     <ul class="pulse-activity-chart-tooltip-list">${items}</ul>`;
 }
 
-function pulseChartYTicks(maxTotal) {
-  if (maxTotal <= 1) return [1, 0];
-  if (maxTotal <= 4) return [maxTotal, 0];
-  const mid = Math.max(1, Math.round(maxTotal / 2));
-  return mid === maxTotal ? [maxTotal, Math.ceil(maxTotal / 2), 0] : [maxTotal, mid, 0];
+function pulseChartYScale(maxTotal) {
+  const peak = Math.max(1, Math.ceil(Number(maxTotal) || 1));
+  const steps = [];
+  for (let mag = 1; mag <= 10_000; mag *= 10) steps.push(mag, mag * 2, mag * 5);
+  let best = {step: 1, niceMax: peak, score: 1e9};
+  for (const step of steps) {
+    const niceMax = Math.ceil(peak / step) * step;
+    const count = Math.round(niceMax / step) + 1;
+    if (count < 2 || count > 6) continue;
+    const inBand = count >= 4 && count <= 5;
+    const score = (inBand ? 0 : Math.abs(count - 5) * 20) + (niceMax - peak);
+    if (score < best.score) best = {step, niceMax, score};
+  }
+  const ticks = [];
+  for (let value = best.niceMax; value >= 0; value -= best.step) ticks.push(value);
+  return {ticks, niceMax: best.niceMax};
 }
 
 function pulseChartSeriesIsEmpty(series) {
@@ -414,6 +425,7 @@ function pulseChartEmptyMarkup(model) {
 function pulseChartCard(model, {title, series, segments}) {
   const {ui, window} = model;
   const mode = series.mode;
+  const yScale = pulseChartYScale(series.maxTotal);
   const selectedKey = Number(ui.chartBucketKey);
   let peakIndex = -1;
   let peakTotal = 0;
@@ -431,7 +443,7 @@ function pulseChartCard(model, {title, series, segments}) {
     const selected = Number.isFinite(selectedKey) && bucket.key === selectedKey;
     const spoken = segments.map(seg => `${bucket[seg.id]} ${seg.label.toLowerCase()}`).join(', ');
     const stack = [...segments].reverse().map(seg => {
-      const height = total ? (bucket[seg.id] / series.maxTotal) * 100 : 0;
+      const height = total ? (bucket[seg.id] / yScale.niceMax) * 100 : 0;
       return height > 0 ? `<span class="pulse-activity-chart-seg pulse-activity-chart-seg--${seg.id}" style="height:${height.toFixed(2)}%"></span>` : '';
     }).join('');
     return `<div class="pulse-activity-chart-bar-col" role="listitem">
@@ -442,9 +454,8 @@ function pulseChartCard(model, {title, series, segments}) {
       <template>${tooltip}</template>
     </div>`;
   }).join('');
-  const yTicks = pulseChartYTicks(series.maxTotal);
-  const yMarkup = yTicks.map(tick => `<span class="tabular">${tick}</span>`).join('');
-  const yClass = yTicks.length === 2 ? ' pulse-activity-chart-y--compact' : '';
+  const yMarkup = yScale.ticks.map(tick => `<span class="tabular">${tick}</span>`).join('');
+  const ySteps = Math.max(1, yScale.ticks.length - 1);
   const colCount = series.buckets.length;
   const barsAttrs = colCount <= 18 ? ` data-cols="${colCount}" style="--pulse-chart-cols:${colCount}"` : '';
   const legend = segments.length > 1
@@ -453,13 +464,13 @@ function pulseChartCard(model, {title, series, segments}) {
     ).join('')}</ul>`
     : '';
   const empty = pulseChartSeriesIsEmpty(series);
-  return `<section class="pulse-activity-chart-card${empty ? ' is-empty-plot' : ''}" aria-label="${escapeHTML(title)}">
+  return `<section class="pulse-activity-chart-card${empty ? ' is-empty-plot' : ''}" style="--pulse-chart-y-steps:${ySteps}" aria-label="${escapeHTML(title)}">
     <header class="pulse-activity-chart-head">
       <h2 class="pulse-activity-chart-title">${pulseChartTitleMarkup(model)}</h2>
       ${legend}
     </header>
     <div class="pulse-activity-chart-body">
-      <div class="pulse-activity-chart-y${yClass}" aria-hidden="true">${yMarkup}</div>
+      <div class="pulse-activity-chart-y" aria-hidden="true">${yMarkup}</div>
       <div class="pulse-activity-chart-plot-wrap">
         <div class="pulse-activity-chart-plot">
           <div class="pulse-activity-chart-grid" aria-hidden="true"></div>
@@ -602,7 +613,7 @@ function pulseHeadScrollAfterRender() {
   pulseHeadScrollSync();
 }
 
-const PULSE_KPI_MINI_CHART = {width: 240, height: 56, padX: 3, padY: 6, plotW: 234, plotH: 44};
+const PULSE_KPI_MINI_CHART = {width: 240, height: 56, padX: 3, padTop: 2, padBottom: 10, plotW: 234, plotH: 44};
 
 function pulseMemberJoinedAtMap(roster) {
   return new Map(
@@ -730,7 +741,7 @@ function pulseKpiMiniChartScale(values, {step = false} = {}) {
 }
 
 function pulseKpiMiniChartCoords(values, scale) {
-  const {padX, padY, plotW, plotH} = PULSE_KPI_MINI_CHART;
+  const {padX, padTop, plotW, plotH} = PULSE_KPI_MINI_CHART;
   const range = scale.ceil - scale.floor || 1;
   const count = values.length;
   if (!count) return [];
@@ -739,7 +750,7 @@ function pulseKpiMiniChartCoords(values, scale) {
     if (!Number.isFinite(value)) return null;
     return {
       x: padX + (count > 1 ? spanX * index : plotW / 2),
-      y: padY + plotH - ((value - scale.floor) / range) * plotH
+      y: padTop + plotH - ((value - scale.floor) / range) * plotH
     };
   });
 }
@@ -767,12 +778,12 @@ function pulseKpiMiniChartHasSeries(values) {
 }
 
 function pulseKpiMiniChartEmptyMarkup() {
-  const {width, height, padX, padY, plotW, plotH} = PULSE_KPI_MINI_CHART;
+  const {width, height, padX, padTop, plotW, plotH} = PULSE_KPI_MINI_CHART;
   const x1 = padX;
   const x2 = padX + plotW;
-  const yTop = padY;
-  const yMid = padY + plotH / 2;
-  const yBase = padY + plotH;
+  const yTop = padTop;
+  const yMid = padTop + plotH / 2;
+  const yBase = padTop + plotH;
   return `<svg class="pulse-kpi-mini-chart pulse-kpi-mini-chart--empty" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
     <line class="pulse-kpi-mini-chart-rule" x1="${x1}" y1="${yTop}" x2="${x2}" y2="${yTop}"/>
     <line class="pulse-kpi-mini-chart-rule" x1="${x1}" y1="${yMid}" x2="${x2}" y2="${yMid}"/>
@@ -1783,6 +1794,10 @@ function pulseRangeHeaderControls(model) {
   </div>`;
 }
 
+function pulseHeadActionsMarkup() {
+  return `<div class="settings-pane-head-actions pulse-head-actions">${button(icon('download', 'icon-sm') + ' Export', 'pulse-export', 'primary', 'type="button" aria-label="Export"')}</div>`;
+}
+
 function pulseHead(model) {
   return `<header class="settings-pane-head team-overview-head pulse-head-compact">
     <div class="settings-pane-head-row team-overview-head-row">
@@ -1791,6 +1806,7 @@ function pulseHead(model) {
         <p class="pulse-head-chart-title" hidden aria-hidden="true">${escapeHTML(pulseChartTitle(model.ui))}</p>
       </div>
       ${pulseRangeHeaderControls(model)}
+      ${pulseHeadActionsMarkup()}
     </div>
   </header>`;
 }
@@ -1958,6 +1974,7 @@ function pulseSubScreenHead(model, title) {
         <h1>${escapeHTML(title)}</h1>
       </div>
       ${pulseRangeHeaderControls(model)}
+      ${pulseHeadActionsMarkup()}
     </div>
   </header>`;
 }
@@ -2100,8 +2117,8 @@ function refreshPulseActivity() {
   const reset = toolbar.querySelector('.pulse-activity-reset');
   const wantsReset = pulseActivityFiltersActive(model.ui);
   if (wantsReset && !reset) {
-    const search = toolbar.querySelector('.pulse-activity-bar-search');
-    if (search) search.insertAdjacentHTML('beforebegin', pulseActivityResetMarkup(model.ui));
+    const tools = toolbar.querySelector('.pulse-activity-bar-tools');
+    if (tools) tools.insertAdjacentHTML('beforeend', pulseActivityResetMarkup(model.ui));
   } else if (!wantsReset && reset) {
     reset.remove();
   }
@@ -2403,6 +2420,7 @@ const teamOverviewActions = {
     if (body) body.scrollTop = 0;
     pulseHeadScrollSync();
   },
+  'pulse-export': () => {},
   'pulse-jump-table': () => {
     const body = document.querySelector('.pulse-scroll-body');
     const head = document.querySelector('.pulse-proto .team-overview-head');

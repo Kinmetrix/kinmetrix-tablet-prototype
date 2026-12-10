@@ -22,6 +22,8 @@
  --templates-status-ready:var(--status-online);
  --templates-nav-icon-active:rgba(0,0,0,.08);
  --templates-nav-width:80px;
+ --templates-nav-wordmark-pad-top:16px;
+ --templates-nav-wordmark-height:44px;
  max-width:none;margin:0;
  padding:var(--templates-shell-inset);
  gap:var(--templates-shell-gap,0);
@@ -60,7 +62,7 @@
  min-height:0;
  height:auto;
  max-height:none;
- padding:0 4px 12px;
+ padding:var(--templates-nav-wordmark-pad-top) 4px 12px;
  gap:0;
  background:var(--templates-shell-bg);
  border:0;
@@ -73,7 +75,7 @@
 }
 .templates-layered-shell.member-shell .sidebar{border-right:0}
 .templates-layered-shell .wordmark .brand-mark{filter:none}
-.templates-layered-shell .sidebar > .wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;height:45px;padding:0;margin:0 0 12px}
+.templates-layered-shell .sidebar > .wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;height:var(--templates-nav-wordmark-height);min-height:var(--templates-nav-wordmark-height);padding:0;margin:0 0 12px}
 .templates-layered-shell .sidebar > .wordmark .brand-text{display:none}
 .templates-layered-shell .sidebar > .wordmark .brand-mark{
  width:36px;height:36px;flex:0 0 36px;border-radius:8px;
