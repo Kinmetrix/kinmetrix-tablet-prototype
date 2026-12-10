@@ -58,7 +58,7 @@
 .rep-row-title>svg:not(.icon){width:26px;height:8px;flex-shrink:0}
 .rep-row-title .icon{margin-left:auto;color:var(--muted)}
 .rep-selection-help{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
-.rep-table button{background:none;border:0;min-height:44px;min-width:44px;text-decoration:underline;text-underline-offset:4px}
+.rep-table button{background:none;border:0;min-height:44px;min-width:44px;text-decoration:var(--link-underline);text-underline-offset:var(--link-underline-offset);text-decoration-thickness:var(--link-underline-thickness)}
 .report-rep-panel>[data-action=report-reps]{margin:16px 0 4px;width:100%}
 .rep-print-detail{break-before:page}
 

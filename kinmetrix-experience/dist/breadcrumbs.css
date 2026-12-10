@@ -21,7 +21,7 @@
 .member-chrome-head .avatar.large{width:56px;height:56px;font-size:20px}
 .member-program-context{display:flex;align-items:center;gap:12px;max-width:100%;min-height:44px;margin:-4px 0 -12px;padding:0;border:0;background:transparent;color:var(--muted-foreground);font-size:13px;text-align:left}
 .member-program-context>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.member-program-context:hover>span:first-child{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}
+.member-program-context:hover>span:first-child{color:var(--foreground);text-decoration:var(--link-underline);text-underline-offset:var(--link-underline-offset);text-decoration-thickness:var(--link-underline-thickness)}
 .member-program-next{flex:none;white-space:nowrap}
 .member-visit-context{margin:4px 0 0;color:var(--muted-foreground);font-size:13px}
 .member-chrome-head .member-identity{min-width:0;flex:1}

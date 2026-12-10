@@ -447,13 +447,16 @@ function pulseChartCard(model, {title, series, segments}) {
   const yClass = yTicks.length === 2 ? ' pulse-activity-chart-y--compact' : '';
   const colCount = series.buckets.length;
   const barsAttrs = colCount <= 18 ? ` data-cols="${colCount}" style="--pulse-chart-cols:${colCount}"` : '';
-  const legend = `<ul class="pulse-activity-chart-legend">${segments.map(seg =>
-    `<li><span class="pulse-activity-chart-legend-swatch pulse-activity-chart-legend-swatch--${seg.id}"></span>${escapeHTML(seg.label)}</li>`
-  ).join('')}</ul>`;
+  const legend = segments.length > 1
+    ? `<ul class="pulse-activity-chart-legend">${segments.map(seg =>
+      `<li><span class="pulse-activity-chart-legend-swatch pulse-activity-chart-legend-swatch--${seg.id}"></span>${escapeHTML(seg.label)}</li>`
+    ).join('')}</ul>`
+    : '';
   const empty = pulseChartSeriesIsEmpty(series);
   return `<section class="pulse-activity-chart-card${empty ? ' is-empty-plot' : ''}" aria-label="${escapeHTML(title)}">
     <header class="pulse-activity-chart-head">
       <h2 class="pulse-activity-chart-title">${pulseChartTitleMarkup(model)}</h2>
+      ${legend}
     </header>
     <div class="pulse-activity-chart-body">
       <div class="pulse-activity-chart-y${yClass}" aria-hidden="true">${yMarkup}</div>
@@ -466,7 +469,6 @@ function pulseChartCard(model, {title, series, segments}) {
         ${empty ? pulseChartEmptyMarkup(model) : ''}
       </div>
     </div>
-    <footer class="pulse-activity-chart-foot">${legend}</footer>
   </section>`;
 }
 
@@ -2351,7 +2353,7 @@ function pulseChartTitleMarkup(model) {
   const {ui} = model;
   const spoken = PULSE_CHART_BUCKETS[ui.activityChartBucket] || 'Day';
   return `${escapeHTML(pulseChartSeriesLabel(ui))} by <span class="pulse-activity-filter-anchor">
-    <button type="button" class="pulse-activity-chart-grain" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(spoken)}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>${escapeHTML(pulseChartGrainLabel(ui))}</button>
+    <button type="button" class="pulse-activity-chart-grain" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(spoken)}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>${escapeHTML(pulseChartGrainLabel(ui))}${icon('down', 'icon-sm')}</button>
     ${pulseActivityChartBucketPopover(ui, model.window)}
   </span>`;
 }

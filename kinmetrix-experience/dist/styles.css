@@ -27,6 +27,7 @@
  --red:var(--destructive); --red-bg:#fff0f0; --red-line:#e3bcbc;
  --scrim:oklch(0.145 0 0 / 40%); --shadow-color:oklch(0.145 0 0 / 10%); --shadow:0 4px 24px oklch(0.145 0 0 / 0.12);
  --canvas-top:var(--background); --canvas-mid:var(--background); --canvas-bottom:var(--background);
+ --link-underline:underline dotted var(--muted-foreground); --link-underline-offset:3px; --link-underline-thickness:1px;
  /* @kinmetrix/theme ANALYSIS_THEME_TOKEN: assessment=cyan, session=aquamarine, program=grape */
  --km-assessment-accent:#0870ba; --km-assessment-subtle:#e0f1ff; --km-assessment-border:rgba(8,112,186,.22); --km-assessment-fill:rgba(224,241,255,.92); --km-assessment-fill-hover:rgba(224,241,255,.98);
  --km-session-accent:#097c69; --km-session-subtle:#daf6f3; --km-session-border:rgba(9,124,105,.22); --km-session-fill:rgba(218,246,243,.92); --km-session-fill-hover:rgba(218,246,243,.98);
@@ -70,7 +71,8 @@ input{caret-color:var(--action)}
 ::selection{background:var(--selected);color:var(--ink)}
 :not(.pulse-activity-scroll)::-webkit-scrollbar{width:7px;height:7px}
 :not(.pulse-activity-scroll)::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
- a{color:var(--action);text-underline-offset:4px}
+ a{color:var(--action);text-decoration:var(--link-underline);text-underline-offset:var(--link-underline-offset);text-decoration-thickness:var(--link-underline-thickness)}
+.link-underline{text-decoration:var(--link-underline);text-underline-offset:var(--link-underline-offset);text-decoration-thickness:var(--link-underline-thickness)}
  h1,h2,h3,p{margin:0}
 h1{font-size:1.875rem;line-height:1.15;letter-spacing:-.025em;font-weight:600}
 h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.02em;font-weight:600}

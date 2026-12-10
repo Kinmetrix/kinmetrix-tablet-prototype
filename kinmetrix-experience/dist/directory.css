@@ -45,7 +45,7 @@
 .roster-grid .roster-program-button,
 .roster-grid .roster-activity-button{color:var(--action);-webkit-tap-highlight-color:transparent}
 .roster-grid .roster-program-button strong,
-.roster-grid .roster-activity-button{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.roster-grid .roster-activity-button{text-decoration:var(--link-underline);text-underline-offset:var(--link-underline-offset);text-decoration-thickness:var(--link-underline-thickness)}
 .roster-grid .roster-program-button strong{font-weight:550}
 .roster-grid .roster-activity-button{font-size:13px;font-weight:550}
 .roster-grid .directory-person:active,
@@ -71,7 +71,7 @@
 .directory-table td small{font-size:11px;line-height:1.5}
 .directory-table .text-button{min-height:44px;font-size:12px}
 .directory-person{display:flex;align-items:center;gap:10px;border:0;background:none;min-height:44px;padding:0;font-size:14px;font-weight:550;text-align:left;color:var(--ink)}
-.directory-person:hover span:last-child,.program-name-button:hover{text-decoration:underline;text-underline-offset:3px}
+.directory-person:hover span:last-child,.program-name-button:hover{text-decoration:var(--link-underline);text-underline-offset:var(--link-underline-offset);text-decoration-thickness:var(--link-underline-thickness)}
 .directory-heading-actions{display:flex;align-items:center;gap:18px}
 .roster-column-options{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
 .roster-column-options .check-label{min-height:44px;margin:0;font-size:13px}
