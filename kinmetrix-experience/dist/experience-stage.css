@@ -1,7 +1,8 @@
 :root {
   --experience-logical-width: 1180px;
   --experience-logical-height: 820px;
-  --ios-status-bar-height: 24px;
+  /* Reserved for a future status chrome placement; bar markup stays in index.html. */
+  --ios-status-bar-height: 0;
 }
 
 #station-canvas {
@@ -83,14 +84,13 @@ html.experience-ipad-viewport #station-canvas {
 }
 
 html.experience-ipad-viewport .ios-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: none;
   flex-shrink: 0;
   box-sizing: border-box;
-  height: var(--ios-status-bar-height);
-  padding: 0 16px;
+  height: 0;
   overflow: hidden;
+  padding: 0;
+  margin: 0;
   color: #1a1a1c;
   font-family: Geist, ui-sans-serif, system-ui, sans-serif;
   font-size: 12px;
@@ -152,6 +152,8 @@ html.experience-ipad-viewport #station-canvas:has(.member-sign-in.screen.day) {
 }
 
 html.experience-ipad-viewport #app {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   width: 100%;
   min-height: 0;
@@ -159,7 +161,17 @@ html.experience-ipad-viewport #app {
   max-height: var(--experience-vh);
   overflow: hidden;
   box-sizing: border-box;
-  background: var(--page);
+  background: var(--templates-shell-bg, #f6f6f8);
+}
+
+html.experience-ipad-viewport #app > .app-shell.templates-layered-shell {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
 }
 
 html.experience-ipad-viewport .app-shell,
@@ -208,25 +220,25 @@ html.experience-ipad-viewport .shell-main {
 }
 
 html.experience-ipad-viewport .templates-layered-shell {
-  min-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
-  height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
-  max-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: none !important;
   padding-top: 0;
-  --templates-card-height: calc(
-    var(--experience-vh) - var(--prototype-footer-height) - var(--templates-shell-inset)
-  );
+  --templates-card-height: 100%;
 }
 
 html.experience-ipad-viewport .templates-layered-shell .sidebar {
-  height: var(--templates-card-height) !important;
-  min-height: var(--templates-card-height) !important;
-  max-height: var(--templates-card-height) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  align-self: stretch;
 }
 
 html.experience-ipad-viewport .templates-layered-shell .shell-main {
-  height: var(--templates-card-height) !important;
-  min-height: var(--templates-card-height) !important;
-  max-height: var(--templates-card-height) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  align-self: stretch;
   overflow: hidden;
 }
 

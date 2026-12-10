@@ -20,7 +20,7 @@ Kinmetrix **clinic shared iPad** prototype (landscape station UI). Not a persona
 6. `prototype/docs/placeholders.md` — stub **behavior** (fixtures); user copy stays product-ready  
 7. `prototype/docs/screen-inventory.md` — frozen `screens.json` / how to add routes  
 
-Experience visual system: before changing UI in `kinmetrix-experience/`, read `kinmetrix-experience/DESIGN.md`. New screens use that hairline-board kit (Pulse is the reference). Do not add Cards, muted-track ToggleGroups, Apple grouped lists, blue Back tints, or a new control style.  
+Experience visual system: before changing UI in `kinmetrix-experience/`, read `kinmetrix-experience/DESIGN.md` (including **Station app shell**). New staff/member routes use `templates-layered-shell` and hairline boards inside `shell-main` (Pulse is the reference). Do not add Cards, outer squircle panes, gray rail gutters, muted-track ToggleGroups, Apple grouped lists, blue Back tints, or a new control style.  
 
 ## Propose a feature or screen update
 

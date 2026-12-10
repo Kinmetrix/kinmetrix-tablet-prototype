@@ -1,12 +1,11 @@
-/* Templates workspace: dark app rail, grey shell, card pane */
+/* Templates workspace: app rail, hairline vs main, edge-to-edge main pane */
 .templates-layered-shell{
  --templates-shell-bg:#f6f6f8;
- --templates-shell-inset:4px;
- --templates-display-corner:25px;
- --templates-card-corner:calc(var(--templates-display-corner) - var(--templates-shell-inset));
+ --templates-shell-inset:0;
+ --templates-card-corner:0;
  --templates-nav-shadow:none;
  --templates-pane-shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.06);
- --templates-card-height:calc(100dvh - var(--prototype-footer-height) - var(--templates-shell-inset) * 2);
+ --templates-card-height:100%;
  --templates-nav-bg:transparent;
  --templates-nav-ink:#1a1a1c;
  --templates-nav-muted:#6b6b72;
@@ -19,19 +18,20 @@
  --templates-library-rail-width:180px;
  --templates-library-rail-pane-gap:8px;
  --templates-library-item-gap:4px;
- --templates-shell-gap:8px;
+ --templates-shell-gap:0;
  --templates-status-ready:var(--status-online);
  --templates-nav-icon-active:rgba(0,0,0,.08);
  --templates-nav-width:80px;
  max-width:none;margin:0;
  padding:var(--templates-shell-inset);
- gap:var(--templates-shell-gap,10px);
+ gap:var(--templates-shell-gap,0);
  align-items:stretch;
  box-sizing:border-box;
  position:relative;
  isolation:isolate;
  background:var(--templates-shell-bg);
- min-height:calc(100dvh - var(--prototype-footer-height));
+ min-height:0;
+ height:100%;
 }
 .templates-layered-shell>.sidebar,
 .templates-layered-shell>.shell-main{position:relative;z-index:1}
@@ -57,19 +57,21 @@
  width:var(--templates-nav-width);
  min-width:var(--templates-nav-width);
  max-width:var(--templates-nav-width);
- height:var(--templates-card-height);
- min-height:var(--templates-card-height);
- max-height:var(--templates-card-height);
+ min-height:0;
+ height:auto;
+ max-height:none;
  padding:0 4px 12px;
  gap:0;
- background:transparent;
+ background:var(--templates-shell-bg);
  border:0;
+ border-right:1px solid var(--border);
  border-radius:0;
  corner-shape:unset;
  box-shadow:none;
  color:var(--templates-nav-ink);
  overflow:visible;
 }
+.templates-layered-shell.member-shell .sidebar{border-right:0}
 .templates-layered-shell .wordmark .brand-mark{filter:none}
 .templates-layered-shell .sidebar > .wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;height:45px;padding:0;margin:0 0 12px}
 .templates-layered-shell .sidebar > .wordmark .brand-text{display:none}
@@ -115,6 +117,7 @@
  width:100%;
  max-width:none;
  min-height:0;
+ height:100%;
  box-sizing:border-box;
 }
 .templates-layered-shell.member-shell.app-shell{
@@ -122,12 +125,13 @@
 }
 .templates-layered-shell .shell-main{
  display:flex;flex-direction:column;
- background:var(--templates-shell-bg);
- height:var(--templates-card-height);
- min-height:var(--templates-card-height);
- max-height:var(--templates-card-height);
+ background:var(--surface);
+ min-height:0;
+ height:auto;
+ max-height:none;
  min-width:0;
  width:100%;
+ align-self:stretch;
  overflow:hidden;
 }
 .templates-layered-shell .shell-main > main{
@@ -204,20 +208,17 @@
 .templates-layered-shell main.templates-hub .settings-hub-pane{
  margin:0;
  padding:14px 16px 12px;
- background:var(--surface);
- border:1px solid rgba(0,0,0,.06);
- border-radius:var(--templates-card-corner);
- corner-shape:squircle;
- box-shadow:var(--templates-pane-shadow);
- height:var(--templates-card-height);
- min-height:var(--templates-card-height);
- max-height:var(--templates-card-height);
+ background:transparent;
+ border:0;
+ border-radius:0;
+ corner-shape:unset;
+ box-shadow:none;
+ height:100%;
+ min-height:0;
+ max-height:none;
  box-sizing:border-box;
  overflow:auto;
  min-width:0;
-}
-:root[data-theme="dark"] .templates-layered-shell main.templates-hub .settings-hub-pane{
- border-color:rgba(255,255,255,.08);
 }
 .templates-layered-shell main.templates-hub .settings-pane-head{margin-bottom:24px}
 .templates-layered-shell main.templates-hub.staff-single-pane{
@@ -480,5 +481,4 @@
 .templates-layered-shell main.directory-page.roster-workspace .settings-pane-head h1{
  font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25;margin:0;
 }
-.templates-layered-shell .sidebar{height:var(--templates-card-height)}
 

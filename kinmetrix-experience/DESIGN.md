@@ -213,7 +213,20 @@ Dark mode uses the `.dark` scaffold: page `oklch(0.145 0 0)`, primary `oklch(0.9
 
 ## Layout
 
-Landscape station canvas **1180×820**. Sidebar on the left (~172px) using sidebar tokens. Main pane is the board; it scrolls. The rail does not. Content width is the remaining column, not a marketing max-width. Host viewports narrower than 1180 scale the whole canvas; do not add responsive layout breakpoints for phone widths on this surface.
+Landscape station canvas **1180×820** (`#station-canvas`, `experience-ipad-viewport`). Host viewports narrower than 1180 scale the whole canvas; do not add responsive layout breakpoints for phone widths on this surface. Gray **presentation letterboxing** outside the canvas on wide desktop is intentional — not part of the app shell.
+
+### Station app shell
+
+Signed-in staff and member UIs use **`.app-shell.templates-layered-shell`** (`dist/templates-layered.css`). New staff/member routes belong in this shell unless the screen is full-bleed (welcome, sign-in, live session). **Pulse** is the reference for boards inside `shell-main`.
+
+- **Fill the tablet interior:** The shell is **100% width and height** of `#app`. No outer inset, no floating device card, no rounded wrapper on the main column.
+- **Grid:** **80px** left rail + **`shell-main`**, **gap 0**. **1px `var(--border)`** on the rail’s trailing edge separates nav from content — no gray gutter between rail and main.
+- **Rail column:** Quiet gray (`--templates-shell-bg`, `#f6f6f8` light). Icon above label (~72px targets). Active item: **weight 700** and a soft glyph background — not a sliding pill, not the board Selected Edge.
+- **Main column:** `--surface` / page white, flush to the canvas top, right, and bottom. Long screens scroll inside **`shell-main`**; the rail stays full height.
+- **Pane wrappers:** `.settings-hub-pane`, `.pulse-scroll-clip` in this shell are **layout only** — transparent, **0 radius**, no outer border, no pane shadow. Hairline boards live inside, same language as Pulse.
+- **Member shell:** Same flat main column; **no** left rail.
+
+Obsolete patterns (do not reuse): squircle outer panes, `--templates-pane-shadow` on the main wrapper, gray grid gap between rail and content, or a nested white “card” inset inside `shell-main`.
 
 Spacing is a **4px grid**. Padding inside a cell: **8 / 12 / 16**. Section stacks that are **not** a shared-edge board use **24px**. Shared-edge boards use **gap 0**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
@@ -286,9 +299,11 @@ Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal`
 - **Error:** `--destructive` border.
 - **Value row:** inside a board. Label on the left (title), value in `--muted-foreground`, chevron. Transparent at rest. Opens a Popover, never a native select.
 
-### Navigation
+### Navigation (templates rail)
 
-Sidebar uses `--sidebar` tokens. Items are ghost rows, 0 radius, `--muted-foreground` at rest. Selected is weight 600 plus the Selected Edge, not `--sidebar-accent` fill. Icon above or beside label as the rail already does. Settings in the rail may show the online dot. Find, Pulse, Roster, clinician, and Lock stay; Team and Device move into Settings.
+Staff left rail: **Find**, **Pulse**, **Roster**; **Settings** (hub for Team, Device, templates, and preferences); clinician switcher; **Lock**. Team logo in the wordmark opens team settings. **Team** and **Device** are not separate rail destinations.
+
+Rail chrome is **`templates-layered.css`**, not shadcn Sidebar and not the wide legacy `172px` `--sidebar` column. `--sidebar-*` tokens remain for compatibility only where old CSS still references them; new work follows the **80px** templates rail above.
 
 ### Popover / Sheet
 
@@ -320,7 +335,8 @@ Custom plot inside the board, under the KPI row. One series for the selected KPI
 ### Don't:
 
 - **Don't** add Apple grouped-list chrome, blue Back tints, or San Francisco as the design face.
-- **Don't** wrap a pane in a Card (`xl` radius, 16px pane padding, gutter between islands).
+- **Don't** wrap a pane in a Card (`xl` radius, 16px pane padding, gutter between islands) or restore a squircle **outer** shell card around `shell-main`.
+- **Don't** put a gray gutter between the templates rail and the main column; the hairline is the only separator.
 - **Don't** use collapsed table borders or sibling `border-top` plus `border-bottom` on the same list.
 - **Don't** use a muted-track ToggleGroup or a gray selected fill.
 - **Don't** put a gray fill on a tappable row or period control (rest or selected).
