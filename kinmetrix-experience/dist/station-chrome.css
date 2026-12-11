@@ -17,7 +17,7 @@
  flex-direction:unset;
  grid-template-columns:var(--station-main-gutter) minmax(0,1fr) var(--station-main-gutter);
  grid-template-rows:auto minmax(0,1fr) auto;
- background:var(--templates-shell-bg);
+ background-color:var(--templates-shell-bg);
 }
 .templates-layered-shell.staff-shell .station-header{
  grid-column:1 / -1;
@@ -81,9 +81,9 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  height:var(--station-header-height);
  padding:0 16px;
  box-sizing:border-box;
- background:var(--templates-shell-bg);
+ background-color:var(--templates-shell-bg);
  border-bottom:1px solid var(--border);
- color:var(--templates-nav-ink);
+ color:var(--station-frame-ink, var(--templates-nav-ink));
 }
 .templates-layered-shell .station-brand{
  display:flex;
@@ -109,7 +109,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  height:28px;
  flex:0 0 28px;
  border-radius:8px;
- border:1px solid var(--templates-nav-wordmark-border);
+ border:1px solid var(--station-frame-wordmark-border, var(--templates-nav-wordmark-border));
  box-sizing:border-box;
  background:#fff;
  object-fit:contain;
@@ -124,10 +124,10 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  font-size:13px;
  font-weight:500;
  font-variant-numeric:tabular-nums;
- color:var(--templates-nav-ink);
+ color:var(--station-frame-ink, var(--templates-nav-ink));
 }
 .templates-layered-shell .station-clock-date{
- color:var(--templates-nav-ink);
+ color:var(--station-frame-ink, var(--templates-nav-ink));
 }
 .templates-layered-shell .station-status-icons{
  display:flex;
@@ -135,7 +135,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  gap:12px;
  flex-shrink:0;
  margin-right:8px;
- color:var(--templates-nav-ink);
+ color:var(--station-frame-ink, var(--templates-nav-ink));
 }
 .templates-layered-shell .station-status-wifi,
 .templates-layered-shell .station-status-bluetooth,
@@ -178,8 +178,14 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  min-height:var(--station-footer-height);
  padding:5px 8px 6px;
  box-sizing:border-box;
- background:var(--templates-shell-bg);
+ background-color:var(--templates-shell-bg);
  border-top:1px solid var(--border);
+}
+.templates-layered-shell[data-frame-bg^="preset-"] > .station-header,
+.templates-layered-shell[data-frame-bg^="preset-"] > .station-footer,
+.templates-layered-shell.staff-shell.app-shell[data-frame-bg^="preset-"],
+.templates-layered-shell.member-shell[data-frame-bg^="preset-"]{
+ background-color:transparent;
 }
 .templates-layered-shell .station-footer-lead,
 .templates-layered-shell .station-footer-session{
@@ -217,7 +223,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  background:transparent;
  border:0;
  border-radius:0;
- color:var(--templates-nav-muted);
+ color:var(--station-frame-muted, var(--templates-nav-muted));
  font-size:11px;
  font-weight:500;
  line-height:1.15;
@@ -226,7 +232,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 }
 .templates-layered-shell .station-footer .nav-button.active{
  background:transparent;
- color:var(--templates-nav-ink);
+ color:var(--station-frame-ink, var(--templates-nav-ink));
  font-weight:700;
 }
 .templates-layered-shell .station-footer .nav-glyph-wrap{
@@ -239,7 +245,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  position:relative;
 }
 .templates-layered-shell .station-footer .nav-button.active .nav-glyph-wrap{
- background:var(--templates-nav-icon-active);
+ background:var(--station-frame-icon-active, var(--templates-nav-icon-active));
 }
 .templates-layered-shell .station-footer .nav-label{
  display:block;
@@ -249,7 +255,12 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  white-space:nowrap;
 }
 .templates-layered-shell .station-footer .nav-clinician{
- color:var(--templates-nav-ink);
+ color:var(--station-frame-ink, var(--templates-nav-ink));
+}
+.templates-layered-shell .station-footer .nav-clinician-glyph .avatar{
+ border:0;
+ box-shadow:inset 0 0 0 0.5px color-mix(in srgb, var(--station-frame-ink, var(--templates-nav-ink)) 70%, transparent);
+ box-sizing:border-box;
 }
 .templates-layered-shell .shell-main{
  flex:1 1 auto;

@@ -1,6 +1,6 @@
 .team-overview{--kpi-up:#2d8a56;--kpi-down:var(--red);max-width:none;display:flex;flex-direction:column;gap:16px;min-height:calc(100dvh - var(--prototype-footer-height))}
-:root[data-theme="dark"] .team-overview{--kpi-up:#6fcf97}
-:root[data-theme="dark"] .pulse-metrics-delta.is-up{color:#8fd0a8}
+:root[data-content-theme="dark"] .team-overview{--kpi-up:#6fcf97}
+:root[data-content-theme="dark"] .pulse-metrics-delta.is-up{color:#8fd0a8}
 .team-overview-home{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 .team-overview-home .settings-hub-pane{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
 .team-overview-head .settings-pane-desc{margin-top:4px}
@@ -63,12 +63,12 @@
 .team-overview-activity-badge--notable{color:#5c3d16;background:#f8efd9}
 .team-overview-activity-badge--early{color:#7a3b12;background:#fdeee3}
 .team-overview-activity-badge--membership{color:#3d4a8f;background:#e8ecfa}
-:root[data-theme="dark"] .team-overview-activity-badge--membership{color:#b6c3f5;background:rgba(72,86,155,.3)}
-:root[data-theme="dark"] .team-overview-activity-badge--assessment{color:color-mix(in srgb,var(--km-assessment-accent) 82%,#fff);background:var(--km-assessment-fill)}
-:root[data-theme="dark"] .team-overview-activity-badge--session{color:color-mix(in srgb,var(--km-session-accent) 82%,#fff);background:var(--km-session-fill)}
-:root[data-theme="dark"] .team-overview-activity-badge--program{color:color-mix(in srgb,var(--km-program-accent) 82%,#fff);background:var(--km-program-fill)}
-:root[data-theme="dark"] .team-overview-activity-badge--notable{color:#e8c98a;background:rgba(120,88,36,.28)}
-:root[data-theme="dark"] .team-overview-activity-badge--early{color:#f0b48d;background:rgba(140,72,36,.28)}
+:root[data-content-theme="dark"] .team-overview-activity-badge--membership{color:#b6c3f5;background:rgba(72,86,155,.3)}
+:root[data-content-theme="dark"] .team-overview-activity-badge--assessment{color:color-mix(in srgb,var(--km-assessment-accent) 82%,#fff);background:var(--km-assessment-fill)}
+:root[data-content-theme="dark"] .team-overview-activity-badge--session{color:color-mix(in srgb,var(--km-session-accent) 82%,#fff);background:var(--km-session-fill)}
+:root[data-content-theme="dark"] .team-overview-activity-badge--program{color:color-mix(in srgb,var(--km-program-accent) 82%,#fff);background:var(--km-program-fill)}
+:root[data-content-theme="dark"] .team-overview-activity-badge--notable{color:#e8c98a;background:rgba(120,88,36,.28)}
+:root[data-content-theme="dark"] .team-overview-activity-badge--early{color:#f0b48d;background:rgba(140,72,36,.28)}
 .team-overview-activity-rel{font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .settings-page .field-label{display:block;font-size:13px;font-weight:600;margin:16px 0 8px}
 .team-logo-field{margin:0 0 8px}
@@ -86,6 +86,8 @@
 .settings-block{margin-bottom:28px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .settings-block:last-child{border-bottom:0}
 .settings-block h2{font-size:17px;margin-bottom:8px}
+.settings-block .settings-block-title{font-size:17px;margin:0 0 8px}
+.appearance-settings{max-width:min(100%,560px)}
 .settings-block .segmented{margin-top:4px}
 .settings-workspace.settings-hub{padding-top:0}
 main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-workspace-layout.settings-hub-layout{display:grid;grid-template-columns:minmax(136px,168px) minmax(0,1fr);gap:0 32px;border:0;border-radius:0;overflow:visible;margin:0;background:transparent;min-height:0;align-items:stretch;box-sizing:border-box;width:100%;min-width:0}
@@ -120,7 +122,7 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .device-page-help-list li+li{margin-top:6px}
 .device-unit-card{margin:0;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;align-self:stretch;height:100%;overflow:hidden;container-type:size}
 .device-unit-card img{display:block;width:auto;height:auto;max-width:100cqw;max-height:100cqh;object-fit:contain;object-position:center center;mix-blend-mode:multiply}
-:root[data-theme="dark"] .device-unit-card img{filter:invert(1);mix-blend-mode:screen}
+:root[data-content-theme="dark"] .device-unit-card img{filter:invert(1);mix-blend-mode:screen}
 .device-page-meta:not(.device-page-meta--after-lead){margin-top:8px;padding-top:0;border-top:0}
 
 .settings-pane-subtabs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 20px;margin:14px 0 22px;padding:0 0 0;border-bottom:1px solid var(--line)}
@@ -389,7 +391,7 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
  max-height:none;
  overflow:hidden;
 }
-:root[data-theme="dark"] .templates-layered-shell main.templates-hub.team-hub-layout.staff-single-pane>.settings-hub-pane.pulse-layout{
+:root[data-content-theme="dark"] .templates-layered-shell main.templates-hub.team-hub-layout.staff-single-pane>.settings-hub-pane.pulse-layout{
  background:transparent;
  border:0;
  box-shadow:none;
@@ -397,10 +399,10 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .templates-layered-shell main.templates-hub.team-hub-layout .team-hub-pane .assessment-workspace{flex:1;min-height:0}
 .templates-layered-shell main.templates-hub.team-hub-layout .team-hub-pane .settings-pane-subtabs{margin-top:0}
 .templates-layered-shell .team-hub-card{border-color:rgba(0,0,0,.08)}
-:root[data-theme="dark"] .templates-layered-shell .team-hub-card{border-color:rgba(255,255,255,.10)}
+:root[data-content-theme="dark"] .templates-layered-shell .team-hub-card{border-color:rgba(255,255,255,.10)}
 
 .pulse-proto{--pulse-radius:0;--pulse-perf-up:#5cb87a;--pulse-perf-down:#e07b7b;--pulse-perf-flat:color-mix(in srgb,var(--muted) 42%,#fff);--pulse-pane-pad-inline:24px;--pulse-activity-chart-min-h:300px;--pulse-table-sticky-top:0px;--pulse-table-min-h:0px}
-:root[data-theme="dark"] .pulse-proto{--pulse-perf-up:#6ecf8e;--pulse-perf-down:#f0a0a0;--pulse-perf-flat:color-mix(in srgb,var(--muted) 50%,var(--surface))}
+:root[data-content-theme="dark"] .pulse-proto{--pulse-perf-up:#6ecf8e;--pulse-perf-down:#f0a0a0;--pulse-perf-flat:color-mix(in srgb,var(--muted) 50%,var(--surface))}
 .team-overview-home.pulse-proto,.team-overview-home.pulse-proto .settings-hub-pane{gap:0}
 .templates-layered-shell main.team-overview.pulse-proto{overflow:hidden;font-size:13px;flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
 .templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{overflow:hidden;gap:0}

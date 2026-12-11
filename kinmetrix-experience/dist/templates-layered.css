@@ -1,10 +1,10 @@
 /* Templates workspace: app rail, hairline vs main, edge-to-edge main pane */
 .templates-layered-shell{
- --templates-shell-bg:#f6f6f8;
+ --templates-shell-bg:rgba(255,255,255,.62);
  --templates-shell-inset:0;
  --templates-card-corner:0;
  --templates-nav-shadow:none;
- --templates-pane-shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.06);
+ --templates-pane-shadow:0 2px 4px rgba(0,0,0,.1),0 4px 16px rgba(0,0,0,.12);
  --templates-card-height:100%;
  --templates-nav-bg:transparent;
  --templates-nav-ink:#1a1a1c;
@@ -31,28 +31,15 @@
  box-sizing:border-box;
  position:relative;
  isolation:isolate;
- background:var(--templates-shell-bg);
+ background-color:var(--templates-shell-bg);
  min-height:0;
  height:100%;
 }
 .templates-layered-shell>.station-header,
 .templates-layered-shell>.station-footer,
 .templates-layered-shell>.shell-main{position:relative;z-index:1}
-:root[data-theme="dark"] .templates-layered-shell{
- --templates-shell-bg:#2a2a2e;
- --templates-nav-bg:transparent;
- --templates-nav-ink:#f3f3f3;
- --templates-nav-muted:#9c9ca3;
- --templates-nav-active-bg:transparent;
- --templates-nav-border:transparent;
- --templates-nav-wordmark-border:rgba(255,255,255,.18);
- --templates-nav-hover-glyph:rgba(255,255,255,.08);
- --templates-nav-icon-active:rgba(255,255,255,.16);
- --templates-rail-hover:rgba(0,0,0,.14);
- --templates-rail-active:rgba(0,0,0,.22);
- --templates-status-ready:var(--status-online);
- --templates-nav-shadow:none;
- --templates-pane-shadow:0 1px 2px rgba(0,0,0,.2),0 2px 8px rgba(0,0,0,.18);
+:root[data-content-theme="dark"] .templates-layered-shell{
+ --templates-pane-shadow:0 2px 4px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.36);
 }
 .templates-layered-shell .sidebar{
  position:relative;z-index:3;
@@ -109,7 +96,7 @@
 .templates-layered-shell .sidebar .nav-clinician{color:var(--templates-nav-ink)}
 .templates-layered-shell .nav-clinician .nav-glyph-wrap{background:transparent}
 .templates-layered-shell .nav-clinician:hover .nav-glyph-wrap{background:var(--templates-nav-hover-glyph)}
-.templates-layered-shell .nav-clinician .avatar{border-color:var(--templates-nav-wordmark-border)}
+.templates-layered-shell .sidebar .nav-clinician .avatar{border:1px solid var(--templates-nav-wordmark-border);box-sizing:border-box}
 .templates-layered-shell .nav-station-icon .status-dot:not(.offline),
 .templates-layered-shell .device-page-meta-value .status-dot:not(.offline){background:var(--status-online)}
 .templates-layered-shell .nav-station-icon .status-dot{right:5px;bottom:5px;box-shadow:0 0 0 2px var(--templates-shell-bg)}
@@ -251,9 +238,9 @@
  max-height:none;
  overflow:hidden;
 }
-:root[data-theme="dark"] .templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane,
-:root[data-theme="dark"] .templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane,
-:root[data-theme="dark"] .templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane{
+:root[data-content-theme="dark"] .templates-layered-shell main.people-finder.staff-single-pane>.settings-hub-pane,
+:root[data-content-theme="dark"] .templates-layered-shell main.device-workspace.staff-single-pane>.settings-hub-pane,
+:root[data-content-theme="dark"] .templates-layered-shell main.directory-page.roster-workspace.staff-single-pane>.settings-hub-pane{
  background:transparent;
  border:0;
  box-shadow:none;
@@ -378,7 +365,7 @@
 .templates-layered-shell main.workspace.member-workspace .pulse-scroll-body{
  flex:1 1 0;min-height:0;min-width:0;
 }
-:root[data-theme="dark"] .templates-layered-shell main.workspace.member-workspace.staff-single-pane>.settings-hub-pane.pulse-layout{
+:root[data-content-theme="dark"] .templates-layered-shell main.workspace.member-workspace.staff-single-pane>.settings-hub-pane.pulse-layout{
  background:transparent;border:0;box-shadow:none;
 }
 .templates-layered-shell main.team-overview.templates-hub.staff-single-pane{

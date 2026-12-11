@@ -81,15 +81,8 @@ function modeIntro(type,purpose){
 }
 const initialState = () => ({nav:'pulse',tab:'overview',personId:null,clinicianId:'sam',actor:'coach',pendingSetup:null,search:'',helpArticle:false,memberOrigin:'pulse',deviceReady:true,stage:null,session:null,result:null,profiles:{},memberDetails:{alex:{memberId:'NS-1042'},maya:{memberId:'NS-2218'},daniel:{memberId:'NS-3301'}},memberWaivers:{},memberPhotos:{alex:'assets/profiles/alex-v1.png',maya:'assets/profiles/maya-v1.png',daniel:'assets/profiles/daniel-v1.png'},profileDrafts:{},history:[],pulseEvents:[],pulseEventsSeeded:false,overlay:null,stationSignIn:null,staffSignIn:null,waiverResume:null,showCompare:true,reportDetails:false,workingRangeOpen:false,setup:{purpose:'assessment',type:'strength',positions:4,reps:3,weight:12,accepted:true}});
 let state=initialState(), timer=null, toastTimer=null, welcomeClockTimer=null, modalReturnFocus=null;
-let theme='light';
-try { theme=localStorage.getItem('kinmetrix-theme')==='dark'?'dark':'light'; } catch {}
-function applyTheme(){
- document.documentElement.dataset.theme=theme;
- const control=$('#theme-toggle');
- if(control){control.textContent=theme==='dark'?'Light mode':'Dark mode';control.setAttribute('aria-label','Switch to '+(theme==='dark'?'light':'dark')+' mode');control.setAttribute('aria-pressed',String(theme==='dark'));}
- const meta=$('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#151515':'#f6f6f6';
-}
-applyTheme();
+if(typeof loadPersistedTeamIntoState==='function')loadPersistedTeamIntoState(state);
+if(typeof applyAppearanceFromTeam==='function')applyAppearanceFromTeam();
 const person = () => people.find(p=>p.id===state.personId);
 const clinician = () => clinicians.find(c=>c.id===state.clinicianId);
 const isAdmin = () => state.actor==='coach' && clinician()?.role==='Admin';
@@ -344,8 +337,10 @@ function shellMainView(){if(isTeamHubNav()||state.nav==='device')return teamHubP
 function shell(){
  const c=clinician(),staff=state.actor==='coach',settingsOpen=staff&&(isTeamHubNav()||state.nav==='device'),active=staffNavActive(state.nav,state.memberOrigin);
  const header=stationHeaderMarkup(),main=`<div class="shell-main">${shellMainView()}</div>`;
- if(!staff)return `<div class="app-shell member-shell templates-layered-shell">${header}${main}</div>`;
- return `<div class="app-shell staff-shell templates-layered-shell">${header}${main}${stationFooterMarkup(active,settingsOpen,c)}</div>`;
+ const shellAttrs=typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="default"';
+ const frameBackdrop=typeof appearanceShellBackdropMarkup==='function'?appearanceShellBackdropMarkup():'';
+ if(!staff)return `<div class="app-shell member-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${header}${main}</div>`;
+ return `<div class="app-shell staff-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${header}${main}${stationFooterMarkup(active,settingsOpen,c)}</div>`;
 }
 function peopleView(){
  if(state.actor==='coach'&&!person())return globalFindView();
@@ -358,7 +353,7 @@ const GLOBAL_FIND_DESTINATIONS = [
  {kind:'template',label:'Session templates',subtitle:'Shared session setups',keywords:'session templates esession setup',library:'sessions'},
  {kind:'template',label:'Program templates',subtitle:'Multi-day session plans',keywords:'program templates plans assign',library:'programs'},
  {kind:'settings',label:'Team',subtitle:'Clinic name shown on this station',keywords:'station team name clinic',section:'clinic'},
- {kind:'settings',label:'Preferences',subtitle:'Units and theme for this station',keywords:'preferences unit theme',section:'preferences'},
+ {kind:'settings',label:'Preferences',subtitle:'Units and appearance for this team',keywords:'preferences unit appearance theme',section:'preferences'},
  {kind:'settings',label:'Device',subtitle:'Connection, calibration, and help',keywords:'device calibration firmware serial',section:'device'},
  {kind:'settings',label:'User setup',subtitle:'Fields collected for new members',keywords:'onboarding user setup new user fields',section:'onboarding'},
  {kind:'settings',label:'Waiver',subtitle:'Policy and on-file signatures',keywords:'waiver consent sign signature',section:'waiver'},
@@ -517,7 +512,7 @@ if(['program-editor','program-assign'].includes(o.type)){root.innerHTML=director
    content=`<p>Choose who is signing in.</p><label class="field-label" for="clinician-select">Staff</label><select id="clinician-select">${clinicians.map(c=>`<option value="${c.id}" ${state.clinicianId===c.id?'selected':''}>${c.name} · ${c.role}</option>`).join('')}</select><div id="auth-error" class="form-error" role="alert"></div><div class="button-row">${button('Cancel','close-modal')}${button('Continue','clinician-next-step','primary')}</div>`;
   }
  }else if(o.type==='settings'){
-  title='Settings';content=`<label class="field-label" for="settings-theme">Appearance</label><select id="settings-theme"><option value="light" ${theme==='light'?'selected':''}>Light</option><option value="dark" ${theme==='dark'?'selected':''}>Dark</option></select><div class="button-row">${button('Cancel','close-modal')}${button('Save settings','save-settings','primary')}</div>`;
+  title='Settings';content=`<p>Open Settings → Preferences to change team appearance.</p><div class="button-row">${button('Cancel','close-modal')}${button('Open preferences','nav-settings','primary')}</div>`;
  }else if(o.type==='end-session'){
   title='End this session?';content=`<p>${state.session.completed.length} completed reps can be saved as an incomplete session. Incomplete range assessments won’t update personal settings.</p><div class="button-row">${button('Return to session','close-modal')}${button('Save & end','save-partial','primary')}</div><button class="text-button" data-action="discard-session" style="color:var(--red)">Discard session</button>`;
  }else if(o.type==='help'){
@@ -542,7 +537,6 @@ const actions={
  ...comparisonActions,...sessionToolActions,
  ...modeExperienceActions,...personProgramActions,
  ...teamSettingsActions,...teamOverviewActions,...sessionPlanActions,...sessionTemplateActions,...deviceActions,...waiverActions,
- 'toggle-theme':()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('kinmetrix-theme',theme);}catch{}applyTheme();},
  'reset':()=>{stopTimer();for(let i=people.length-1;i>=0;i--)if(people[i].createdInDemo)people.splice(i,1);state=initialState();seedDemoMemberWaivers();render();window.scrollTo(0,0);toast('Station reset.');},
  'demo-member':()=>{if(state.stage==='live'){toast('End the active session before changing entry modes.');return;}stopTimer();state.stationSignIn=null;state.staffSignIn=null;state.nav='welcome';state.personId=null;state.stage=null;state.overlay=null;render();},
  'nav-find':showGlobalFind,'nav-progress':showMemberProgress,

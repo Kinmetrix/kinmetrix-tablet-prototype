@@ -52,6 +52,7 @@ for (const name of [
   'mode-experience',
   'session-tools',
   'person-programs',
+  'appearance',
   'team-settings',
   'team-overview',
   'session-plan',

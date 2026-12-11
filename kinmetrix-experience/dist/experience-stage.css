@@ -80,7 +80,7 @@ html.experience-ipad-viewport #station-canvas {
   margin-right: auto;
   overflow: hidden;
   box-sizing: border-box;
-  background: var(--templates-shell-bg, #f6f6f8);
+  background: #fff;
 }
 
 html.experience-ipad-viewport .ios-status-bar {
@@ -129,11 +129,7 @@ html.experience-ipad-viewport .ios-status-battery {
   flex-shrink: 0;
 }
 
-html.experience-ipad-viewport[data-theme="dark"] #station-canvas {
-  background: #2a2a2e;
-}
-
-html.experience-ipad-viewport[data-theme="dark"] .ios-status-bar {
+html.experience-ipad-viewport[data-frame-theme="dark"] .ios-status-bar {
   color: #f3f3f3;
 }
 
@@ -161,7 +157,7 @@ html.experience-ipad-viewport #app {
   max-height: var(--experience-vh);
   overflow: hidden;
   box-sizing: border-box;
-  background: var(--templates-shell-bg, #f6f6f8);
+  background: #fff;
 }
 
 html.experience-ipad-viewport #app > .app-shell.templates-layered-shell {

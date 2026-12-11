@@ -1,5 +1,5 @@
 :root{--comparison-violet:#8052b5;--comparison-amber:#a96316}
-:root[data-theme="dark"]{--comparison-violet:#c2a0ee;--comparison-amber:#e7b16d}
+:root[data-content-theme="dark"]{--comparison-violet:#c2a0ee;--comparison-amber:#e7b16d}
 .history-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px;margin-bottom:16px}
 .history-toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .history-toolbar .segmented{flex:none}

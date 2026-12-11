@@ -19,7 +19,7 @@ const SETTINGS_HUB_PANES = [
   {id: 'onboarding', label: 'User setup', description: 'Choose which details to collect for new members.'},
   {id: 'waiver', label: 'Waiver', description: 'Policy and on-file signatures for this team.'},
   {id: 'device', label: 'Device', description: 'Connection, calibration, and help for the paired unit.'},
-  {id: 'preferences', label: 'Preferences', description: 'Units and theme for this station.'},
+  {id: 'preferences', label: 'Preferences', description: 'Units and appearance for this team.'},
   {id: 'clinic', label: 'Team', description: 'Clinic name shown on this station.'},
   {id: 'staff-access', label: 'Staff access', description: 'Member sign-in, station access, staff jobs, and who each staff member may work with.'}
 ];
@@ -61,7 +61,8 @@ function teamSettings() {
     memberIdLabel: 'Member ID',
     memberStationAccess: 'full',
     waiverPolicy: 'before-session',
-    sessionPlan: {sessionsPerWeek: 2, weeks: 6, templateId: 'light'}
+    sessionPlan: {sessionsPerWeek: 2, weeks: 6, templateId: 'light'},
+    appearance: APPEARANCE_DEFAULTS
   };
   if (!state.team) state.team = defaults;
   const team = state.team;
@@ -79,6 +80,7 @@ function teamSettings() {
   if (!clinicSessionTemplates().some(item => item.id === team.sessionPlan.templateId)) team.sessionPlan.templateId = 'light';
   team.assessment = normalizeTeamAssessment(team.assessment);
   team.rom = normalizeTeamRom(team.rom, team.assessment);
+  team.appearance = normalizeAppearance(team.appearance);
   return team;
 }
 
@@ -651,7 +653,7 @@ function teamHubCardMeta(cardId) {
 function teamHubCardHint(cardId) {
   const team = teamSettings();
   const id = normalizeSettingsCard(cardId);
-  if (id === 'preferences') return `${exportForceUnits[team.forceUnit]?.short || 'kg'} · ${theme === 'dark' ? 'Dark' : 'Light'} theme`;
+  if (id === 'preferences') return typeof appearanceSummaryLine === 'function' ? appearanceSummaryLine() : `${exportForceUnits[team.forceUnit]?.short || 'kg'}`;
   if (id === 'clinic') return team.name;
   if (id === 'device') return state.deviceReady ? 'Ready' : 'Unavailable';
   if (id === 'onboarding') {
@@ -727,7 +729,7 @@ function teamHubCardButton(item) {
     waiver: 'Set signing requirements and view saved signatures.',
     clinic: 'Update the clinic name and logo shown on this station.',
     device: 'Check connection, calibration, and device help.',
-    preferences: 'Set units and appearance for this station.',
+    preferences: 'Set units and appearance for this team.',
     'staff-access': 'Set how members sign in, and who each staff member may work with.'
   };
   const hint = descriptions[item.id] || item.description;
@@ -889,7 +891,32 @@ function teamClinicBlocks() {
 
 function teamPreferencesBlocks() {
   const team = teamSettings();
+  const app = teamAppearance();
+  const bg = app.background;
+  const presetButtons = APPEARANCE_PRESETS.map(preset =>
+    appearanceBgOptionMarkup(
+      bg,
+      'preset',
+      preset.id,
+      `<img class="appearance-swatch-media" src="${assetUrl(preset.image)}" alt=""><span class="appearance-swatch-caption">${escapeHTML(preset.label)}</span>`
+    )
+  ).join('');
+  const solidButtons = APPEARANCE_SOLIDS.map(solid =>
+    appearanceBgOptionMarkup(
+      bg,
+      'solid',
+      solid.id,
+      `<span class="appearance-swatch-media" style="background:${solid.color}"></span><span class="appearance-swatch-caption">${escapeHTML(solid.label)}</span>`
+    )
+  ).join('');
+  const defaultButton = appearanceBgOptionMarkup(
+    bg,
+    'default',
+    null,
+    `<span class="appearance-swatch-media appearance-swatch-media--default"></span><span class="appearance-swatch-caption">Default</span>`
+  );
   return `<section class="settings-block" aria-label="Preferred unit">
+      <h2 class="settings-block-title">Units</h2>
       <p class="field-label">Preferred unit</p>
       <div class="segmented" role="group" aria-label="Preferred force unit">
         ${[['kg', 'Kilograms (kg)'], ['n', 'Newtons (N)'], ['lb', 'Pounds (lb)']].map(([value, label]) =>
@@ -898,13 +925,39 @@ function teamPreferencesBlocks() {
       </div>
       <p class="directory-footnote">Roster force uses this unit. Reports still choose a unit at export.</p>
     </section>
-    <section class="settings-block" aria-labelledby="settings-appearance-title">
+    <section class="settings-block appearance-settings" aria-labelledby="settings-appearance-title">
       <h2 id="settings-appearance-title">Appearance</h2>
-      <p class="field-label">Theme</p>
-      <div class="segmented" role="group" aria-label="Theme">
-        <button type="button" data-action="settings-theme" data-theme="light" class="${theme === 'light' ? 'active' : ''}" aria-pressed="${theme === 'light'}">Light</button>
-        <button type="button" data-action="settings-theme" data-theme="dark" class="${theme === 'dark' ? 'active' : ''}" aria-pressed="${theme === 'dark'}">Dark</button>
+      <p class="appearance-settings-lead">Team-wide on signed-in stations. Welcome and sign-in are unchanged.</p>
+      <div class="appearance-settings-group" aria-labelledby="appearance-workspace-label">
+        <h3 id="appearance-workspace-label" class="appearance-settings-heading">Main screen</h3>
+        <div class="segmented appearance-settings-segmented" role="group" aria-label="Main screen theme">
+          <button type="button" data-action="settings-content-theme" data-theme="light" class="${app.contentTheme === 'light' ? 'active' : ''}" aria-pressed="${app.contentTheme === 'light'}">Light</button>
+          <button type="button" data-action="settings-content-theme" data-theme="dark" class="${app.contentTheme === 'dark' ? 'active' : ''}" aria-pressed="${app.contentTheme === 'dark'}">Dark</button>
+        </div>
       </div>
+      <div class="appearance-settings-group" aria-labelledby="appearance-frame-label">
+        <h3 id="appearance-frame-label" class="appearance-settings-heading">Frame</h3>
+        <p class="field-label">Header and footer</p>
+        <div class="segmented appearance-settings-segmented" role="group" aria-label="Header and footer chrome">
+          <button type="button" data-action="settings-frame-tone" data-tone="light" class="${app.frameTone === 'light' ? 'active' : ''}" aria-pressed="${app.frameTone === 'light'}">Light</button>
+          <button type="button" data-action="settings-frame-tone" data-tone="dark" class="${app.frameTone === 'dark' ? 'active' : ''}" aria-pressed="${app.frameTone === 'dark'}">Dark</button>
+        </div>
+        <div class="appearance-swatch-groups">
+          <div class="appearance-swatch-group">
+            <p class="appearance-swatch-group-label">Default</p>
+            <div class="appearance-swatch-row" role="group" aria-label="Default frame">${defaultButton}</div>
+          </div>
+          <div class="appearance-swatch-group">
+            <p class="appearance-swatch-group-label">Photos</p>
+            <div class="appearance-swatch-row" role="group" aria-label="Photo frames">${presetButtons}</div>
+          </div>
+          <div class="appearance-swatch-group">
+            <p class="appearance-swatch-group-label">Colors</p>
+            <div class="appearance-swatch-row appearance-swatch-row--colors" role="group" aria-label="Solid frame colors">${solidButtons}</div>
+          </div>
+        </div>
+      </div>
+      <p class="directory-footnote appearance-settings-summary">${escapeHTML(appearanceSettingsSummary())}</p>
     </section>`;
 }
 
@@ -1082,6 +1135,7 @@ function saveTeamSettingsHome() {
     }
     team.name = name;
   }
+  persistTeamSettings();
   render();
   toast('Settings saved.');
 }
@@ -1176,14 +1230,31 @@ const teamSettingsActions = {
   'settings-unit': el => {
     if (!hasJob('clinic-settings') || !exportForceUnits[el.dataset.unit] || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
     teamSettings().forceUnit = el.dataset.unit;
+    persistTeamSettings();
     render();
   },
-  'settings-theme': el => {
+  'settings-frame-tone': el => {
+    if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    if (el.dataset.tone !== 'light' && el.dataset.tone !== 'dark') return;
+    setTeamAppearance({frameTone: el.dataset.tone});
+    render();
+  },
+  'settings-content-theme': el => {
     if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
     if (el.dataset.theme !== 'light' && el.dataset.theme !== 'dark') return;
-    theme = el.dataset.theme;
-    try { localStorage.setItem('kinmetrix-theme', theme); } catch {}
-    applyTheme();
+    setTeamAppearance({contentTheme: el.dataset.theme});
+    render();
+  },
+  'settings-frame-bg': el => {
+    if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    const type = el.dataset.bgType;
+    if (type === 'default') {
+      setTeamAppearance({background: {type: 'default'}});
+    } else if (type === 'preset' && appearancePreset(el.dataset.bgId)) {
+      setTeamAppearance({background: {type: 'preset', presetId: el.dataset.bgId}});
+    } else if (type === 'solid' && appearanceSolid(el.dataset.bgId)) {
+      setTeamAppearance({background: {type: 'solid', solidId: el.dataset.bgId}});
+    } else return;
     render();
   },
   'save-onboarding': () => {

@@ -1,6 +1,6 @@
 /* Restrained semantic color is reserved for measured changes and selected tolerances. */
 :root{--change-up:#32684c;--change-up-bg:#edf5ef;--change-down:#a24646;--change-down-bg:#fbefef}
-:root[data-theme=dark]{--change-up:#9bc8ab;--change-up-bg:#22342a;--change-down:#e5a4a4;--change-down-bg:#382727}
+:root[data-content-theme=dark]{--change-up:#9bc8ab;--change-up-bg:#22342a;--change-down:#e5a4a4;--change-down-bg:#382727}
 .metric-change.up b{color:var(--change-up);background:var(--change-up-bg)}
 .metric-change.down b{color:var(--change-down);background:var(--change-down-bg)}
 .mode-change.up,.change-up{color:var(--change-up)}
@@ -76,7 +76,7 @@
 
 .history-grid-open .history-radar{flex:none;max-width:none}
 .full-brand{display:block;width:300px;max-width:100%;height:auto;filter:brightness(0)}
-:root[data-theme=dark] .full-brand{filter:brightness(0) invert(1)}
+:root[data-content-theme=dark] .full-brand{filter:brightness(0) invert(1)}
 .welcome-scene>.full-brand{width:300px;margin:0 auto 28px}
 .report-print-only>.full-brand{width:180px;height:auto;margin-bottom:24px}
 @media print{.report-print-only>.full-brand{filter:brightness(0)!important}}

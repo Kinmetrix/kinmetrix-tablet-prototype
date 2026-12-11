@@ -29,7 +29,7 @@ const context = vm.createContext({
 for (const name of [
   'workspace', 'report', 'photos', 'profile', 'reps', 'setup', 'isokinetic-setup', 'live-rules',
   'export', 'session-templates', 'directory', 'comparison', 'mode-experience', 'session-tools', 'person-programs',
-  'team-settings', 'team-overview', 'session-plan', 'device', 'waiver', 'nav-icons'
+  'appearance', 'team-settings', 'team-overview', 'session-plan', 'device', 'waiver', 'nav-icons'
 ]) {
   vm.runInContext(fs.readFileSync(path.join(root, `${name}.js`), 'utf8'), context, { filename: `${name}.js` });
 }
