@@ -35,7 +35,8 @@
  min-height:0;
  height:100%;
 }
-.templates-layered-shell>.sidebar,
+.templates-layered-shell>.station-header,
+.templates-layered-shell>.station-footer,
 .templates-layered-shell>.shell-main{position:relative;z-index:1}
 :root[data-theme="dark"] .templates-layered-shell{
  --templates-shell-bg:#2a2a2e;
@@ -113,29 +114,7 @@
 .templates-layered-shell .device-page-meta-value .status-dot:not(.offline){background:var(--status-online)}
 .templates-layered-shell .nav-station-icon .status-dot{right:5px;bottom:5px;box-shadow:0 0 0 2px var(--templates-shell-bg)}
 .templates-layered-shell .nav-clinician-glyph .avatar{width:28px;height:28px;font-size:11px}
-.templates-layered-shell.app-shell{
- display:grid;
- grid-template-columns:var(--templates-nav-width) minmax(0,1fr);
- width:100%;
- max-width:none;
- min-height:0;
- height:100%;
- box-sizing:border-box;
-}
-.templates-layered-shell.member-shell.app-shell{
- grid-template-columns:minmax(0,1fr);
-}
-.templates-layered-shell .shell-main{
- display:flex;flex-direction:column;
- background:var(--surface);
- min-height:0;
- height:auto;
- max-height:none;
- min-width:0;
- width:100%;
- align-self:stretch;
- overflow:hidden;
-}
+/* App shell column layout: station-chrome.css */
 .templates-layered-shell .shell-main > main{
  flex:1 1 auto;
  width:100%;

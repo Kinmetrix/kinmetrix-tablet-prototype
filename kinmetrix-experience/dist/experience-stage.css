@@ -192,6 +192,12 @@ html.experience-ipad-viewport #app:has(> main.welcome-landing) {
   background: #000;
 }
 
+html.experience-ipad-viewport .app-shell.templates-layered-shell {
+  min-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
+  height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
+  max-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
+}
+
 html.experience-ipad-viewport .app-shell,
 html.experience-ipad-viewport .session-page,
 html.experience-ipad-viewport .welcome,
@@ -203,7 +209,7 @@ html.experience-ipad-viewport .team-overview {
   min-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
 }
 
-html.experience-ipad-viewport .app-shell,
+html.experience-ipad-viewport .app-shell:not(.templates-layered-shell),
 html.experience-ipad-viewport .session-page,
 html.experience-ipad-viewport .welcome,
 html.experience-ipad-viewport .welcome-landing,
@@ -215,17 +221,6 @@ html.experience-ipad-viewport .member-sign-in {
   margin-right: auto;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-html.experience-ipad-viewport .sidebar {
-  position: relative;
-  top: auto;
-  align-self: stretch;
-  height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
-  max-height: calc(var(--experience-vh) - var(--prototype-footer-height)) !important;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 html.experience-ipad-viewport .shell-main {
@@ -243,13 +238,6 @@ html.experience-ipad-viewport .templates-layered-shell {
   max-height: none !important;
   padding-top: 0;
   --templates-card-height: 100%;
-}
-
-html.experience-ipad-viewport .templates-layered-shell .sidebar {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  align-self: stretch;
 }
 
 html.experience-ipad-viewport .templates-layered-shell .shell-main {

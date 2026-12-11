@@ -25,7 +25,7 @@ For internal testing (not shown in the UI):
 
 ## iPad canvas on the web
 
-The station is a **fixed 1180×820** canvas. **`station-host.html`** wraps `index.html?station=inner` in a scaled iframe so CSS breakpoints always see **1180×820** — responsive `max-width` rules do not run on the station chrome. `experience-stage.js` sets `experience-ipad-viewport` and logical height inside the inner document. The sidebar stays full height; **Pulse and other long screens scroll inside the main pane** so the nav is not clipped. Wide desktops may get `experience-presentation` (centered block, gray backdrop). Print escapes the host.
+The station is a **fixed 1180×820** canvas. **`station-host.html`** wraps `index.html?station=inner` in a scaled iframe so CSS breakpoints always see **1180×820** — responsive `max-width` rules do not run on the station chrome. `experience-stage.js` sets `experience-ipad-viewport` and logical height inside the inner document. **Pulse and other long screens scroll inside the main pane** so header and footer chrome stay visible. Wide desktops may get `experience-presentation` (centered block, gray backdrop). Print escapes the host.
 
 PostHog was not queried in-repo for dominant iPad sizes; revisit `--experience-logical-width` in `dist/experience-stage.css` when analytics are available.
 
@@ -40,9 +40,9 @@ Choose **Timed** vs **Endurance** in session setup, program templates (when mode
 
 ## Explore
 
-Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance. This preference persists locally without changing the active session. Mode selection explains each option’s purpose; radials are prominent throughout preparation, live work, and review.
+Use **Settings** (footer on staff) to choose Light or Dark appearance under Preferences. This preference persists locally without changing the active session. Mode selection explains each option’s purpose; radials are prominent throughout preparation, live work, and review.
 
-- The templates rail owns navigation: **Find**, **Pulse**, **Roster**, and **Settings** (Team, Device, and libraries live in Settings); clinician switcher and **Lock** below (icon above label; active state uses a soft glyph fill). Team logo in the wordmark. No duplicate top bar. Rail + main fill the **1180×820** canvas edge-to-edge — see `DESIGN.md` (Station app shell).
+- The **station header** shows team logo + name and live date/time. The **staff footer** owns navigation: **Find**, **Pulse**, **Roster**, and **Settings** (Team, Device, and libraries live in Settings); clinician switcher and **Lock** on the trailing edge (icon above label; active state uses a soft glyph fill). Header + main + footer fill the **1180×820** canvas edge-to-edge — see `DESIGN.md` (Station app shell).
 - Start in Find with no member preselected. The idle Find screen stays minimal—heading, prompt, and search—until you type. Search by name, or use Roster for the full table. Selecting a result opens that member’s workspace.
 - Roster provides member search, clinician/program filters, sortable columns, and direct workspace/Profile access. Columns adds clinician, height, body weight, and activity level to the default performance view.
 - Templates opens Assessments, Sessions, and Programs libraries. Programs still separates reusable templates from Assigned plans. Create/edit a program template, assign an independent copy, and continue it through the shared session setup. Existing person-level New → Program creation remains available.
@@ -55,7 +55,7 @@ Use **Settings** at the bottom of the sidebar to choose Light or Dark appearance
 - In a report, **Explore reps** opens angle → compare reps → inspect a rep. Toggle traces, switch angles on the radial, and drag across the chart or use the time slider for exact samples. Isometric examples expose the stable window and all six detail metrics; print and CSV retain those values.
 - Profile shows height, body weight, handedness, activity level, activity/sport, and goals. Clinicians can Edit, Save, or Cancel; members have a read-only view. These edits and drafts remain in browser memory, separate from assessed limits and session target force.
 - Use Ella to explore a first assessment without a baseline.
-- Switch staff from the sidebar avatar: Sam, Jordan, or admin Casey. Casey can open **Staff access** in Settings to choose who each staff member may work with and which jobs they may do. There is no whole-clinic roster toggle. Casey starts with no members, so Pulse, Roster, and Find stay empty until members are given.
+- Switch staff from the footer avatar: Sam, Jordan, or admin Casey. Casey can open **Staff access** in Settings to choose who each staff member may work with and which jobs they may do. There is no whole-clinic roster toggle. Casey starts with no members, so Pulse, Roster, and Find stay empty until members are given.
 - Use **Lock** to return to the station sign-in screen (unified welcome; see **Station demo credentials**).
 
 - Session setup has one row per direction. Edit tilt in the row, use **Apply Forward to all**, and change mode from the title. A range test saves **degrees** on the person after coach confirm (skip keeps the old map). Workouts use a **session / template percent** of that stored range for far end or hold; start tilt stays 5° / 10° at the back. Rep end logic is device-side (simulated). **Isometric · Endurance** has release rules; Eccentric has speed and a force cap. Other modes have a **Challenge weight**: reps start counting only above it, and in Isokinetic it follows the target automatically (1 kg under) and the pad stops if effort stays below it. Earlier setup mockups are in `mockups/`.

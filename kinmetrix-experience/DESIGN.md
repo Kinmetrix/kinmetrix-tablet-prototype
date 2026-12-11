@@ -220,13 +220,14 @@ Landscape station canvas **1180×820** (`#station-canvas`, `experience-ipad-view
 Signed-in staff and member UIs use **`.app-shell.templates-layered-shell`** (`dist/templates-layered.css`). New staff/member routes belong in this shell unless the screen is full-bleed (welcome, sign-in, live session). **Pulse** is the reference for boards inside `shell-main`.
 
 - **Fill the tablet interior:** The shell is **100% width and height** of `#app`. No outer inset, no floating device card, no rounded wrapper on the main column.
-- **Grid:** **80px** left rail + **`shell-main`**, **gap 0**. **1px `var(--border)`** on the rail’s trailing edge separates nav from content — no gray gutter between rail and main.
-- **Rail column:** Quiet gray (`--templates-shell-bg`, `#f6f6f8` light). Icon above label (~72px targets). Active item: **weight 700** and a soft glyph background — not a sliding pill, not the board Selected Edge.
-- **Main column:** `--surface` / page white, flush to the canvas top, right, and bottom. Long screens scroll inside **`shell-main`**; the rail stays full height.
+- **Column layout:** **`station-header`** (~44px) + **`shell-main`** + **`station-footer`** (~56px, staff only), **gap 0**. Styles live in `dist/station-chrome.css` with `dist/templates-layered.css` tokens.
+- **Status header (staff and member):** Full width, quiet gray (`--templates-shell-bg`). Leading: team logo + clinic name. Trailing: quiet status icons — unit readiness (italic **K** glyph only; screen readers use “Kinmetrix unit”), Bluetooth, battery, Wi‑Fi — then short date and time (compact menu-bar style, tabular). Bottom **1px `var(--border)`**. Team block is identity only — not a navigation control.
+- **Main column:** `--surface` / page white. **Staff:** one continuous **`--templates-shell-bg`** frame (header, footer, and **8px** side columns) wraps a white **`shell-main`** inner screen (**8px** corner radius, **1px** hairline on all four edges); header/footer content aligns to the inner screen column. **Member:** main stays full width under the header. Long screens scroll inside **`shell-main`**.
+- **Staff footer:** Full width, same gray band, top hairline. **Lock** leading; center **Find**, **Pulse**, **Roster**, **Settings** (device status dot on Settings); trailing clinician switcher. Icon above label (~48px+ targets). Active item: **weight 700** and soft glyph background — not a sliding pill, not the board Selected Edge.
+- **Member shell:** Same header; **no** footer nav.
 - **Pane wrappers:** `.settings-hub-pane`, `.pulse-scroll-clip` in this shell are **layout only** — transparent, **0 radius**, no outer border, no pane shadow. Hairline boards live inside, same language as Pulse.
-- **Member shell:** Same flat main column; **no** left rail.
 
-Obsolete patterns (do not reuse): squircle outer panes, `--templates-pane-shadow` on the main wrapper, gray grid gap between rail and content, or a nested white “card” inset inside `shell-main`.
+Obsolete patterns (do not reuse): **left icon rail**, squircle outer panes, `--templates-pane-shadow` on the main wrapper, a gray **column** between rail and main (legacy layout), or a nested white “card” inset with shadow inside `shell-main`. Staff **side gutters** beside inset `shell-main` are intentional.
 
 Spacing is a **4px grid**. Padding inside a cell: **8 / 12 / 16**. Section stacks that are **not** a shared-edge board use **24px**. Shared-edge boards use **gap 0**. Do not invent 10px, 11px, 13px, or 15px gaps.
 
@@ -303,7 +304,7 @@ Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal`
 
 Staff left rail: **Find**, **Pulse**, **Roster**; **Settings** (hub for Team, Device, templates, and preferences); clinician switcher; **Lock**. Team logo in the wordmark opens team settings. **Team** and **Device** are not separate rail destinations.
 
-Rail chrome is **`templates-layered.css`**, not shadcn Sidebar and not the wide legacy `172px` `--sidebar` column. `--sidebar-*` tokens remain for compatibility only where old CSS still references them; new work follows the **80px** templates rail above.
+Station chrome is **`station-chrome.css`** + **`templates-layered.css`**, not shadcn Sidebar and not the legacy left rail or `172px` `--sidebar` column. `--sidebar-*` tokens remain for compatibility only where old CSS still references them.
 
 ### Popover / Sheet
 

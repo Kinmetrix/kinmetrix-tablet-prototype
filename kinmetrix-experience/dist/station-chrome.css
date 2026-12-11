@@ -1,0 +1,263 @@
+/* Station shell: full-width header + footer (Concept 01), no left rail */
+.templates-layered-shell{
+ --station-header-height:44px;
+ --station-footer-height:60px;
+ --station-chrome-height:calc(var(--station-header-height) + var(--station-footer-height));
+}
+.templates-layered-shell.member-shell{
+ --station-footer-height:0px;
+ --station-chrome-height:var(--station-header-height);
+}
+.templates-layered-shell.staff-shell{
+ --station-main-gutter:8px;
+ --station-inner-radius:8px;
+}
+.templates-layered-shell.staff-shell.app-shell{
+ display:grid;
+ flex-direction:unset;
+ grid-template-columns:var(--station-main-gutter) minmax(0,1fr) var(--station-main-gutter);
+ grid-template-rows:auto minmax(0,1fr) auto;
+ background:var(--templates-shell-bg);
+}
+.templates-layered-shell.staff-shell .station-header{
+ grid-column:1 / -1;
+ grid-row:1;
+ padding-left:var(--station-main-gutter);
+ padding-right:var(--station-main-gutter);
+ border-bottom:0;
+}
+.templates-layered-shell.staff-shell .station-footer{
+ grid-column:1 / -1;
+ grid-row:3;
+ padding:5px var(--station-main-gutter) 6px;
+ border-top:0;
+ position:relative;
+ z-index:1;
+}
+.templates-layered-shell.staff-shell .shell-main{
+ grid-column:2;
+ grid-row:2;
+ margin:0 0 var(--station-card-footer-gap);
+ width:auto;
+ min-height:0;
+ position:relative;
+ z-index:2;
+ border:1px solid var(--border);
+ border-radius:var(--station-inner-radius);
+ box-shadow:var(--templates-pane-shadow);
+ overflow:visible;
+ background:var(--surface);
+}
+.templates-layered-shell.staff-shell .shell-main > main{
+ flex:1 1 auto;
+ min-height:0;
+ height:100%;
+ border-radius:calc(var(--station-inner-radius) - 1px);
+ overflow-x:hidden;
+ overflow-y:auto;
+ -webkit-overflow-scrolling:touch;
+ background:var(--surface);
+}
+html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
+ overflow:visible !important;
+}
+.templates-layered-shell.app-shell{
+ display:flex;
+ flex-direction:column;
+ width:100%;
+ max-width:none;
+ min-height:0;
+ height:100%;
+ box-sizing:border-box;
+ grid-template-columns:unset;
+}
+.templates-layered-shell .station-header{
+ flex:0 0 auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+ min-height:var(--station-header-height);
+ height:var(--station-header-height);
+ padding:0 16px;
+ box-sizing:border-box;
+ background:var(--templates-shell-bg);
+ border-bottom:1px solid var(--border);
+ color:var(--templates-nav-ink);
+}
+.templates-layered-shell .station-brand{
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ gap:6px;
+ min-width:0;
+ padding:0;
+ margin:0;
+ font-size:14px;
+ font-weight:600;
+ letter-spacing:-0.02em;
+ line-height:1.2;
+}
+.templates-layered-shell .station-brand .brand-text{
+ display:block;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.templates-layered-shell .station-brand .brand-mark{
+ width:28px;
+ height:28px;
+ flex:0 0 28px;
+ border-radius:8px;
+ border:1px solid var(--templates-nav-wordmark-border);
+ box-sizing:border-box;
+ background:#fff;
+ object-fit:contain;
+}
+.templates-layered-shell .station-header-trailing,
+.templates-layered-shell .station-clock{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-shrink:0;
+ min-width:0;
+ font-size:13px;
+ font-weight:500;
+ font-variant-numeric:tabular-nums;
+ color:var(--templates-nav-ink);
+}
+.templates-layered-shell .station-clock-date{
+ color:var(--templates-nav-ink);
+}
+.templates-layered-shell .station-status-icons{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ flex-shrink:0;
+ margin-right:8px;
+ color:var(--templates-nav-ink);
+}
+.templates-layered-shell .station-status-wifi,
+.templates-layered-shell .station-status-bluetooth,
+.templates-layered-shell .station-status-battery,
+.templates-layered-shell .station-status-unit-glyph{
+ display:block;
+ flex-shrink:0;
+}
+.templates-layered-shell .station-status-unit{
+ position:relative;
+ display:inline-flex;
+ align-items:center;
+ justify-content:flex-start;
+ width:14px;
+ height:14px;
+ margin-right:-3px;
+ flex-shrink:0;
+}
+.templates-layered-shell .station-status-unit-glyph{
+ margin-left:-1px;
+}
+.templates-layered-shell .station-status-unit-dot{
+ position:absolute;
+ right:2px;
+ bottom:-1px;
+ width:5px;
+ height:5px;
+ background:var(--status-online);
+ box-shadow:0 0 0 1px var(--templates-shell-bg);
+}
+.templates-layered-shell .station-status-unit-dot.offline{
+ background:var(--destructive);
+}
+.templates-layered-shell .station-footer{
+ flex:0 0 auto;
+ display:grid;
+ grid-template-columns:1fr auto 1fr;
+ align-items:center;
+ column-gap:8px;
+ min-height:var(--station-footer-height);
+ padding:5px 8px 6px;
+ box-sizing:border-box;
+ background:var(--templates-shell-bg);
+ border-top:1px solid var(--border);
+}
+.templates-layered-shell .station-footer-lead,
+.templates-layered-shell .station-footer-session{
+ display:flex;
+ align-items:center;
+ gap:4px;
+}
+.templates-layered-shell .station-footer-lead{
+ grid-column:1;
+ justify-self:start;
+}
+.templates-layered-shell .station-footer-nav{
+ grid-column:2;
+ justify-self:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ min-width:0;
+}
+.templates-layered-shell .station-footer-session{
+ grid-column:3;
+ justify-self:end;
+}
+.templates-layered-shell .station-footer .nav-button{
+ width:auto;
+ min-width:64px;
+ max-width:none;
+ min-height:48px;
+ padding:4px 10px;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ color:var(--templates-nav-muted);
+ font-size:11px;
+ font-weight:500;
+ line-height:1.15;
+ text-align:center;
+ cursor:pointer;
+}
+.templates-layered-shell .station-footer .nav-button.active{
+ background:transparent;
+ color:var(--templates-nav-ink);
+ font-weight:700;
+}
+.templates-layered-shell .station-footer .nav-glyph-wrap{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ width:36px;
+ height:36px;
+ border-radius:10px;
+ position:relative;
+}
+.templates-layered-shell .station-footer .nav-button.active .nav-glyph-wrap{
+ background:var(--templates-nav-icon-active);
+}
+.templates-layered-shell .station-footer .nav-label{
+ display:block;
+ max-width:72px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.templates-layered-shell .station-footer .nav-clinician{
+ color:var(--templates-nav-ink);
+}
+.templates-layered-shell .shell-main{
+ flex:1 1 auto;
+ display:flex;
+ flex-direction:column;
+ background:var(--surface);
+ min-height:0;
+ min-width:0;
+ width:100%;
+ overflow:hidden;
+}

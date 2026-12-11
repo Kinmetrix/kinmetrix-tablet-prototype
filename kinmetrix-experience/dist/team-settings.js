@@ -880,7 +880,7 @@ function teamClinicBlocks() {
           ${teamLogoMarkup(team)}
           ${button('Change photo', 'change-team-logo', 'small-button', 'type="button"')}
         </div>
-        <p class="directory-footnote">Shown on this station sidebar and member finder.</p>
+        <p class="directory-footnote">Shown on this station header and member finder.</p>
       </div>
       <label class="field-label" for="team-name">Team name</label>
       <input id="team-name" type="text" maxlength="80" value="${escapeHTML(team.name)}" autocomplete="off">

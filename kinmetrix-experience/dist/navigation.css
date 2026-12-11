@@ -1,4 +1,4 @@
-/* Global context lives in the rail; the workspace starts with its own content. */
+/* Station header/footer chrome; workspace content starts in shell-main. */
 :root{--prototype-footer-height:env(safe-area-inset-bottom,0px)}
 body{padding-bottom:var(--prototype-footer-height)}
 .app-shell,.session-page,.welcome{min-height:calc(100dvh - var(--prototype-footer-height))}

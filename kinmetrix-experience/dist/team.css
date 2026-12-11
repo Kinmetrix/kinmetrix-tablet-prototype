@@ -413,7 +413,7 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-board{border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;min-width:0;flex:0 0 auto;overflow:visible}
 .pulse-head-compact{margin:0;flex-shrink:0;padding:0;width:100%;border:0;border-bottom:1px solid var(--border)}
 .pulse-head-compact .settings-pane-head-text{padding-left:16px}
-.pulse-proto .pulse-head-compact{padding:var(--templates-nav-wordmark-pad-top,16px) 0}
+.pulse-proto .pulse-head-compact{--pulse-head-pad-block:calc(var(--templates-nav-wordmark-pad-top,16px)/2);padding:var(--pulse-head-pad-block) 0}
 .pulse-proto .pulse-head-compact .settings-pane-head-text{padding-left:var(--pulse-pane-pad-inline)}
 .pulse-proto .pulse-activity-chart-range .pulse-range-label-button{padding:0 16px 0 var(--pulse-pane-pad-inline,24px)}
 .pulse-head-compact h1{margin:0}
@@ -585,7 +585,7 @@ main.settings-workspace.settings-hub-layout.settings-workspace-layout,.settings-
 .pulse-proto .pulse-sub-screen-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
 .pulse-proto .team-overview-head-row .settings-pane-head-text,
 .pulse-proto .pulse-sub-screen-head-row .settings-pane-head-text{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
-.pulse-proto .pulse-head-actions{display:flex;align-items:center;flex-shrink:0;margin:0;margin-left:auto;padding:0 24px 0 0}
+.pulse-proto .pulse-head-actions{display:flex;align-items:center;flex-shrink:0;margin:0;margin-left:auto;padding:0 var(--pulse-head-pad-block,8px) 0 0}
 .pulse-proto .pulse-head-actions .button{white-space:nowrap}
 .pulse-range-label-anchor{position:relative;display:flex;justify-content:flex-start;min-width:0;width:100%;max-width:none}
 .pulse-range-label-button{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-width:0;max-width:100%;min-height:var(--pulse-range-control-h);margin:0;padding:0 16px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--pulse-radius,0);background:var(--surface);font-size:14px;font-weight:500;line-height:1;color:var(--ink);cursor:pointer;text-align:left;white-space:nowrap}
