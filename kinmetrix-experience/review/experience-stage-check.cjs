@@ -21,6 +21,9 @@ if (!index.includes('station-host.html')) errors.push('index.html must redirect 
 const hostHtml = fs.readFileSync(path.join(dist, 'station-host.html'), 'utf8');
 if (!hostHtml.includes('station=inner')) errors.push('station-host must load index.html?station=inner');
 if (!stageCss.includes('--experience-logical-width: 1180px')) errors.push('experience-stage.css must define logical width');
+if (!stageCss.includes('#app > main.welcome-landing')) {
+  errors.push('experience-stage.css must size welcome kiosk as a flex child of #app');
+}
 if (!stageCss.includes('body.experience-presentation')) errors.push('experience-stage.css must style presentation mode');
 if (!stageCss.includes(':has(.member-sign-in.screen.day)')) {
   errors.push('experience-stage.css must style light member sign-in station chrome');
