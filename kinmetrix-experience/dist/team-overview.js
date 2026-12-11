@@ -353,7 +353,7 @@ function pulseActivityChartBucketPopover(ui, window) {
   const options = Object.entries(PULSE_CHART_BUCKETS).map(([value, label]) =>
     `<button type="button" class="pulse-activity-filter-option${ui.activityChartBucket === value ? ' is-selected' : ''}" data-action="pulse-chart-bucket" data-value="${value}" role="menuitemradio" aria-checked="${ui.activityChartBucket === value}">${escapeHTML(label)}</button>`
   ).join('');
-  return `<div class="pulse-activity-filter-popover" id="pulse-chart-bucket-popover" role="menu" aria-label="Group dates by">${options}</div>`;
+  return `<div class="pulse-activity-filter-popover pulse-activity-filter-popover--overlay" id="${PULSE_CHART_BUCKET_POPOVER_ID}" role="menu" aria-label="Group dates by">${options}</div>`;
 }
 
 const PULSE_CHART_SEGMENTS = {
@@ -465,10 +465,7 @@ function pulseChartCard(model, {title, series, segments}) {
     : '';
   const empty = pulseChartSeriesIsEmpty(series);
   return `<section class="pulse-activity-chart-card${empty ? ' is-empty-plot' : ''}" style="--pulse-chart-y-steps:${ySteps}" aria-label="${escapeHTML(title)}">
-    <header class="pulse-activity-chart-head">
-      <h2 class="pulse-activity-chart-title">${pulseChartTitleMarkup(model)}</h2>
-      ${legend}
-    </header>
+    ${pulseChartRangeBar(model, {legend})}
     <div class="pulse-activity-chart-body">
       <div class="pulse-activity-chart-y" aria-hidden="true">${yMarkup}</div>
       <div class="pulse-activity-chart-plot-wrap">
@@ -590,10 +587,10 @@ function pulseHeadScrollSync() {
   if (!head) return;
   head.classList.toggle('is-scrolled', !!body && body.scrollTop > 0);
   if (!body) return;
-  const chartTitle = document.querySelector('.pulse-activity-chart-title');
+  const chartChrome = document.querySelector('.pulse-activity-chart-range');
   const context = head.querySelector('.pulse-head-chart-title');
   if (context) {
-    const past = !!chartTitle && chartTitle.getBoundingClientRect().bottom <= head.getBoundingClientRect().bottom;
+    const past = !!chartChrome && chartChrome.getBoundingClientRect().bottom <= head.getBoundingClientRect().bottom;
     context.hidden = !past;
     head.classList.toggle('is-chart-past', past);
   }
@@ -1685,42 +1682,98 @@ function pulseRangePickerEnsureMounted() {
   return picker;
 }
 
-function pulseRangePickerFit(picker) {
-  const trigger = document.getElementById('pulse-brush-label');
-  if (!picker || !trigger) return false;
+function pulseOverlayPopoverFit(trigger, popover, {panelWidth = 320, maxHeightMin = 240, align = 'start'} = {}) {
+  if (!popover || !trigger) return false;
   const bounds = pulseRangePickerBounds();
   const maxW = Math.max(200, bounds.right - bounds.left);
-  picker.style.position = 'fixed';
-  picker.style.right = 'auto';
-  picker.style.bottom = 'auto';
-  picker.style.width = `${Math.min(320, maxW)}px`;
-  picker.style.maxHeight = `${Math.max(240, bounds.bottom - bounds.top)}px`;
-  picker.style.overflow = 'auto';
+  popover.style.position = 'fixed';
+  popover.style.right = 'auto';
+  popover.style.bottom = 'auto';
+  popover.style.margin = '0';
+  if (panelWidth) {
+    popover.style.width = `${Math.min(panelWidth, maxW)}px`;
+    popover.style.minWidth = '';
+  } else {
+    popover.style.width = 'auto';
+    popover.style.minWidth = `${Math.min(200, maxW)}px`;
+    popover.style.maxWidth = `${maxW}px`;
+  }
+  popover.style.maxHeight = `${Math.max(maxHeightMin, bounds.bottom - bounds.top)}px`;
+  popover.style.overflow = 'auto';
 
   const triggerRect = trigger.getBoundingClientRect();
   const gap = PULSE_RANGE_PICKER_GAP;
   let top = triggerRect.bottom + gap;
-  const pickerH = picker.offsetHeight;
-  if (top + pickerH > bounds.bottom) top = triggerRect.top - gap - pickerH;
+  const popoverH = popover.offsetHeight;
+  if (top + popoverH > bounds.bottom) top = triggerRect.top - gap - popoverH;
   if (top < bounds.top) top = bounds.top;
 
-  let left = triggerRect.left;
-  const pickerW = picker.offsetWidth;
-  if (left + pickerW > bounds.right) left = bounds.right - pickerW;
+  const popoverW = popover.offsetWidth;
+  let left = align === 'end' ? triggerRect.right - popoverW : triggerRect.left;
+  if (left + popoverW > bounds.right) left = bounds.right - popoverW;
   if (left < bounds.left) left = bounds.left;
 
-  picker.style.top = `${Math.round(top)}px`;
-  picker.style.left = `${Math.round(left)}px`;
+  popover.style.top = `${Math.round(top)}px`;
+  popover.style.left = `${Math.round(left)}px`;
 
-  const rect = picker.getBoundingClientRect();
+  const rect = popover.getBoundingClientRect();
   if (rect.left < bounds.left) left += bounds.left - rect.left;
   if (rect.right > bounds.right) left -= rect.right - bounds.right;
   if (rect.top < bounds.top) top += bounds.top - rect.top;
   if (rect.bottom > bounds.bottom) top -= rect.bottom - bounds.bottom;
 
-  picker.style.top = `${Math.round(top)}px`;
-  picker.style.left = `${Math.round(left)}px`;
-  return !pulseRangePickerOverflows(picker, bounds);
+  popover.style.top = `${Math.round(top)}px`;
+  popover.style.left = `${Math.round(left)}px`;
+  return !pulseRangePickerOverflows(popover, bounds);
+}
+
+function pulseRangePickerFit(picker) {
+  const trigger = document.getElementById('pulse-brush-label');
+  return pulseOverlayPopoverFit(trigger, picker, {panelWidth: 320, maxHeightMin: 240, align: 'start'});
+}
+
+const PULSE_CHART_BUCKET_POPOVER_ID = 'pulse-chart-bucket-popover';
+let pulseChartBucketPopoverLayoutHooked = false;
+
+function pulseChartBucketPopoverTeardown() {
+  document.querySelectorAll(`#${PULSE_CHART_BUCKET_POPOVER_ID}`).forEach(node => node.remove());
+}
+
+function pulseChartBucketPopoverEnsureMounted() {
+  const nodes = [...document.querySelectorAll(`#${PULSE_CHART_BUCKET_POPOVER_ID}`)];
+  if (!nodes.length) return null;
+  const popover = nodes.pop();
+  nodes.forEach(node => node.remove());
+  if (popover.parentElement !== document.body) document.body.appendChild(popover);
+  return popover;
+}
+
+function pulseChartBucketPopoverPosition() {
+  pulseChartBucketPopoverBindLayout();
+  const popover = pulseChartBucketPopoverEnsureMounted();
+  const trigger = document.querySelector('[data-action="pulse-chart-bucket-toggle"]');
+  if (!popover || !trigger) return;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    if (pulseOverlayPopoverFit(trigger, popover, {panelWidth: 0, maxHeightMin: 120, align: 'end'})) return;
+  }
+}
+
+function pulseChartBucketPopoverBindLayout() {
+  if (pulseChartBucketPopoverLayoutHooked) return;
+  pulseChartBucketPopoverLayoutHooked = true;
+  const refit = () => {
+    if (!teamOverviewUI().activityChartBucketOpen) return;
+    pulseChartBucketPopoverPosition();
+  };
+  window.addEventListener('resize', refit);
+  window.addEventListener('scroll', refit, true);
+}
+
+function pulseChartBucketPopoverAfterRender() {
+  if (!teamOverviewUI().activityChartBucketOpen) return;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => pulseChartBucketPopoverPosition());
+  });
 }
 
 function pulseRangePickerBindLayout() {
@@ -1778,19 +1831,31 @@ function pulseRangeLabelMarkup(model) {
   const label = pulseDateRange(model.window.start, model.window.end);
   return `<div class="pulse-range-label-anchor">
     <button type="button" class="pulse-range-label-button tabular" id="pulse-brush-label" data-action="pulse-range-picker-toggle" aria-haspopup="dialog" aria-expanded="${model.ui.rangePickerOpen}" aria-label="Date range, ${escapeHTML(label)}. Choose dates"${model.ui.rangePickerOpen ? ' aria-controls="pulse-range-picker"' : ''}>
-      <span class="pulse-range-label-text">${escapeHTML(label)}</span>
       ${icon('calendar', 'icon-sm')}
+      <span class="pulse-range-label-text">${escapeHTML(label)}</span>
     </button>
     ${pulseRangePickerPanel(model)}
   </div>`;
 }
 
-function pulseRangeHeaderControls(model) {
-  return `<div class="pulse-range-header" aria-label="Date range for this stretch">
-    <div class="pulse-brush-presets segmented" role="group" aria-label="Reporting period presets">
-      ${pulseBrushPresetsMarkup(model)}
+function pulseChartGrainMarkup(model) {
+  const {ui} = model;
+  const spoken = PULSE_CHART_BUCKETS[ui.activityChartBucket] || 'Day';
+  return `<div class="pulse-activity-filter-anchor pulse-activity-chart-grain-anchor">
+    <button type="button" class="pulse-activity-bar-button pulse-activity-chart-grain-button" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(spoken)}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>${escapeHTML(spoken)}${icon('down', 'icon-sm')}</button>
+    ${pulseActivityChartBucketPopover(ui, model.window)}
+  </div>`;
+}
+
+function pulseChartRangeBar(model, {legend = ''} = {}) {
+  return `<div class="pulse-activity-chart-range">
+    <div class="pulse-range-header pulse-range-header--insight" aria-label="Date range for this stretch">
+      ${pulseRangeLabelMarkup(model)}
+      <div class="pulse-brush-presets segmented" role="group" aria-label="Reporting period presets">
+        ${pulseBrushPresetsMarkup(model)}
+      </div>
     </div>
-    ${pulseRangeLabelMarkup(model)}
+    <div class="pulse-activity-chart-range-end">${legend}${pulseChartGrainMarkup(model)}</div>
   </div>`;
 }
 
@@ -1805,7 +1870,6 @@ function pulseHead(model) {
         <h1><button type="button" class="pulse-head-title" data-action="pulse-scroll-top" aria-label="Scroll to top">Pulse</button></h1>
         <p class="pulse-head-chart-title" hidden aria-hidden="true">${escapeHTML(pulseChartTitle(model.ui))}</p>
       </div>
-      ${pulseRangeHeaderControls(model)}
       ${pulseHeadActionsMarkup()}
     </div>
   </header>`;
@@ -1973,7 +2037,6 @@ function pulseSubScreenHead(model, title) {
         ${backNavButton('Pulse', 'pulse-screen-hub', 'aria-label="Back to Pulse"')}
         <h1>${escapeHTML(title)}</h1>
       </div>
-      ${pulseRangeHeaderControls(model)}
       ${pulseHeadActionsMarkup()}
     </div>
   </header>`;
@@ -2366,15 +2429,6 @@ function pulseChartTitle(ui) {
   return `${pulseChartSeriesLabel(ui)} by ${pulseChartGrainLabel(ui)}`;
 }
 
-function pulseChartTitleMarkup(model) {
-  const {ui} = model;
-  const spoken = PULSE_CHART_BUCKETS[ui.activityChartBucket] || 'Day';
-  return `${escapeHTML(pulseChartSeriesLabel(ui))} by <span class="pulse-activity-filter-anchor">
-    <button type="button" class="pulse-activity-chart-grain" data-action="pulse-chart-bucket-toggle" aria-haspopup="menu" aria-expanded="${ui.activityChartBucketOpen}" aria-label="Group dates by, ${escapeHTML(spoken)}"${ui.activityChartBucketOpen ? ' aria-controls="pulse-chart-bucket-popover"' : ''}>${escapeHTML(pulseChartGrainLabel(ui))}${icon('down', 'icon-sm')}</button>
-    ${pulseActivityChartBucketPopover(ui, model.window)}
-  </span>`;
-}
-
 function pulseSelectedScreen(ui) {
   const screen = ui.pulseScreen || 'hub';
   if (screen === 'members' || screen === 'membersSeen' || screen === 'medianForce' || screen === 'activity') return screen;
@@ -2655,6 +2709,7 @@ document.addEventListener('keydown', event => {
     ui.activityChartBucketOpen = false;
     ui.rangePickerOpen = false;
     pulseRangePickerTeardown();
+    pulseChartBucketPopoverTeardown();
     render();
     document.querySelector('[data-action="pulse-activity-type-toggle"], [data-action="pulse-activity-sort-toggle"], [data-action="pulse-chart-bucket-toggle"], [data-action="pulse-range-picker-toggle"]')?.focus({preventScroll: true});
     event.preventDefault();

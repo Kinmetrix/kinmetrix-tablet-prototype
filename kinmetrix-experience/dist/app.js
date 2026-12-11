@@ -260,6 +260,8 @@ function render(){
  if(state.nav==='pulse'&&typeof teamOverviewUI==='function'){
   if(typeof pulseRangePickerTeardown==='function'&&!teamOverviewUI().rangePickerOpen) pulseRangePickerTeardown();
   if(typeof pulseRangePickerAfterRender==='function'&&teamOverviewUI().rangePickerOpen) pulseRangePickerAfterRender();
+  if(typeof pulseChartBucketPopoverTeardown==='function'&&!teamOverviewUI().activityChartBucketOpen) pulseChartBucketPopoverTeardown();
+  if(typeof pulseChartBucketPopoverAfterRender==='function'&&teamOverviewUI().activityChartBucketOpen) pulseChartBucketPopoverAfterRender();
   if(typeof pulseHeadScrollAfterRender==='function') pulseHeadScrollAfterRender();
  }
  const body=document.querySelector('.pulse-scroll-body');
