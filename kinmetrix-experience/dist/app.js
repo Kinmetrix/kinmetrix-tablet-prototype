@@ -32,7 +32,7 @@ function navGlyph(name,active){
  if(set)return `<svg class="icon nav-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${body}</svg>`;
  return icon(name,'nav-glyph');
 }
-function navItem(label,action,glyph,active,extra=''){return `<button class="nav-button${active?' active':''}" data-action="${action}"${active?' aria-current="page"':''}${extra}><span class="nav-glyph-wrap">${navGlyph(glyph,active)}</span><span class="nav-label">${label}</span></button>`;}
+function navItem(label,action,glyph,active,extra=''){return `<button class="nav-button${active?' active':''}" data-action="${action}"${active?' aria-current="page"':''}${extra}><span class="nav-glyph-wrap">${navGlyph(glyph,active)}</span><span class="nav-label" data-label="${label}">${label}</span></button>`;}
 const STAFF_JOBS = [
  {id:'add-members',label:'Add members'},
  {id:'run-sessions',label:'Run sessions'},
@@ -203,9 +203,9 @@ function stationHeaderMarkup(){
  return `<header class="station-header">${stationBrandMarkup()}${stationHeaderTrailingMarkup()}</header>`;
 }
 function stationFooterMarkup(active,settingsOpen,c){
- const mainNav=`<nav class="station-footer-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label">Settings</span></button></nav>`;
+ const mainNav=`<nav class="station-footer-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label" data-label="Settings">Settings</span></button></nav>`;
  const lock=`<div class="station-footer-lead" role="group" aria-label="Station">${navItem('Lock','lock-station','lock',false,' aria-label="Lock station"')}</div>`;
- const session=`<div class="station-footer-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label">${c.name.split(' ')[0]}</span></button></div>`;
+ const session=`<div class="station-footer-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label" data-label="${c.name.split(' ')[0]}">${c.name.split(' ')[0]}</span></button></div>`;
  return `<footer class="station-footer">${lock}${mainNav}${session}</footer>`;
 }
 function shellUsesStationChrome(){

@@ -233,7 +233,6 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 .templates-layered-shell .station-footer .nav-button.active{
  background:transparent;
  color:var(--station-frame-ink, var(--templates-nav-ink));
- font-weight:700;
 }
 .templates-layered-shell .station-footer .nav-glyph-wrap{
  display:inline-flex;
@@ -253,6 +252,20 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  overflow:hidden;
  text-overflow:ellipsis;
  white-space:nowrap;
+ font-weight:500;
+}
+.templates-layered-shell .station-footer .nav-label::before{
+ content:attr(data-label);
+ display:block;
+ font-weight:700;
+ height:0;
+ overflow:hidden;
+ pointer-events:none;
+ user-select:none;
+ visibility:hidden;
+}
+.templates-layered-shell .station-footer .nav-button.active .nav-label{
+ font-weight:700;
 }
 .templates-layered-shell .station-footer .nav-clinician{
  color:var(--station-frame-ink, var(--templates-nav-ink));

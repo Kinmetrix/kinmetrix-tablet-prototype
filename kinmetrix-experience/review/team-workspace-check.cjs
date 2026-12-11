@@ -648,7 +648,7 @@ assert.doesNotMatch(staffShell,/data-action="open-team-settings"/);
 assert.doesNotMatch(staffShell,/wordmark-button/);
 assert.doesNotMatch(staffShell,/data-action="nav-team"/);
 assert.doesNotMatch(staffShell,/data-action="nav-device"/);
-assert.match(staffShell,/nav-label">Settings</);
+assert.match(staffShell,/nav-label" data-label="Settings">Settings</);
 assert.match(staffShell,/aria-label="Northside clinic"/);
 assert.doesNotMatch(staffShell,/data-action="nav-programs"/);
 state.actor='member';state.personId='alex';state.nav='people';state.tab='overview';
