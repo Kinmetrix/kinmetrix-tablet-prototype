@@ -4,6 +4,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const root = path.join(__dirname, '../dist');
+const stylesCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const context = vm.createContext({
   assert,
   console,
@@ -104,4 +105,16 @@ assert.equal(vault.contentTheme, 'light', 'vault light main screen');
 console.log('appearance-preferences-check: ok');
 `,
   context,
+);
+
+assert.match(stylesCss, /\.day-core\{[^}]*background:var\(--surface\)/, 'kiosk day-core uses surface token');
+assert.doesNotMatch(
+  stylesCss,
+  /\.day-core\{[^}]*background:oklch\(0\.985/,
+  'kiosk day-core has no fixed light surface',
+);
+assert.match(
+  stylesCss,
+  /\.member-sign-in \.cta,.identity \.cta\{[^}]*background:var\(--primary\)/,
+  'kiosk sign-in CTA uses primary token',
 );
