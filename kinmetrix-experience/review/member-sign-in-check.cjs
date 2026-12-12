@@ -183,7 +183,8 @@ state = initialState();
 teamSettings();
 state.team.walkUp = { nameDob: false, qr: false, memberId: false };
 const idleNone = welcomeView();
-assert.doesNotMatch(idleNone, /data-action="phone-entry"/);
+assert.doesNotMatch(idleNone, /<main[^>]*data-action="phone-entry"/);
+assert.match(idleNone, /welcome-monument-sign-in-button[^>]*disabled/);
 assert.match(idleNone, /data-action="staff-entry"/);
 
 state = initialState();

@@ -75,7 +75,7 @@ function staffEntryCount(html) {
 
 const memberFirst = welcomeView();
 assert.equal(staffEntryCount(memberFirst), 1, 'member default: exactly one clinician control');
-assert.ok(memberFirst.includes('class="eyebrow enter delay-1"'), 'idle shows clinic chip');
+assert.ok(memberFirst.includes('welcome-monument-wordmark enter delay-1'), 'idle shows staff wordmark');
 assert.ok(!memberFirst.includes('The Future of Neck Performance'));
 assert.ok(!memberFirst.includes('Neck strength, measured in every direction'));
 assert.match(memberFirst, /welcome-sign-in-cta/);
@@ -97,7 +97,7 @@ assert.match(memberSignIn, /<svg class="icon/);
 state.nav = 'welcome';
 state.stationSignIn = null;
 const clock = welcomeClockParts(new Date(2026, 11, 2, 21, 12, 0));
-assert.equal(clock.time, '21:12');
+assert.equal(clock.time, '9:12 PM');
 assert.equal(clock.date, 'Wednesday, December 2nd');
 assert.equal(welcomeDayOrdinal(1), '1st');
 assert.equal(welcomeDayOrdinal(3), '3rd');
@@ -108,8 +108,18 @@ assert.ok(!memberFirst.includes('Start an assessment at this station.'));
 assert.ok(!memberFirst.includes('>Continue<'));
 assert.ok(!/<button[^>]*primary[^>]*data-action="staff-entry"/.test(memberFirst));
 assert.ok(!memberFirst.includes('data-action="code-entry"'), 'member code is not a welcome button');
-assert.match(memberFirst, /class="welcome welcome-landing night" data-action="phone-entry"/);
+assert.ok(memberFirst.includes('welcome-landing-monument'));
+assert.ok(memberFirst.includes('welcome-monument'));
+assert.ok(memberFirst.includes('welcome-monument-header'));
+assert.ok(memberFirst.includes('welcome-monument-stage'));
+assert.ok(memberFirst.includes('welcome-monument-wordmark'));
+assert.ok(
+  memberFirst.indexOf('data-action="staff-entry"') < memberFirst.indexOf('class="welcome-clock'),
+  'team wordmark sits left of header clock',
+);
 assert.match(memberFirst, /data-action="phone-entry"/);
+assert.ok(!memberFirst.includes('welcome-monument-member-cue'), 'monument stack has no down-arrow cue');
+assert.ok(!memberFirst.includes('welcome-monument-sign-in-arrow'), 'member CTA is text-only');
 assert.ok(!memberFirst.includes('member-welcome'), 'welcome must not toggle member-welcome');
 assert.ok(
   !memberFirst.includes('welcome-footer"><button class="text-button" data-action="staff-entry"'),

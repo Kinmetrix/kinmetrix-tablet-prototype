@@ -99,7 +99,7 @@
 .templates-layered-shell .sidebar .nav-clinician .avatar{border:1px solid var(--templates-nav-wordmark-border);box-sizing:border-box}
 .templates-layered-shell .nav-station-icon .status-dot:not(.offline),
 .templates-layered-shell .device-page-meta-value .status-dot:not(.offline){background:var(--status-online)}
-.templates-layered-shell .nav-station-icon .status-dot{right:5px;bottom:5px;box-shadow:0 0 0 2px var(--templates-shell-bg)}
+.templates-layered-shell .nav-station-icon .status-dot{right:5px;bottom:5px;box-shadow:0 0 0 2px var(--station-frame-chrome-bg,var(--templates-shell-bg))}
 .templates-layered-shell .nav-clinician-glyph .avatar{width:28px;height:28px;font-size:11px}
 /* App shell column layout: station-chrome.css */
 .templates-layered-shell .shell-main > main{

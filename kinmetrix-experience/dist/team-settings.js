@@ -64,7 +64,15 @@ function teamSettings() {
     sessionPlan: {sessionsPerWeek: 2, weeks: 6, templateId: 'light'},
     appearance: APPEARANCE_DEFAULTS
   };
-  if (!state.team) state.team = defaults;
+  if (!state.team) {
+    state.team = {
+      ...defaults,
+      onboarding: {...defaults.onboarding},
+      walkUp: {...defaults.walkUp},
+      sessionPlan: {...defaults.sessionPlan},
+      appearance: structuredClone(APPEARANCE_DEFAULTS)
+    };
+  }
   const team = state.team;
   team.name ??= defaults.name;
   team.logo ??= defaults.logo;
@@ -893,28 +901,22 @@ function teamPreferencesBlocks() {
   const team = teamSettings();
   const app = teamAppearance();
   const bg = app.background;
-  const presetButtons = APPEARANCE_PRESETS.map(preset =>
-    appearanceBgOptionMarkup(
+  const frameKind = typeof appearanceFrameKind === 'function' ? appearanceFrameKind(bg) : (bg.type === 'solid' ? 'color' : 'photo');
+  const presetButtons = APPEARANCE_PRESETS.map(preset => {
+    const one = assetUrl(preset.image);
+    const srcset = preset.image2x
+      ? ` srcset="${one} 1x, ${assetUrl(preset.image2x)} 2x"`
+      : '';
+    return appearanceBgOptionMarkup(
       bg,
       'preset',
       preset.id,
-      `<img class="appearance-swatch-media" src="${assetUrl(preset.image)}" alt=""><span class="appearance-swatch-caption">${escapeHTML(preset.label)}</span>`
-    )
-  ).join('');
-  const solidButtons = APPEARANCE_SOLIDS.map(solid =>
-    appearanceBgOptionMarkup(
-      bg,
-      'solid',
-      solid.id,
-      `<span class="appearance-swatch-media" style="background:${solid.color}"></span><span class="appearance-swatch-caption">${escapeHTML(solid.label)}</span>`
-    )
-  ).join('');
-  const defaultButton = appearanceBgOptionMarkup(
-    bg,
-    'default',
-    null,
-    `<span class="appearance-swatch-media appearance-swatch-media--default"></span><span class="appearance-swatch-caption">Default</span>`
-  );
+      `<img class="appearance-swatch-media" src="${one}"${srcset} alt=""><span class="appearance-swatch-caption">${escapeHTML(preset.label)}</span>`
+    );
+  }).join('');
+  const frameColorControls = typeof appearanceFrameSolidControlsMarkup === 'function'
+    ? appearanceFrameSolidControlsMarkup(bg)
+    : '';
   return `<section class="settings-block" aria-label="Preferred unit">
       <h2 class="settings-block-title">Units</h2>
       <p class="field-label">Preferred unit</p>
@@ -927,7 +929,7 @@ function teamPreferencesBlocks() {
     </section>
     <section class="settings-block appearance-settings" aria-labelledby="settings-appearance-title">
       <h2 id="settings-appearance-title">Appearance</h2>
-      <p class="appearance-settings-lead">Team-wide on signed-in stations. Welcome and sign-in are unchanged.</p>
+      <p class="appearance-settings-lead">Frame settings apply to the welcome kiosk and signed-in station chrome. Main screen theme applies after sign-in.</p>
       <div class="appearance-settings-group" aria-labelledby="appearance-workspace-label">
         <h3 id="appearance-workspace-label" class="appearance-settings-heading">Main screen</h3>
         <div class="segmented appearance-settings-segmented" role="group" aria-label="Main screen theme">
@@ -937,27 +939,34 @@ function teamPreferencesBlocks() {
       </div>
       <div class="appearance-settings-group" aria-labelledby="appearance-frame-label">
         <h3 id="appearance-frame-label" class="appearance-settings-heading">Frame</h3>
-        <p class="field-label">Header and footer</p>
-        <div class="segmented appearance-settings-segmented" role="group" aria-label="Header and footer chrome">
-          <button type="button" data-action="settings-frame-tone" data-tone="light" class="${app.frameTone === 'light' ? 'active' : ''}" aria-pressed="${app.frameTone === 'light'}">Light</button>
-          <button type="button" data-action="settings-frame-tone" data-tone="dark" class="${app.frameTone === 'dark' ? 'active' : ''}" aria-pressed="${app.frameTone === 'dark'}">Dark</button>
+        <p class="field-label">Frame background</p>
+        <div class="segmented appearance-settings-segmented" role="group" aria-label="Frame background type">
+          <button type="button" data-action="settings-frame-bg-kind" data-kind="photo" class="${frameKind === 'photo' ? 'active' : ''}" aria-pressed="${frameKind === 'photo'}">Photo</button>
+          <button type="button" data-action="settings-frame-bg-kind" data-kind="color" class="${frameKind === 'color' ? 'active' : ''}" aria-pressed="${frameKind === 'color'}">Color</button>
         </div>
-        <div class="appearance-swatch-groups">
+        ${frameKind === 'photo' ? `<div class="appearance-swatch-groups">
           <div class="appearance-swatch-group">
-            <p class="appearance-swatch-group-label">Default</p>
-            <div class="appearance-swatch-row" role="group" aria-label="Default frame">${defaultButton}</div>
-          </div>
-          <div class="appearance-swatch-group">
-            <p class="appearance-swatch-group-label">Photos</p>
+            <p class="appearance-swatch-group-label">Photo</p>
             <div class="appearance-swatch-row" role="group" aria-label="Photo frames">${presetButtons}</div>
           </div>
-          <div class="appearance-swatch-group">
-            <p class="appearance-swatch-group-label">Colors</p>
-            <div class="appearance-swatch-row appearance-swatch-row--colors" role="group" aria-label="Solid frame colors">${solidButtons}</div>
-          </div>
+        </div>` : `<p class="field-label">Color</p>${frameColorControls}`}
+        <p class="field-label">Header and footer text</p>
+        <div class="segmented appearance-settings-segmented" role="group" aria-label="Header and footer text">
+          <button type="button" data-action="settings-frame-tone" data-tone="dark" class="${app.frameTone === 'dark' ? 'active' : ''}" aria-pressed="${app.frameTone === 'dark'}">Light</button>
+          <button type="button" data-action="settings-frame-tone" data-tone="light" class="${app.frameTone === 'light' ? 'active' : ''}" aria-pressed="${app.frameTone === 'light'}">Dark</button>
         </div>
+        ${frameKind === 'photo' ? `<p class="field-label">Text over photo</p>
+        <div class="segmented appearance-settings-segmented" role="group" aria-label="Text over photo">
+          ${[['off', 'None'], ['blur', 'Blur'], ['strong', 'Shadow']].map(([value, label]) =>
+            `<button type="button" data-action="settings-frame-legibility" data-legibility="${value}" class="${app.frameLegibility === value ? 'active' : ''}" aria-pressed="${app.frameLegibility === value}">${label}</button>`
+          ).join('')}
+        </div>
+        ${app.frameLegibility === 'blur' ? `<p class="field-label">Blur frost</p>
+        <div class="segmented appearance-settings-segmented" role="group" aria-label="Blur frost tint on photo frames">
+          <button type="button" data-action="settings-frame-blur-tone" data-blur-tone="light" class="${app.frameBlurTone === 'light' ? 'active' : ''}" aria-pressed="${app.frameBlurTone === 'light'}">Light frost</button>
+          <button type="button" data-action="settings-frame-blur-tone" data-blur-tone="dark" class="${app.frameBlurTone === 'dark' ? 'active' : ''}" aria-pressed="${app.frameBlurTone === 'dark'}">Dark frost</button>
+        </div>` : ''}` : ''}
       </div>
-      <p class="directory-footnote appearance-settings-summary">${escapeHTML(appearanceSettingsSummary())}</p>
     </section>`;
 }
 
@@ -1239,6 +1248,19 @@ const teamSettingsActions = {
     setTeamAppearance({frameTone: el.dataset.tone});
     render();
   },
+  'settings-frame-legibility': el => {
+    if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    const level = el.dataset.legibility;
+    if (level !== 'off' && level !== 'blur' && level !== 'strong') return;
+    setTeamAppearance({frameLegibility: level});
+    render();
+  },
+  'settings-frame-blur-tone': el => {
+    if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    if (el.dataset.blurTone !== 'light' && el.dataset.blurTone !== 'dark') return;
+    setTeamAppearance({frameBlurTone: el.dataset.blurTone, frameToneAuto: false});
+    render();
+  },
   'settings-content-theme': el => {
     if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
     if (el.dataset.theme !== 'light' && el.dataset.theme !== 'dark') return;
@@ -1248,12 +1270,23 @@ const teamSettingsActions = {
   'settings-frame-bg': el => {
     if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
     const type = el.dataset.bgType;
-    if (type === 'default') {
-      setTeamAppearance({background: {type: 'default'}});
-    } else if (type === 'preset' && appearancePreset(el.dataset.bgId)) {
+    if (type === 'preset' && appearancePreset(el.dataset.bgId)) {
       setTeamAppearance({background: {type: 'preset', presetId: el.dataset.bgId}});
     } else if (type === 'solid' && appearanceSolid(el.dataset.bgId)) {
       setTeamAppearance({background: {type: 'solid', solidId: el.dataset.bgId}});
+    } else return;
+    render();
+  },
+  'settings-frame-bg-kind': el => {
+    if (!hasJob('clinic-settings') || !isTeamHubNav() || !['preferences', 'station'].includes(teamHubResolveCard())) return;
+    const kind = el.dataset.kind;
+    const app = teamAppearance();
+    if (kind === 'photo') {
+      const id = appearancePreset(app.lastPresetId) ? app.lastPresetId : APPEARANCE_STUDIO_PRESET_ID;
+      setTeamAppearance({background: {type: 'preset', presetId: id}});
+    } else if (kind === 'color') {
+      const solidId = appearanceSolid(app.lastSolidId) ? app.lastSolidId : 'pearl';
+      setTeamAppearance({background: {type: 'solid', solidId}});
     } else return;
     render();
   },

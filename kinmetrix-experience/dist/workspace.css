@@ -202,7 +202,7 @@
 .member-chrome-head h1{font-size:17px;line-height:1.25;margin:0;letter-spacing:-.01em}
 .member-chrome-head .member-tabs{grid-column:2;justify-content:center;align-self:stretch;margin:0;border:0;gap:24px;justify-self:center}
 .member-chrome-head .member-tab{min-height:48px;height:100%;padding:0;display:inline-flex;align-items:center}
-.member-chrome-body{flex:1;min-height:0;overflow:visible;padding:16px 20px 12px}
+.member-chrome-body{flex:1;min-height:0;overflow:visible;padding:8px 20px 12px}
 .templates-layered-shell .member-chrome{display:flex;flex-direction:column;min-height:0;height:100%}
 .member-toolbar{display:flex;align-items:center;flex-direction:row;gap:10px;padding:12px 20px;border-top:1px solid var(--line);flex-shrink:0;background:var(--card)}
 .member-toolbar [data-action="signout"]{min-height:44px;margin-right:auto}
@@ -211,7 +211,7 @@
 .member-toolbar [data-action="new-session"]{min-height:52px;padding:12px 22px;font-size:16px}
 .member-toolbar [data-action="continue-program"]{order:2}
 .member-toolbar [data-action="new-session"]{order:3}
-.member-history{padding-top:16px}
+.member-history{padding-top:8px}
 .member-history .section-title h2{font-size:21px}
 .history-empty{padding:32px 0}
 .history-empty p{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.5}

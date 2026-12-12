@@ -427,19 +427,10 @@ function pulseChartCard(model, {title, series, segments}) {
   const mode = series.mode;
   const yScale = pulseChartYScale(series.maxTotal);
   const selectedKey = Number(ui.chartBucketKey);
-  let peakIndex = -1;
-  let peakTotal = 0;
-  series.buckets.forEach((bucket, index) => {
-    if (bucket.total > peakTotal) {
-      peakTotal = bucket.total;
-      peakIndex = index;
-    }
-  });
   const bars = series.buckets.map((bucket, index) => {
     const total = bucket.total;
     const label = pulseChartAxisLabel(bucket.key, mode, index, series.buckets.length);
     const tooltip = pulseChartTooltipMarkup(bucket, mode, segments);
-    const peak = index === peakIndex && total > 0;
     const selected = Number.isFinite(selectedKey) && bucket.key === selectedKey;
     const spoken = segments.map(seg => `${bucket[seg.id]} ${seg.label.toLowerCase()}`).join(', ');
     const stack = [...segments].reverse().map(seg => {
@@ -447,7 +438,7 @@ function pulseChartCard(model, {title, series, segments}) {
       return height > 0 ? `<span class="pulse-activity-chart-seg pulse-activity-chart-seg--${seg.id}" style="height:${height.toFixed(2)}%"></span>` : '';
     }).join('');
     return `<div class="pulse-activity-chart-bar-col" role="listitem">
-      <button type="button" class="pulse-activity-chart-bar${total ? '' : ' is-empty'}${peak ? ' is-peak' : ''}${selected ? ' is-selected' : ''}" data-action="pulse-chart-bar" data-key="${bucket.key}" data-pulse-chart-index="${index}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseChartBucketTitle(bucket.key, mode))}, ${escapeHTML(spoken)}${selected ? ', selected' : ''}">
+      <button type="button" class="pulse-activity-chart-bar${total ? '' : ' is-empty'}${selected ? ' is-selected' : ''}" data-action="pulse-chart-bar" data-key="${bucket.key}" data-pulse-chart-index="${index}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseChartBucketTitle(bucket.key, mode))}, ${escapeHTML(spoken)}${selected ? ', selected' : ''}">
         <span class="pulse-activity-chart-bar-stack">${stack}</span>
       </button>
       <span class="pulse-activity-chart-x-label tabular">${escapeHTML(label)}</span>

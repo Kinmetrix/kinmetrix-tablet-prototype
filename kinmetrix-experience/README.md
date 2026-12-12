@@ -21,7 +21,7 @@ For internal testing (not shown in the UI):
 - **Scan with the Kinmetrix app** opens illustrative QR and station code; encoded link `https://app.kinmetrix.com/station/pair?token=…` is not live. **Already opened this on your phone?** moves through waiting → signed in as Alex Morgan.
 - **Walk-up switches** (admin, Staff access): name and date of birth, QR, and Member ID are independent. Staff PIN stays on. If every member path is off, idle only shows staff access.
 - **Member station access** (admin, Staff access): **Full member home** (default) or **Session only** (today’s programs and New; no history or profile).
-- **Lock** returns to the welcome card. **Tap to sign in** is the member path; the clinic chip is **Staff access**. If every member path is off, idle is staff-only.
+- **Lock** returns to the welcome card. **Tap to start** is the member path; the clinic chip is **Staff access**. If every member path is off, idle is staff-only.
 
 ## iPad canvas on the web
 

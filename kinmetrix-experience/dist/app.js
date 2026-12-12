@@ -32,7 +32,7 @@ function navGlyph(name,active){
  if(set)return `<svg class="icon nav-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${body}</svg>`;
  return icon(name,'nav-glyph');
 }
-function navItem(label,action,glyph,active,extra=''){return `<button class="nav-button${active?' active':''}" data-action="${action}"${active?' aria-current="page"':''}${extra}><span class="nav-glyph-wrap">${navGlyph(glyph,active)}</span><span class="nav-label" data-label="${label}">${label}</span></button>`;}
+function navItem(label,action,glyph,active,extra=''){return `<button class="nav-button${active?' active':''}" data-action="${action}"${active?' aria-current="page"':''}${extra}><span class="nav-glyph-wrap">${navGlyph(glyph,active)}</span><span class="nav-label" data-label="${label}"><span class="nav-label-text">${label}</span></span></button>`;}
 const STAFF_JOBS = [
  {id:'add-members',label:'Add members'},
  {id:'run-sessions',label:'Run sessions'},
@@ -163,16 +163,28 @@ function welcomeDayOrdinal(day){
 }
 function welcomeClockParts(now=new Date()){
  const pad=n=>String(n).padStart(2,'0');
- const time=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+ const time24=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+ const time=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
  const weekday=now.toLocaleDateString('en-US',{weekday:'long'});
  const month=now.toLocaleDateString('en-US',{month:'long'});
  const date=`${weekday}, ${month} ${welcomeDayOrdinal(now.getDate())}`;
- const iso=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${time}`;
+ const iso=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${time24}`;
  return {time,date,iso};
 }
-function welcomeClockMarkup(){
+function welcomeClockMarkup(enterDelay='delay-2',extraClass=''){
  const {time,date,iso}=welcomeClockParts();
- return `<p class="welcome-clock enter delay-2"><time datetime="${iso}">${time}</time><span>${escapeHTML(date)}</span></p>`;
+ const clockClass=`welcome-clock${extraClass?` ${extraClass}`:''}${enterDelay?` enter ${enterDelay}`:''}`;
+ return `<p class="${clockClass.trim()}"><time datetime="${iso}">${time}</time><span class="welcome-clock-date">${escapeHTML(date)}</span></p>`;
+}
+function welcomeMonumentWordmarkMarkup(teamMark,teamName){
+ return `<button type="button" class="eyebrow welcome-monument-wordmark enter delay-1" data-action="staff-entry" aria-label="Staff access"><img src="${teamMark}" width="44" height="44" alt=""><span>${teamName}</span></button>`;
+}
+function welcomeMonumentHeaderMarkup(teamMark,teamName){
+ return `<header class="welcome-monument-header"><div class="welcome-monument-brand">${welcomeMonumentWordmarkMarkup(teamMark,teamName)}</div>${welcomeClockMarkup('delay-2','welcome-monument-header-clock')}</header>`;
+}
+function welcomeMonumentStageMarkup(memberPath){
+ const ctaBtn=`<button type="button" class="welcome-monument-sign-in-button welcome-sign-in-cta is-primary" data-action="phone-entry"${memberPath?'':' disabled'}><span>Tap to start</span></button>`;
+ return `<div class="welcome-monument-stage"><div class="welcome-monument-sign-in enter delay-3">${ctaBtn}</div></div>`;
 }
 function stationClockParts(now=new Date()){
  const pad=n=>String(n).padStart(2,'0');
@@ -197,15 +209,15 @@ function stationHeaderTrailingMarkup(){
 function stationClockMarkup(){return stationHeaderTrailingMarkup();}
 function stationBrandMarkup(){
  const team=teamSettings(),mark=assetUrl(team.logo||'assets/team-northside.png'),name=escapeHTML(team.name);
- return `<div class="station-brand wordmark" role="img" aria-label="${name}"><img class="brand-mark" src="${mark}" alt="" width="32" height="32" decoding="async"><span class="brand-text">${name}</span></div>`;
+ return `<div class="station-brand wordmark" role="img" aria-label="${name}"><img class="brand-mark" src="${mark}" alt="" width="32" height="32" decoding="async"><span class="brand-text"><span class="brand-text-inner">${name}</span></span></div>`;
 }
 function stationHeaderMarkup(){
  return `<header class="station-header">${stationBrandMarkup()}${stationHeaderTrailingMarkup()}</header>`;
 }
 function stationFooterMarkup(active,settingsOpen,c){
- const mainNav=`<nav class="station-footer-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label" data-label="Settings">Settings</span></button></nav>`;
+ const mainNav=`<nav class="station-footer-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label" data-label="Settings"><span class="nav-label-text">Settings</span></span></button></nav>`;
  const lock=`<div class="station-footer-lead" role="group" aria-label="Station">${navItem('Lock','lock-station','lock',false,' aria-label="Lock station"')}</div>`;
- const session=`<div class="station-footer-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label" data-label="${c.name.split(' ')[0]}">${c.name.split(' ')[0]}</span></button></div>`;
+ const session=`<div class="station-footer-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label" data-label="${c.name.split(' ')[0]}"><span class="nav-label-text">${c.name.split(' ')[0]}</span></span></button></div>`;
  return `<footer class="station-footer">${lock}${mainNav}${session}</footer>`;
 }
 function shellUsesStationChrome(){
@@ -218,7 +230,7 @@ function syncStationClocks(){
  const welcome=$('.welcome-clock');
  if(welcome){
   const {time:wTime,date,iso:wIso}=welcomeClockParts();
-  const t=welcome.querySelector('time'),d=welcome.querySelector('span');
+  const t=welcome.querySelector('time'),d=welcome.querySelector('.welcome-clock-date');
   if(t){t.textContent=wTime;t.setAttribute('datetime',wIso);}
   if(d)d.textContent=date;
  }
@@ -289,7 +301,7 @@ function assetUrl(path){return new URL(path,document.baseURI).href;}
 function fullBrand(){return `<img class="full-brand" src="${assetUrl('assets/kinmetrix-full.svg')}" width="1063" height="252" alt="Kinmetrix">`;}
 function sidebarWordmark(){
  const team=teamSettings(),mark=assetUrl(team.logo||'assets/team-northside.png'),name=escapeHTML(team.name);
- return `<div class="wordmark" role="img" aria-label="${name}"><img class="brand-mark" src="${mark}" alt="" width="32" height="32" decoding="async"><span class="brand-text">${name}</span></div>`;
+ return `<div class="wordmark" role="img" aria-label="${name}"><img class="brand-mark" src="${mark}" alt="" width="32" height="32" decoding="async"><span class="brand-text"><span class="brand-text-inner">${name}</span></span></div>`;
 }
 function brand(full=false){if(full)return fullBrand();return sidebarWordmark();}
 function appRootView(){
@@ -337,7 +349,7 @@ function shellMainView(){if(isTeamHubNav()||state.nav==='device')return teamHubP
 function shell(){
  const c=clinician(),staff=state.actor==='coach',settingsOpen=staff&&(isTeamHubNav()||state.nav==='device'),active=staffNavActive(state.nav,state.memberOrigin);
  const header=stationHeaderMarkup(),main=`<div class="shell-main">${shellMainView()}</div>`;
- const shellAttrs=typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="default"';
+ const shellAttrs=typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="preset-studio"';
  const frameBackdrop=typeof appearanceShellBackdropMarkup==='function'?appearanceShellBackdropMarkup():'';
  if(!staff)return `<div class="app-shell member-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${header}${main}</div>`;
  return `<div class="app-shell staff-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${header}${main}${stationFooterMarkup(active,settingsOpen,c)}</div>`;
@@ -492,10 +504,24 @@ function staffSignInView(){
  const body=pinStep
   ?`<form class="identity identity-on-dark identity-pin-step" autocomplete="off"><p class="hint pin-hint" role="status">Enter your four-digit PIN.</p>${clinicianPinPadMarkup(s.pinBuffer||'',{walkup:true})}<button type="button" class="cta" data-action="confirm-clinician" ${ (s.pinBuffer||'').length<CLINICIAN_PIN_LEN?'disabled':''}><span>Continue</span>${welcomeCtaArrow()}</button></form>`
   :`<form class="identity identity-on-dark" autocomplete="off"><label class="field-label" for="clinician-select">Staff</label><select class="field-control" id="clinician-select">${clinicians.map(c=>`<option value="${c.id}" ${state.clinicianId===c.id?'selected':''}>${escapeHTML(c.name)} · ${escapeHTML(c.role)}</option>`).join('')}</select><p id="staff-pick-error" class="form-error" role="alert" hidden></p><button type="button" class="cta" data-action="clinician-next-step"><span>Continue</span>${welcomeCtaArrow()}</button></form>`;
- return `<main class="welcome-landing night staff-sign-in">${welcomeChamber(true)}<div class="pin-layout"><header class="night-head"><button type="button" class="text-back on-dark" data-action="staff-signin-back">Back</button><p class="eyebrow tight"><img src="${teamMark}" width="20" height="20" alt=""><span>${teamName}</span></p></header><div class="pin-copy"><h2 id="pin-title">${title}</h2><p>${lede}</p></div>${body}</div></main>`;
+ return `<main class="${welcomeLandingMainClass(' staff-sign-in')}" ${welcomeLandingFrameAttrs()}>${welcomeFramePhotoLayers(true)}<div class="pin-layout"><header class="night-head"><button type="button" class="text-back on-dark" data-action="staff-signin-back">Back</button><p class="eyebrow tight"><img src="${teamMark}" width="20" height="20" alt=""><span>${teamName}</span></p></header><div class="pin-copy"><h2 id="pin-title">${title}</h2><p>${lede}</p></div>${body}</div></main>`;
 }
-function welcomeChamberPhoto(){const one=assetUrl('assets/landing-chamber-bg-welcome.png'),two=assetUrl('assets/landing-chamber-bg-welcome@2x.png');return `<div class="landing-chamber-photo" aria-hidden="true"><img src="${one}" srcset="${one} 1x, ${two} 2x" alt="" width="1180" height="820" decoding="async" fetchpriority="low"></div>`;}
-function welcomeView(){const team=teamSettings(),teamMark=assetUrl(team.logo||'assets/team-northside.png'),teamName=escapeHTML(team.name),memberPath=walkUpHasMemberPath();return `<main class="welcome welcome-landing night"${memberPath?' data-action="phone-entry"':''}><div class="grain" aria-hidden="true"></div>${welcomeChamberPhoto()}${welcomeChamber()}<div class="brand"><button type="button" class="eyebrow enter delay-1" data-action="staff-entry" aria-label="Staff access"><img src="${teamMark}" width="44" height="44" alt=""><span>${teamName}</span></button></div>${welcomeClockMarkup()}${memberPath?`<div class="welcome-cta enter delay-3"><button type="button" class="welcome-sign-in welcome-sign-in-cta is-primary" data-action="phone-entry"><span class="welcome-sign-in-copy"><span>Tap to </span><span>sign in</span></span><span class="welcome-sign-in-go" aria-hidden="true">${icon('arrow')}</span></button></div>`:''}</main>`;}
+function welcomeLandingFrameAttrs(){
+ return typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="preset-studio"';
+}
+function welcomeLandingMainClass(extra=''){
+ const chamber=typeof appearanceFrameUsesWelcomeChamberFx==='function'&&appearanceFrameUsesWelcomeChamberFx();
+ return `welcome welcome-landing${chamber?' night':''}${extra}`;
+}
+function welcomeFramePhotoLayers(staffSignIn=false){
+ const photo=typeof appearanceWelcomeFramePhotoMarkup==='function'?appearanceWelcomeFramePhotoMarkup():'';
+ const chamberFx=typeof appearanceFrameUsesWelcomeChamberFx==='function'&&appearanceFrameUsesWelcomeChamberFx()?welcomeChamber(staffSignIn):'';
+ return photo+chamberFx;
+}
+function welcomeView(){
+ const team=teamSettings(),teamMark=assetUrl(team.logo||'assets/team-northside.png'),teamName=escapeHTML(team.name),memberPath=walkUpHasMemberPath();
+ return `<main class="${welcomeLandingMainClass()} welcome-landing-monument" ${welcomeLandingFrameAttrs()}${memberPath?' data-action="phone-entry"':''}><div class="grain" aria-hidden="true"></div>${welcomeFramePhotoLayers()}<div class="welcome-monument">${welcomeMonumentHeaderMarkup(teamMark,teamName)}${welcomeMonumentStageMarkup(memberPath)}</div></main>`;
+}
 function openModal(type,data={}){modalReturnFocus=document.activeElement;state.overlay={type,...data};renderOverlay();const focusTarget=$('input, select, button',$('#overlay-root'));focusTarget?.focus();}
 function closeModal(){if(state.overlay?.type==='waiver-sign'&&waiverBlocksCurrent()){toast('A signature is required to continue.');return;}if(state.overlay?.previewExpanded){collapseModePreview();return;}destroyWaiverPad();const positions=state.overlay?.type==='protocol-positions',restore=positions&&state.overlay.tiltOverrides;if(restore){state.setup.tiltOverrides=restore;state.setup.angle=state.overlay.angle;}state.overlay=null;if(restore)render();else renderOverlay();(positions?$('.protocol-pad-row'):modalReturnFocus?.isConnected?modalReturnFocus:null)?.focus();}
 function renderOverlay(){modePreviewController?.destroy();modePreviewController=null;const o=state.overlay,root=$('#overlay-root');syncModalSurface();if(o?.type==='session-picker'){root.innerHTML=sessionPickerView(o);mountModePreview();return;}if(o?.type==='waiver-sign'){root.innerHTML=waiverSignDialogMarkup();requestAnimationFrame(()=>mountWaiverSignaturePad());return;}if(!o){root.innerHTML='';destroyWaiverPad();return;}if(o.type==='profile-photo'){root.innerHTML=profilePhotoDialog(o);return;}if(o.type==='mode-rom-limits'){root.innerHTML=modeROMReviewDialog(o);return;}if(o.type==='comparison'){root.innerHTML=comparisonDialog(o);return;}if(o.type==='add-person'){root.innerHTML=addPersonDialog();return;}if(o.type==='roster-import'){root.innerHTML=rosterImportDialog();return;}if(o.type==='roster-columns'){root.innerHTML=rosterColumnsDialog();return;}
@@ -582,7 +608,26 @@ const actions={
  'confirm-member-id':()=>{if(state.nav!=='member-sign-in'||!state.stationSignIn||!walkUpMethods().memberId)return;const err=$('#auth-error');const raw=$('#member-id')?.value;if(!String(raw??'').trim()){if(err){err.hidden=false;err.textContent='Enter your '+memberIdLabel().toLowerCase()+'.';}return;}if(err){err.hidden=true;err.textContent='';}state.stationSignIn.pendingPersonId='alex';state.stationSignIn.step='confirm';render();},
  'confirm-member-match':()=>{if(state.nav!=='member-sign-in'||!state.stationSignIn?.pendingPersonId)return;commitIdentity({actor:'member',id:state.stationSignIn.pendingPersonId});},
  'member-signin-reject-match':()=>{if(state.nav!=='member-sign-in'||!state.stationSignIn)return;state.stationSignIn.step='member-id';state.stationSignIn.pendingPersonId=null;render();},
- 'lock-station':()=>{clearStationSignInTimers();state.stationSignIn=null;state.staffSignIn=null;state.nav='welcome';state.personId=null;state.stage=null;state.overlay=null;render();},
+ 'lock-station':()=>{
+  clearStationSignInTimers();
+  state.stationSignIn=null;
+  state.staffSignIn=null;
+  try{
+   const raw=localStorage.getItem('kinmetrix-team');
+   if(raw){
+    const parsed=JSON.parse(raw);
+    if(parsed&&typeof parsed==='object'&&parsed.appearance&&state.team){
+     state.team.appearance=typeof normalizeAppearance==='function'?normalizeAppearance(parsed.appearance):parsed.appearance;
+    }
+   }
+  }catch{}
+  state.nav='welcome';
+  state.personId=null;
+  state.stage=null;
+  state.overlay=null;
+  if(typeof applyAppearanceFromTeam==='function')applyAppearanceFromTeam();
+  render();
+ },
  'signout':()=>{clearStationSignInTimers();state.stationSignIn=null;state.staffSignIn=null;state.nav='welcome';state.personId=null;state.result=null;state.session=null;state.stage=null;render();},
  'save-settings':saveTeamSettingsHome,
  'apply-limits':openModeROMReview,
@@ -595,8 +640,8 @@ const actions={
  'open-result':el=>{const r=state.history.find(h=>h.id===el.dataset.id&&h.personId===state.personId);if(r){state.reportReturnTab=state.tab==='history'?'history':'overview';state.result=r;state.stage='review';state.showCompare=person().baseline;state.reportDetails=false;render();window.scrollTo(0,0);}}
 };
 seedDemoMemberWaivers();
-document.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;const action=actions[el.dataset.action];if(action)action(el);});
-document.addEventListener('input',event=>{const el=event.target;if(el.id==='roster-search'){state.search=el.value;updatePeopleResults();}else if(el.id==='member-id-label'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&teamHubResolveCard()==='staff-access'){teamSettings().memberIdLabel=el.value;}else if(el.id==='target-weight'){const value=Number(el.value);state.setup.weight=value;const begin=$('#begin-session-button');if(begin)begin.disabled=!state.deviceReady||!setupIsValid();}});
-document.addEventListener('change',event=>{const el=event.target;if(el.name==='waiver-policy'&&state.actor==='coach'&&isTeamHubNav()&&teamHubResolveCard()==='waiver'&&TEAM_WAIVER_POLICIES.some(item=>item.id===el.value)){teamSettings().waiverPolicy=el.value;render();toast('Waiver policy updated.');}else if(typeof applyStaffAccessChange==='function'&&applyStaffAccessChange(el)){return;}else if(el.name==='walk-up-method'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&teamHubResolveCard()==='staff-access'&&['nameDob','qr','memberId'].includes(el.value)){teamSettings().walkUp[el.value]=el.checked;render();toast('Walk-up updated.');}else if(el.name==='member-station-access'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&teamHubResolveCard()==='staff-access'&&(el.value==='full'||el.value==='session-only')){teamSettings().memberStationAccess=el.value;render();toast('Member access updated.');}else if(el.id==='device-ready'){state.deviceReady=el.checked;render();}else if(el.id==='compare-previous'){state.showCompare=el.checked;render();}});
+document.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;if(el.type==='color'||el.id==='appearance-frame-color-input')return;const action=actions[el.dataset.action];if(action)action(el);});
+document.addEventListener('input',event=>{const el=event.target;if(el.id==='appearance-frame-color-input'){if(!hasJob('clinic-settings')||!isTeamHubNav()||teamHubResolveCard()!=='preferences')return;if(typeof applyTeamFrameColorFromInput==='function')applyTeamFrameColorFromInput(el);return;}if(el.id==='roster-search'){state.search=el.value;updatePeopleResults();}else if(el.id==='member-id-label'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&teamHubResolveCard()==='staff-access'){teamSettings().memberIdLabel=el.value;}else if(el.id==='target-weight'){const value=Number(el.value);state.setup.weight=value;const begin=$('#begin-session-button');if(begin)begin.disabled=!state.deviceReady||!setupIsValid();}});
+document.addEventListener('change',event=>{const el=event.target;if(el.id==='appearance-frame-color-input'){if(!hasJob('clinic-settings')||!isTeamHubNav()||teamHubResolveCard()!=='preferences')return;if(typeof applyTeamFrameColorFromInput==='function')applyTeamFrameColorFromInput(el);render();return;}if(el.name==='waiver-policy'&&state.actor==='coach'&&isTeamHubNav()&&teamHubResolveCard()==='waiver'&&TEAM_WAIVER_POLICIES.some(item=>item.id===el.value)){teamSettings().waiverPolicy=el.value;render();toast('Waiver policy updated.');}else if(typeof applyStaffAccessChange==='function'&&applyStaffAccessChange(el)){return;}else if(el.name==='walk-up-method'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&teamHubResolveCard()==='staff-access'&&['nameDob','qr','memberId'].includes(el.value)){teamSettings().walkUp[el.value]=el.checked;render();toast('Walk-up updated.');}else if(el.name==='member-station-access'&&state.actor==='coach'&&isTeamHubNav()&&isAdmin()&&teamHubResolveCard()==='staff-access'&&(el.value==='full'||el.value==='session-only')){teamSettings().memberStationAccess=el.value;render();toast('Member access updated.');}else if(el.id==='device-ready'){state.deviceReady=el.checked;render();}else if(el.id==='compare-previous'){state.showCompare=el.checked;render();}});
 document.addEventListener('keydown',event=>{if(state.helpArticle&&!state.overlay&&event.key==='Escape'){event.preventDefault();state.helpArticle=false;render();return;}if(event.target.id==='roster-search'&&['ArrowDown','Enter'].includes(event.key)){$('.finder-person-open, .finder-help-open')?.focus();event.preventDefault();return;}const target=event.target.closest('svg [data-action]');if(target&&['Enter',' '].includes(event.key)){event.preventDefault();actions[target.dataset.action]?.(target);return;}if(!state.overlay)return;if(event.key==='Escape'){event.preventDefault();if(state.overlay?.type==='waiver-sign'&&waiverBlocksCurrent()){toast('A signature is required to continue.');return;}if(state.overlay.type==='protocol-positions'&&state.setup.valuePicker){const key=state.setup.valuePicker;state.setup.valuePicker=null;renderSetupControl(setupValueFocus(key));return;}closeModal();return;}if(event.key==='Tab'){const elements=$$('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]',$('#overlay-root')).filter(el=>el.getClientRects().length&&!el.closest('[inert]'));if(!elements.length)return;const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 render();
