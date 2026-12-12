@@ -85,6 +85,21 @@ assert.ok(photoHtml.includes('settings-frame-legibility'), 'photo frame shows le
 assert.ok(photoHtml.includes('settings-frame-blur-tone'), 'blur shows frost control');
 
 assert.ok(!solidHtml.includes('settings-kiosk-preview'), 'no kiosk preview toggle');
+assert.ok(
+  solidHtml.includes('kiosk member and staff sign-in cards'),
+  'preferences copy mentions kiosk sign-in cards',
+);
+
+teamSettings().appearance = normalizeAppearance({ ...APPEARANCE_DEFAULTS, contentTheme: 'dark' });
+applyAppearanceFromTeam();
+assert.equal(document.documentElement.dataset.contentTheme, 'dark');
+
+const vault = normalizeAppearance(null);
+assert.equal(vault.background.type, 'preset', 'vault photo background');
+assert.equal(vault.background.presetId, APPEARANCE_STUDIO_PRESET_ID, 'vault Kinmetrix photo');
+assert.equal(vault.frameTone, 'dark', 'vault light header and footer text');
+assert.equal(vault.frameLegibility, 'strong', 'vault shadow over photo');
+assert.equal(vault.contentTheme, 'light', 'vault light main screen');
 
 console.log('appearance-preferences-check: ok');
 `,

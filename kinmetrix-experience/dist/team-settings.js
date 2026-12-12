@@ -929,7 +929,7 @@ function teamPreferencesBlocks() {
     </section>
     <section class="settings-block appearance-settings" aria-labelledby="settings-appearance-title">
       <h2 id="settings-appearance-title">Appearance</h2>
-      <p class="appearance-settings-lead">Frame settings apply to the welcome kiosk and signed-in station chrome. Main screen theme applies after sign-in.</p>
+      <p class="appearance-settings-lead">Frame settings apply to the welcome kiosk backdrop and signed-in station chrome. Main screen theme applies to kiosk member and staff sign-in cards and to signed-in station screens.</p>
       <div class="appearance-settings-group" aria-labelledby="appearance-workspace-label">
         <h3 id="appearance-workspace-label" class="appearance-settings-heading">Main screen</h3>
         <div class="segmented appearance-settings-segmented" role="group" aria-label="Main screen theme">

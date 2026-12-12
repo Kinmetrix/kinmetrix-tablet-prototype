@@ -227,6 +227,13 @@ Signed-in staff and member UIs use **`.app-shell.templates-layered-shell`** (`di
 - **Member shell:** Same header; **no** footer nav.
 - **Pane wrappers:** `.settings-hub-pane`, `.pulse-scroll-clip` in this shell are **layout only** — transparent, **0 radius**, no outer border, no pane shadow. Hairline boards live inside, same language as Pulse.
 
+### Team appearance (welcome, kiosk sign-in, signed-in)
+
+Settings → Preferences splits appearance into **Frame** and **Main screen** (`contentTheme` on `:root` via `applyAppearanceFromTeam`).
+
+- **Frame:** Photo/color backdrop and header/footer text on the **welcome monument** and the **signed-in station chrome** (header band, staff footer frame). Does not paint the sliding kiosk sign-in card interior.
+- **Main screen:** Light/dark tokens (`--surface`, `--ink`, inputs, CTAs) for **signed-in** `shell-main` content and for kiosk **member** and **staff** sign-in cards (`.day-core` on `member-sign-in` / `staff-sign-in`). Welcome tap-to-start copy stays on frame styling; only the sign-in card pane follows Main screen theme.
+
 Obsolete patterns (do not reuse): **left icon rail**, squircle outer panes, `--templates-pane-shadow` on the main wrapper, a gray **column** between rail and main (legacy layout), or a nested white “card” inset with shadow inside `shell-main`. Staff **side gutters** beside inset `shell-main` are intentional.
 
 Spacing is a **4px grid**. Padding inside a cell: **8 / 12 / 16**. Section stacks that are **not** a shared-edge board use **24px**. Shared-edge boards use **gap 0**. Do not invent 10px, 11px, 13px, or 15px gaps.
