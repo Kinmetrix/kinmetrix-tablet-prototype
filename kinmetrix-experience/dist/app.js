@@ -176,12 +176,18 @@ function welcomeClockMarkup(enterDelay='delay-2',extraClass=''){
  const clockClass=`welcome-clock${extraClass?` ${extraClass}`:''}${enterDelay?` enter ${enterDelay}`:''}`;
  return `<p class="${clockClass.trim()}"><time datetime="${iso}">${time}</time><span class="welcome-clock-date">${escapeHTML(date)}</span></p>`;
 }
-function welcomeMonumentWordmarkMarkup(teamMark,teamName){
- return `<button type="button" class="eyebrow welcome-monument-wordmark enter delay-1" data-action="staff-entry" aria-label="Staff access"><img src="${teamMark}" width="44" height="44" alt=""><span>${teamName}</span></button>`;
+function welcomeMonumentWordmarkMarkup(teamMark,teamName,{animate=true}={}){
+ const enter=animate?' enter delay-1':'';
+ return `<button type="button" class="eyebrow welcome-monument-wordmark${enter}" data-action="staff-entry" aria-label="Staff access"><img src="${teamMark}" width="44" height="44" alt=""><span>${teamName}</span></button>`;
 }
-function welcomeMonumentHeaderMarkup(teamMark,teamName){
- return `<header class="welcome-monument-header"><div class="welcome-monument-brand">${welcomeMonumentWordmarkMarkup(teamMark,teamName)}</div>${welcomeClockMarkup('delay-2','welcome-monument-header-clock')}</header>`;
+function welcomeMonumentHeaderMarkup(teamMark,teamName,{animate=true}={}){
+ const clockDelay=animate?'delay-2':'';
+ return `<header class="welcome-monument-header"><div class="welcome-monument-brand">${welcomeMonumentWordmarkMarkup(teamMark,teamName,{animate})}</div>${welcomeClockMarkup(clockDelay,'welcome-monument-header-clock')}</header>`;
 }
+function kioskSignInFrameHeaderMarkup(){
+ return stationHeaderMarkup();
+}
+function kioskFrameHeaderRoutes(){return state.nav==='welcome'||state.nav==='member-sign-in'||state.nav==='staff-sign-in';}
 function welcomeMonumentStageMarkup(memberPath){
  const ctaBtn=`<button type="button" class="welcome-monument-sign-in-button welcome-sign-in-cta is-primary" data-action="phone-entry"${memberPath?'':' disabled'}><span>Tap to start</span></button>`;
  return `<div class="welcome-monument-stage"><div class="welcome-monument-sign-in enter delay-3">${ctaBtn}</div></div>`;
@@ -223,6 +229,13 @@ function stationFooterMarkup(active,settingsOpen,c){
 function shellUsesStationChrome(){
  return !(state.nav==='member-sign-in'||state.nav==='staff-sign-in'||state.nav==='welcome'||(state.stage&&state.stage!=='team-assessment-edit'));
 }
+function navShowsAppShell(nav){
+ return !(signInKioskNav(nav)||nav==='welcome'||(state.stage&&state.stage!=='team-assessment-edit'));
+}
+function kioskShellHandoffMotionOn(){return !matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function kioskShellEnterCleanup(shell,panel){shell?.classList.remove('kiosk-route-anim','kiosk-shell-enter-pending','kiosk-shell-enter');if(panel){panel.style.transform='';panel.style.animation='';panel.style.willChange='';}}
+function animateKioskSignInToShellHandoff(kioskMain,applyRender,done){const core=kioskMain?.querySelector('.day-core'),header=kioskMain?.querySelector('.kiosk-stage > .station-header');if(!core){applyRender();done();return;}let waits=header?2:1;const finishExit=()=>{waits--;if(waits>0)return;kioskMain.classList.remove('kiosk-route-anim','kiosk-card-exit');applyRender();const shell=document.querySelector('#app .templates-layered-shell'),panel=shell?.querySelector('.shell-main');if(!shell||!panel){done();return;}shell.classList.add('kiosk-route-anim','kiosk-shell-enter-pending');requestAnimationFrame(()=>{shell.classList.remove('kiosk-shell-enter-pending');shell.classList.add('kiosk-shell-enter');kioskAnimOnce(panel,'kiosk-card-enter-bottom',560,()=>{kioskShellEnterCleanup(shell,panel);done();});});};kioskMain.classList.add('kiosk-route-anim','kiosk-card-exit');kioskAnimOnce(core,'kiosk-card-exit-bottom',420,finishExit);if(header)kioskAnimOnce(header,'kiosk-header-exit-top',340,finishExit);}
+function animateAppShellToWelcomeHandoff(shell,applyRender,done){const panel=shell?.querySelector('.shell-main');if(!panel){applyRender();done();return;}shell.classList.add('kiosk-route-anim','kiosk-shell-exit');kioskAnimOnce(panel,'kiosk-card-exit-bottom',420,()=>{shell.classList.remove('kiosk-route-anim','kiosk-shell-exit');panel.style.transform='';panel.style.animation='';panel.style.willChange='';applyRender();const welcome=document.querySelector('#app main.welcome-landing');if(!welcome){done();return;}welcome.classList.add('welcome-settled');kioskRouteEnterStart(welcome,true,false,done);});}
 function stopStationClock(){if(stationClockTimer){clearInterval(stationClockTimer);stationClockTimer=null;}}
 let stationClockTimer=null;
 function syncStationClocks(){
@@ -252,9 +265,10 @@ function syncStationStatus(){
 function stopWelcomeClock(){stopStationClock();}
 function startWelcomeClock(){
  stopStationClock();
- if(state.nav==='welcome'||shellUsesStationChrome()){
+ if(kioskFrameHeaderRoutes()||shellUsesStationChrome()){
+  syncStationClocks();
   stationClockTimer=setInterval(()=>{
-   if(state.nav!=='welcome'&&!shellUsesStationChrome()){stopStationClock();return;}
+   if(!kioskFrameHeaderRoutes()&&!shellUsesStationChrome()){stopStationClock();return;}
    if(!$('.welcome-clock')&&!$('.station-clock')){stopStationClock();return;}
    syncStationClocks();
   },1000);
@@ -311,31 +325,87 @@ function appRootView(){
  if(state.stage&&state.stage!=='team-assessment-edit')return sessionView();
  return shell();
 }
-function memberSignInView(){const s=state.stationSignIn||{step:stationSignInDefaultStep(),pairToken:stationSignInPairToken()};if(!state.stationSignIn)state.stationSignIn=s;const methods=walkUpMethods();const backAction=s.step==='waiting'?'member-signin-cancel-wait':s.step==='confirm'?'member-signin-reject-match':s.step==='scan'&&methods.nameDob?'member-signin-use-identity':s.step==='scan'&&methods.memberId?'member-signin-use-member-id':'member-signin-back-welcome';const showBack=s.step!=='success';const staffDoor=`<button type="button" class="staff-door" data-action="staff-entry">${icon('lock')}<span>Staff access</span></button>`;return `<main class="member-sign-in screen day"><div class="day-shell"><div class="day-core"><header class="day-head">${showBack?`<button type="button" class="text-back" data-action="${backAction}">Back</button>`:'<span></span>'}${showBack?staffDoor:'<span></span>'}</header>${stationSignInStepContent(s)}</div></div></main>`;}
+function signInBackdropMarkup(inner){return `<div class="sign-in-backdrop" aria-hidden="true">${inner}</div>`;}
+function signInKioskShell(classExtra,coreInner,dimFrame=false){return `<main class="${welcomeLandingMainClass(classExtra)} kiosk-sign-in-chrome screen day" ${welcomeLandingFrameAttrs()}>${signInBackdropMarkup(welcomeFramePhotoLayers(dimFrame))}<div class="kiosk-stage">${kioskSignInFrameHeaderMarkup()}<div class="day-shell"><div class="day-core">${coreInner}</div></div></div></main>`;}
+const signInMotionPrev={nav:'welcome',step:null,staffStep:null};
+const signInKioskNav=n=>'welcome'===n||'member-sign-in'===n||'staff-sign-in'===n;
+function currentSignInStep(){if(state.nav==='member-sign-in')return state.stationSignIn?.step??null;if(state.nav==='staff-sign-in')return state.staffSignIn?.step??null;return null;}
+const signInMemberStepDepth={identity:1,'member-id':1,scan:1,waiting:2,confirm:2,success:3};
+const signInMemberPeerOrder=['identity','member-id','scan'];
+function signInMemberStepDirection(prevStep,nextStep){const from=signInMemberStepDepth[prevStep]??1,to=signInMemberStepDepth[nextStep]??1;if(to>from)return 'forward';if(to<from)return 'back';const pi=signInMemberPeerOrder.indexOf(prevStep),ni=signInMemberPeerOrder.indexOf(nextStep);if(pi>=0&&ni>=0&&ni!==pi)return ni>pi?'forward':'back';return 'forward';}
+function signInMotionDirection(){const nextNav=state.nav,nextStep=currentSignInStep(),nextStaff=state.staffSignIn?.step,p=signInMotionPrev;if(!signInKioskNav(p.nav)||!signInKioskNav(nextNav))return null;if(p.nav!==nextNav){const order={welcome:0,'member-sign-in':1,'staff-sign-in':2};return order[nextNav]>order[p.nav]?'forward':'back';}if(p.nav==='member-sign-in'&&nextNav==='member-sign-in'&&p.step!==nextStep)return signInMemberStepDirection(p.step,nextStep);if(p.nav==='staff-sign-in'&&nextNav==='staff-sign-in'&&p.staffStep!==nextStaff)return nextStaff==='pin'?'forward':'back';return null;}
+function signInKioskCrossNav(prevNav,nextNav){return prevNav==='member-sign-in'&&nextNav==='staff-sign-in'||prevNav==='staff-sign-in'&&nextNav==='member-sign-in';}
+function signInMotionScope(dir){if(!dir)return null;if(signInKioskCrossNav(signInMotionPrev.nav,state.nav))return 'cross';if(signInMotionPrev.nav===state.nav&&(signInMotionPrev.nav==='member-sign-in'||signInMotionPrev.nav==='staff-sign-in'))return 'step';return 'route';}
+function syncSignInMotionPrev(){signInMotionPrev.nav=state.nav;signInMotionPrev.step=currentSignInStep();signInMotionPrev.staffStep=state.staffSignIn?.step??null;}
+function kioskAnimName(e,prefix){const names=typeof e?.animationName==='string'?e.animationName.split(',').map(s=>s.trim()):[];return names.some(n=>n.includes(prefix));}
+function kioskAnimOnce(node,prefix,ms,fn){if(!node){fn();return;}let settled=false;const finish=e=>{if(e&&e.target!==node)return;if(e&&!kioskAnimName(e,prefix))return;if(settled)return;settled=true;node.removeEventListener('animationend',finish);clearTimeout(timer);fn();};const timer=setTimeout(()=>finish(),ms);node.addEventListener('animationend',finish);}
+function kioskRouteEnterCleanup(nextMain,enterNode,enteringCard){nextMain?.classList.remove('kiosk-route-anim','kiosk-welcome-enter-pending','kiosk-card-enter-pending','kiosk-welcome-enter','kiosk-card-enter');if(enterNode){enterNode.style.transform='';enterNode.style.animation='';enterNode.style.willChange='';}if(enteringCard){const header=nextMain?.querySelector('.kiosk-stage > .station-header');if(header){header.style.transform='';header.style.animation='';header.style.willChange='';header.style.opacity='';}}}
+function memberSignInHeadMarkup(s){const methods=walkUpMethods();const backAction=s.step==='waiting'?'member-signin-cancel-wait':s.step==='confirm'?'member-signin-reject-match':s.step==='scan'&&methods.nameDob?'member-signin-use-identity':s.step==='scan'&&methods.memberId?'member-signin-use-member-id':'member-signin-back-welcome';const showBack=s.step!=='success';const staffDoor=`<button type="button" class="staff-door" data-action="staff-entry">${icon('lock')}<span>Staff access</span></button>`;return `<header class="day-head">${showBack?`<button type="button" class="text-back" data-action="${backAction}">Back</button>`:'<span></span>'}${showBack?staffDoor:'<span></span>'}</header>`;}
+function memberSignInPaneMarkup(s){return `<div class="sign-in-pane-slide">${memberSignInHeadMarkup(s)}${stationSignInStepContent(s)}</div>`;}
+function memberSignInView(){const s=state.stationSignIn||{step:stationSignInDefaultStep(),pairToken:stationSignInPairToken()};if(!state.stationSignIn)state.stationSignIn=s;return signInKioskShell(' member-sign-in',memberSignInPaneMarkup(s));}
+function animateKioskSignInCrossNav(dir,applyRender,done){const main=document.querySelector('#app main.member-sign-in, #app main.staff-sign-in');const pane=main?.querySelector('.sign-in-pane-slide');if(!pane){applyRender();syncSignInMotionPrev();done();return;}const exit=dir==='back'?'kiosk-step-exit-back':'kiosk-step-exit-forward';pane.classList.add(exit);kioskAnimOnce(pane,'kiosk-step-exit',280,()=>{pane.classList.remove(exit);applyRender();syncSignInMotionPrev();const nextPane=document.querySelector('#app main.member-sign-in .sign-in-pane-slide, #app main.staff-sign-in .sign-in-pane-slide');if(!nextPane){stationSignInAfterRender();done();return;}const enter=dir==='back'?'kiosk-step-enter-back':'kiosk-step-enter-forward';nextPane.classList.add(enter);kioskAnimOnce(nextPane,'kiosk-step-enter',320,()=>{nextPane.classList.remove(enter);stationSignInAfterRender();done();});});}
+function patchKioskSignInStep(dir,done){const main=document.querySelector('#app main.member-sign-in, #app main.staff-sign-in');const host=main?.querySelector('.sign-in-step-host');const head=main?.querySelector('.day-head');if(!main||!host||!head){syncSignInMotionPrev();done();return;}const exit=dir==='back'?'kiosk-step-exit-back':'kiosk-step-exit-forward';host.classList.add(exit);kioskAnimOnce(host,'kiosk-step-exit',280,()=>{host.classList.remove(exit);if(state.nav==='member-sign-in'){const s=state.stationSignIn;head.outerHTML=memberSignInHeadMarkup(s);host.outerHTML=stationSignInStepContent(s);}else{const s=state.staffSignIn;head.outerHTML=staffSignInHeadMarkup();host.outerHTML=staffSignInStepMarkup(s);}syncSignInMotionPrev();const next=main.querySelector('.sign-in-step-host');const enter=dir==='back'?'kiosk-step-enter-back':'kiosk-step-enter-forward';next.classList.add(enter);kioskAnimOnce(next,'kiosk-step-enter',320,()=>{next.classList.remove(enter);stationSignInAfterRender();done();});});}
+function kioskRouteEnterStart(nextMain,enteringWelcome,enteringCard,done){if(enteringWelcome)nextMain.classList.add('welcome-settled');const enterNode=enteringWelcome?nextMain.querySelector('.welcome-monument'):enteringCard?nextMain.querySelector('.day-core'):null;if(!enterNode){kioskRouteEnterCleanup(nextMain,null,false);done();return;}const enterPrefix=enteringWelcome?'welcome-monument-route-enter':'kiosk-card-enter-bottom';const pending=enteringWelcome?'kiosk-welcome-enter-pending':'kiosk-card-enter-pending';const active=enteringWelcome?'kiosk-welcome-enter':'kiosk-card-enter';nextMain.classList.add('kiosk-route-anim',pending);requestAnimationFrame(()=>{nextMain.classList.remove(pending);nextMain.classList.add(active);kioskAnimOnce(enterNode,enterPrefix,enteringCard?560:480,()=>{kioskRouteEnterCleanup(nextMain,enterNode,enteringCard);done();});});}
+function animateKioskStageRoute(main,dir,applyRender,done){const toNav=state.nav;if(!main){applyRender();syncSignInMotionPrev();done();return;}const leavingWelcome=signInMotionPrev.nav==='welcome';const leavingCard=signInMotionPrev.nav==='member-sign-in'||signInMotionPrev.nav==='staff-sign-in';const exitNode=leavingWelcome?main.querySelector('.welcome-monument'):leavingCard?main.querySelector('.day-core'):null;const exitPrefix=leavingWelcome?'welcome-monument-exit':'kiosk-card-exit-bottom';if(!exitNode){applyRender();syncSignInMotionPrev();done();return;}main.classList.add('kiosk-route-anim',leavingWelcome?'kiosk-welcome-exit':'kiosk-card-exit');kioskAnimOnce(exitNode,exitPrefix,leavingWelcome?400:420,()=>{main.classList.remove('kiosk-welcome-exit','kiosk-card-exit','kiosk-route-anim');applyRender();syncSignInMotionPrev();const nextMain=document.querySelector('#app main.welcome-landing');if(!nextMain){done();return;}const enteringWelcome=toNav==='welcome';const enteringCard=toNav==='member-sign-in'||toNav==='staff-sign-in';if(enteringWelcome)nextMain.classList.add('welcome-settled');kioskRouteEnterStart(nextMain,enteringWelcome,enteringCard,done);});}
 function render(){
  const main=document.querySelector('#app main');
  const pane=document.querySelector('.pulse-scroll-body');
  const keepPane=pane&&((state.nav==='pulse'&&main?.classList.contains('pulse-proto'))||(typeof isTeamHubNav==='function'&&isTeamHubNav()&&main?.classList.contains('team-hub-layout')));
  const paneScroll=keepPane?pane.scrollTop:null;
- $('#app').innerHTML = appRootView();
- renderOverlay();
- if(typeof placeSetupValuePopover==='function')placeSetupValuePopover();
- syncRepChartLayout();
- if(state.stage==='live'&&isMovementMode(state.setup.type))modeUpdateLive();
- if(state.nav==='find'&&!state.helpArticle&&!state.overlay) focusFindInput();
- if(state.nav==='pulse'&&typeof teamOverviewUI==='function'){
-  if(typeof pulseRangePickerTeardown==='function'&&!teamOverviewUI().rangePickerOpen) pulseRangePickerTeardown();
-  if(typeof pulseRangePickerAfterRender==='function'&&teamOverviewUI().rangePickerOpen) pulseRangePickerAfterRender();
-  if(typeof pulseChartBucketPopoverTeardown==='function'&&!teamOverviewUI().activityChartBucketOpen) pulseChartBucketPopoverTeardown();
-  if(typeof pulseChartBucketPopoverAfterRender==='function'&&teamOverviewUI().activityChartBucketOpen) pulseChartBucketPopoverAfterRender();
-  if(typeof pulseHeadScrollAfterRender==='function') pulseHeadScrollAfterRender();
+ const motionDir=signInMotionDirection();
+ const motionScope=signInMotionScope(motionDir);
+ const motionReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motionOn=motionScope&&!motionReduced;
+ const shellHandoffMotion=kioskShellHandoffMotionOn();
+ const kioskMain=main?.classList.contains('welcome-landing')?main:null;
+ const handoffKioskToShell=shellHandoffMotion&&signInKioskNav(signInMotionPrev.nav)&&navShowsAppShell(state.nav);
+ const handoffShellToWelcome=shellHandoffMotion&&navShowsAppShell(signInMotionPrev.nav)&&state.nav==='welcome';
+ const applyRender=()=>{
+  $('#app').innerHTML = appRootView();
+  renderOverlay();
+  if(typeof placeSetupValuePopover==='function')placeSetupValuePopover();
+  syncRepChartLayout();
+  if(state.stage==='live'&&isMovementMode(state.setup.type))modeUpdateLive();
+  if(state.nav==='find'&&!state.helpArticle&&!state.overlay) focusFindInput();
+  if(state.nav==='pulse'&&typeof teamOverviewUI==='function'){
+   if(typeof pulseRangePickerTeardown==='function'&&!teamOverviewUI().rangePickerOpen) pulseRangePickerTeardown();
+   if(typeof pulseRangePickerAfterRender==='function'&&teamOverviewUI().rangePickerOpen) pulseRangePickerAfterRender();
+   if(typeof pulseChartBucketPopoverTeardown==='function'&&!teamOverviewUI().activityChartBucketOpen) pulseChartBucketPopoverTeardown();
+   if(typeof pulseChartBucketPopoverAfterRender==='function'&&teamOverviewUI().activityChartBucketOpen) pulseChartBucketPopoverAfterRender();
+   if(typeof pulseHeadScrollAfterRender==='function') pulseHeadScrollAfterRender();
+  }
+  const body=document.querySelector('.pulse-scroll-body');
+  if(body&&paneScroll!=null) body.scrollTop=paneScroll;
+  stationSignInAfterRender();
+  startWelcomeClock();
+  syncStationStatus();
+  if(typeof syncRosterSelectAllControl==='function')syncRosterSelectAllControl();
+ };
+ if(motionOn&&motionScope==='step'&&kioskMain&&(kioskMain.classList.contains('member-sign-in')||kioskMain.classList.contains('staff-sign-in'))&&signInMotionPrev.nav===state.nav){
+  patchKioskSignInStep(motionDir,()=>{syncSignInMotionPrev();});
+  return;
  }
- const body=document.querySelector('.pulse-scroll-body');
- if(body&&paneScroll!=null) body.scrollTop=paneScroll;
- stationSignInAfterRender();
- startWelcomeClock();
- syncStationStatus();
- if(typeof syncRosterSelectAllControl==='function')syncRosterSelectAllControl();
+ if(motionOn&&motionScope==='cross'&&kioskMain&&signInKioskCrossNav(signInMotionPrev.nav,state.nav)){
+  animateKioskSignInCrossNav(motionDir,applyRender,()=>{syncSignInMotionPrev();});
+  return;
+ }
+ if(motionOn&&motionScope==='route'&&kioskMain&&signInKioskNav(signInMotionPrev.nav)&&signInKioskNav(state.nav)){
+  animateKioskStageRoute(kioskMain,motionDir,applyRender,()=>{});
+  return;
+ }
+ if(handoffKioskToShell&&kioskMain&&(kioskMain.classList.contains('member-sign-in')||kioskMain.classList.contains('staff-sign-in'))){
+  animateKioskSignInToShellHandoff(kioskMain,applyRender,()=>{syncSignInMotionPrev();});
+  return;
+ }
+ if(handoffShellToWelcome){
+  const shell=document.querySelector('#app .templates-layered-shell');
+  if(shell){
+   animateAppShellToWelcomeHandoff(shell,applyRender,()=>{syncSignInMotionPrev();});
+   return;
+  }
+ }
+ applyRender();
+ syncSignInMotionPrev();
 }
 function focusFindInput(){
  const input=$('#roster-search');
@@ -493,19 +563,10 @@ const CLINICIAN_PIN_LEN=4;
 function staffAuthContext(){if(state.nav==='staff-sign-in'){if(!state.staffSignIn)state.staffSignIn={step:'pick',pinBuffer:'',pendingClinicianId:null};return state.staffSignIn;}if(state.overlay?.type==='clinician')return state.overlay;return null;}
 function refreshStaffAuth(){if(state.nav==='staff-sign-in')render();else renderOverlay();}
 function clinicianPinPadMarkup(buffer='',{walkup=false}={}){const dots=[0,1,2,3].map(i=>`<span class="pin-dot${i<buffer.length?' is-on':''}"></span>`).join('');const keys=`<div class="pin-dots" aria-hidden="true">${dots}</div><div class="pin-grid" role="group" aria-label="PIN pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="pin-key" data-action="clinician-pin-digit" data-digit="${n}">${n}</button>`).join('')}<button type="button" class="pin-key pin-key-ghost" data-action="clinician-pin-clear">Clear</button><button type="button" class="pin-key" data-action="clinician-pin-digit" data-digit="0">0</button><button type="button" class="pin-key pin-key-ghost" data-action="clinician-pin-delete">Delete</button></div><p id="pin-error" class="form-error" role="alert" hidden></p>`;if(walkup)return `<div class="pin-block">${keys}</div>`;return `<div class="clinician-pin"><label class="field-label">PIN</label><p class="small muted">Enter your four-digit PIN.</p>${keys}</div>`;}
-function staffSignInView(){
- const s=state.staffSignIn||{step:'pick',pinBuffer:'',pendingClinicianId:null};
- if(!state.staffSignIn)state.staffSignIn=s;
- const team=teamSettings(),teamMark=assetUrl(team.logo||'assets/team-northside.png'),teamName=escapeHTML(team.name);
- const pinStep=s.step==='pin';
- const pending=clinicians.find(c=>c.id===(s.pendingClinicianId||state.clinicianId));
- const title=pinStep?'Enter your PIN':'Staff access';
- const lede=pinStep?`Signing in as ${escapeHTML(pending?.name||'your account')}.`:'Choose who is signing in.';
- const body=pinStep
-  ?`<form class="identity identity-on-dark identity-pin-step" autocomplete="off"><p class="hint pin-hint" role="status">Enter your four-digit PIN.</p>${clinicianPinPadMarkup(s.pinBuffer||'',{walkup:true})}<button type="button" class="cta" data-action="confirm-clinician" ${ (s.pinBuffer||'').length<CLINICIAN_PIN_LEN?'disabled':''}><span>Continue</span>${welcomeCtaArrow()}</button></form>`
-  :`<form class="identity identity-on-dark" autocomplete="off"><label class="field-label" for="clinician-select">Staff</label><select class="field-control" id="clinician-select">${clinicians.map(c=>`<option value="${c.id}" ${state.clinicianId===c.id?'selected':''}>${escapeHTML(c.name)} · ${escapeHTML(c.role)}</option>`).join('')}</select><p id="staff-pick-error" class="form-error" role="alert" hidden></p><button type="button" class="cta" data-action="clinician-next-step"><span>Continue</span>${welcomeCtaArrow()}</button></form>`;
- return `<main class="${welcomeLandingMainClass(' staff-sign-in')}" ${welcomeLandingFrameAttrs()}>${welcomeFramePhotoLayers(true)}<div class="pin-layout"><header class="night-head"><button type="button" class="text-back on-dark" data-action="staff-signin-back">Back</button><p class="eyebrow tight"><img src="${teamMark}" width="20" height="20" alt=""><span>${teamName}</span></p></header><div class="pin-copy"><h2 id="pin-title">${title}</h2><p>${lede}</p></div>${body}</div></main>`;
-}
+function memberAccessDoorMarkup(){return `<button type="button" class="staff-door member-door" data-action="staff-signin-member-access">${icon('user')}<span>Member access</span></button>`;}
+function staffSignInHeadMarkup(){return `<header class="day-head"><button type="button" class="text-back" data-action="staff-signin-back">Back</button>${memberAccessDoorMarkup()}</header>`;}
+function staffSignInStepMarkup(s){const pinStep=s.step==='pin';const pending=clinicians.find(c=>c.id===(s.pendingClinicianId||state.clinicianId));const title=pinStep?'Enter your PIN':'Staff access';const lede=pinStep?`Signing in as ${escapeHTML(pending?.name||'your account')}.`:'Choose who is signing in.';const body=pinStep?`<div class="identity-shell"><form class="identity identity-pin-step" autocomplete="off" aria-labelledby="pin-title"><h2 id="pin-title" class="day-title">${title}</h2><p class="day-deck">${lede}</p><p class="hint pin-hint" role="status">Enter your four-digit PIN.</p>${clinicianPinPadMarkup(s.pinBuffer||'',{walkup:true})}<button type="button" class="cta on-light" data-action="confirm-clinician" ${ (s.pinBuffer||'').length<CLINICIAN_PIN_LEN?'disabled':''}><span>Continue</span>${welcomeCtaArrow()}</button></form></div>`:`<div class="identity-shell"><form class="identity" autocomplete="off" aria-labelledby="pin-title"><h2 id="pin-title" class="day-title">${title}</h2><p class="day-deck">${lede}</p><label class="field" for="clinician-select"><span>Staff</span><select class="field-control" id="clinician-select">${clinicians.map(c=>`<option value="${c.id}" ${state.clinicianId===c.id?'selected':''}>${escapeHTML(c.name)} · ${escapeHTML(c.role)}</option>`).join('')}</select></label><p id="staff-pick-error" class="form-error" role="alert" hidden></p><button type="button" class="cta on-light" data-action="clinician-next-step"><span>Continue</span>${welcomeCtaArrow()}</button></form></div>`;return `<div class="sign-in-step-host" data-step="${pinStep?'pin':'pick'}">${body}</div>`;}
+function staffSignInView(){const s=state.staffSignIn||{step:'pick',pinBuffer:'',pendingClinicianId:null};if(!state.staffSignIn)state.staffSignIn=s;return signInKioskShell(' staff-sign-in',`<div class="sign-in-pane-slide">${staffSignInHeadMarkup()}${staffSignInStepMarkup(s)}</div>`,true);}
 function welcomeLandingFrameAttrs(){
  return typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="preset-studio"';
 }
@@ -520,7 +581,7 @@ function welcomeFramePhotoLayers(staffSignIn=false){
 }
 function welcomeView(){
  const team=teamSettings(),teamMark=assetUrl(team.logo||'assets/team-northside.png'),teamName=escapeHTML(team.name),memberPath=walkUpHasMemberPath();
- return `<main class="${welcomeLandingMainClass()} welcome-landing-monument" ${welcomeLandingFrameAttrs()}${memberPath?' data-action="phone-entry"':''}><div class="grain" aria-hidden="true"></div>${welcomeFramePhotoLayers()}<div class="welcome-monument">${welcomeMonumentHeaderMarkup(teamMark,teamName)}${welcomeMonumentStageMarkup(memberPath)}</div></main>`;
+ return `<main class="${welcomeLandingMainClass()} welcome-landing-monument" ${welcomeLandingFrameAttrs()}${memberPath?' data-action="phone-entry"':''}><div class="grain" aria-hidden="true"></div>${signInBackdropMarkup(welcomeFramePhotoLayers())}<div class="kiosk-stage kiosk-stage-monument"><div class="welcome-monument">${welcomeMonumentHeaderMarkup(teamMark,teamName)}${welcomeMonumentStageMarkup(memberPath)}</div></div></main>`;
 }
 function openModal(type,data={}){modalReturnFocus=document.activeElement;state.overlay={type,...data};renderOverlay();const focusTarget=$('input, select, button',$('#overlay-root'));focusTarget?.focus();}
 function closeModal(){if(state.overlay?.type==='waiver-sign'&&waiverBlocksCurrent()){toast('A signature is required to continue.');return;}if(state.overlay?.previewExpanded){collapseModePreview();return;}destroyWaiverPad();const positions=state.overlay?.type==='protocol-positions',restore=positions&&state.overlay.tiltOverrides;if(restore){state.setup.tiltOverrides=restore;state.setup.angle=state.overlay.angle;}state.overlay=null;if(restore)render();else renderOverlay();(positions?$('.protocol-pad-row'):modalReturnFocus?.isConnected?modalReturnFocus:null)?.focus();}
@@ -591,6 +652,7 @@ const actions={
  'switch-clinician':()=>openModal('clinician',{pinBuffer:'',staffStep:'pick',pendingClinicianId:null}),
  'staff-entry':()=>{const from=state.nav;state.staffSignIn={step:'pick',pinBuffer:'',pendingClinicianId:null,from};state.nav='staff-sign-in';render();},
  'staff-signin-back':()=>{const s=staffAuthContext();if(!s||state.nav!=='staff-sign-in')return;if(s.step==='pin'){s.step='pick';s.pinBuffer='';render();return;}const from=s.from;state.staffSignIn=null;state.nav=from==='member-sign-in'?'member-sign-in':'welcome';render();},
+ 'staff-signin-member-access':()=>{const s=staffAuthContext();if(!s||state.nav!=='staff-sign-in')return;const from=s.from;state.staffSignIn=null;state.nav=from==='member-sign-in'?'member-sign-in':'welcome';render();},
  'clinician-next-step':()=>{const ctx=staffAuthContext();if(!ctx)return;const id=$('#clinician-select')?.value,err=$('#staff-pick-error')||$('#auth-error');if(!id){if(err){err.hidden=false;err.textContent='Choose who is signing in.';}return;}if(err){err.hidden=true;err.textContent='';}ctx.pendingClinicianId=id;ctx.staffStep='pin';ctx.step='pin';ctx.pinBuffer='';refreshStaffAuth();},
  'clinician-back-pick':()=>{const ctx=staffAuthContext();if(!ctx)return;ctx.staffStep='pick';ctx.step='pick';ctx.pinBuffer='';refreshStaffAuth();},
  'clinician-pin-digit':el=>{const ctx=staffAuthContext();if(!ctx)return;const buffer=ctx.pinBuffer||'';if(buffer.length>=CLINICIAN_PIN_LEN)return;ctx.pinBuffer=buffer+el.dataset.digit;refreshStaffAuth();if(ctx.pinBuffer.length===CLINICIAN_PIN_LEN)actions['confirm-clinician']();},

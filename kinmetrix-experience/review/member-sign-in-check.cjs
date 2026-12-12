@@ -73,7 +73,16 @@ vm.runInContext(
 state.nav = 'member-sign-in';
 state.stationSignIn = { step: 'identity', pairToken: '123456' };
 const identityHtml = memberSignInView();
-assert.match(identityHtml, /class="member-sign-in screen day"/);
+assert.match(identityHtml, /member-sign-in.*screen day/);
+assert.match(identityHtml, /kiosk-sign-in-chrome/);
+assert.match(identityHtml, /class="station-header"/);
+assert.match(identityHtml, /class="station-brand wordmark"/);
+assert.match(identityHtml, /class="station-clock station-header-trailing"/);
+assert.match(identityHtml, /station-status-icons/);
+assert.match(identityHtml, /station-status-unit/);
+assert.doesNotMatch(identityHtml, /welcome-monument-header/);
+assert.match(identityHtml, /landing-chamber-photo/);
+assert.match(identityHtml, /class="day-shell"/);
 assert.match(identityHtml, /id="member-last"/);
 assert.match(identityHtml, /id="dob-month"/);
 assert.doesNotMatch(identityHtml, /id="member-select"/);
@@ -218,3 +227,17 @@ assert.match(appSource, /memberSignInView/);
 assert.doesNotMatch(appSource, /stationSignInResolveMemberByDob/);
 assert.match(stationSource, /id="member-last"/);
 assert.doesNotMatch(stationSource, /stationSignInResolveMemberByDob/);
+const stationChromeCss = fs.readFileSync(
+  path.join(root, 'station-chrome.css'),
+  'utf8',
+);
+assert.match(
+  stationChromeCss,
+  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage\{[^}]*grid-template-rows:auto minmax\(0,1fr\)/,
+  'kiosk sign-in uses signed-in shell grid rows',
+);
+assert.match(
+  stationChromeCss,
+  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage > \.day-shell\{[^}]*margin:0 0 var\(--station-main-gutter\)/,
+  'kiosk main pane spacing matches member shell-main',
+);

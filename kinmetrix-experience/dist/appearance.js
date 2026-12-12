@@ -116,8 +116,9 @@ function frameToneTextLabel(tone) {
   return FRAME_TONE_TEXT_LABELS[tone] || FRAME_TONE_TEXT_LABELS.light;
 }
 
+/** New-team vault: Kinmetrix photo, light frame text, shadow on photo, light workspace */
 const APPEARANCE_DEFAULTS = {
-  frameTone: 'light',
+  frameTone: 'dark',
   frameBlurTone: 'light',
   frameLegibility: 'strong',
   frameToneAuto: true,
@@ -212,10 +213,11 @@ function appearanceSolid(id) {
 function normalizeAppearance(raw) {
   const base = structuredClone(APPEARANCE_DEFAULTS);
   if (!raw || typeof raw !== 'object') return base;
-  if (raw.frameTone === 'dark') base.frameTone = 'dark';
+  if (raw.frameTone === 'light' || raw.frameTone === 'dark') base.frameTone = raw.frameTone;
   if (raw.frameBlurTone === 'dark') base.frameBlurTone = 'dark';
   else if (raw.frameBlurTone === 'light') base.frameBlurTone = 'light';
-  else if (raw.frameTone === 'dark') base.frameBlurTone = 'dark';
+  else if (base.frameTone === 'dark') base.frameBlurTone = 'dark';
+  else if (base.frameTone === 'light') base.frameBlurTone = 'light';
   const legibility = raw.frameLegibility === 'soft' ? 'blur' : raw.frameLegibility;
   if (legibility === 'off' || legibility === 'blur' || legibility === 'strong') {
     base.frameLegibility = legibility;
@@ -257,7 +259,6 @@ function setTeamAppearance(patch) {
   const current = teamAppearance();
   let frameToneAuto = patch.frameToneAuto ?? current.frameToneAuto;
   if (patch.frameTone !== undefined && patch.frameToneAuto === undefined) frameToneAuto = false;
-  if (patch.background) frameToneAuto = true;
   const merged = {
     frameTone: patch.frameTone ?? current.frameTone,
     frameBlurTone: patch.frameBlurTone ?? current.frameBlurTone,

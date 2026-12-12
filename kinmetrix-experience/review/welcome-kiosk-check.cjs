@@ -129,8 +129,19 @@ assert.ok(
 state.nav = 'staff-sign-in';
 state.staffSignIn = { step: 'pick', pinBuffer: '', pendingClinicianId: null };
 const staffHtml = staffSignInView();
+assert.match(staffHtml, /kiosk-sign-in-chrome/);
+assert.match(staffHtml, /class="station-header"/);
+assert.match(staffHtml, /class="station-clock station-header-trailing"/);
+assert.match(staffHtml, /station-status-icons/);
+assert.doesNotMatch(staffHtml, /welcome-monument-header/);
 assert.match(staffHtml, /Staff access/);
-assert.match(staffHtml, /for="clinician-select">Staff</);
+assert.match(staffHtml, /data-action="staff-signin-member-access"/);
+assert.match(staffHtml, /Member access/);
+assert.doesNotMatch(staffHtml, /sign-in-kicker/);
+assert.match(staffHtml, /for="clinician-select"[^>]*><span>Staff<\\/span>/);
+assert.match(staffHtml, /sign-in-pane-slide/);
+assert.match(staffHtml, /class="day-shell"/);
+assert.match(staffHtml, /class="day-core"/);
 assert.doesNotMatch(staffHtml, /for="clinician-select">Clinician</);
 assert.match(staffHtml, /data-action="confirm-clinician"|data-action="clinician-next-step"/);
 

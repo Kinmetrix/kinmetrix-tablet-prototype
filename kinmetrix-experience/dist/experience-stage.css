@@ -139,12 +139,14 @@ html.experience-ipad-viewport #station-canvas:has(.staff-sign-in) {
 }
 
 html.experience-ipad-viewport #station-canvas:has(.welcome-landing) .ios-status-bar,
+html.experience-ipad-viewport #station-canvas:has(.member-sign-in) .ios-status-bar,
 html.experience-ipad-viewport #station-canvas:has(.staff-sign-in) .ios-status-bar {
   color: #f5f5f5;
 }
 
-html.experience-ipad-viewport #station-canvas:has(.member-sign-in.screen.day) {
-  background: oklch(0.922 0 0);
+html.experience-ipad-viewport #station-canvas:has(.member-sign-in),
+html.experience-ipad-viewport #station-canvas:has(.staff-sign-in) {
+  background: #000;
 }
 
 html.experience-ipad-viewport #app {
@@ -184,7 +186,8 @@ html.experience-ipad-viewport #app > .session-page {
   margin: 0 !important;
 }
 
-html.experience-ipad-viewport #app:has(> main.welcome-landing) {
+html.experience-ipad-viewport #app:has(> main.welcome-landing),
+html.experience-ipad-viewport #app:has(> main.member-sign-in) {
   background: #000;
 }
 

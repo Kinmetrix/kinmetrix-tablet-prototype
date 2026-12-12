@@ -239,10 +239,12 @@ function stationSignInConfirmMarkup(signIn) {
 
 function stationSignInStepContent(signIn) {
   if (!signIn) return '';
-  if (signIn.step === 'waiting') return stationSignInWaitingMarkup();
-  if (signIn.step === 'success') return stationSignInSuccessMarkup();
-  if (signIn.step === 'identity') return stationSignInIdentityMarkup();
-  if (signIn.step === 'member-id') return stationSignInMemberIdMarkup();
-  if (signIn.step === 'confirm') return stationSignInConfirmMarkup(signIn);
-  return stationSignInScanMarkup(signIn);
+  let inner = '';
+  if (signIn.step === 'waiting') inner = stationSignInWaitingMarkup();
+  else if (signIn.step === 'success') inner = stationSignInSuccessMarkup();
+  else if (signIn.step === 'identity') inner = stationSignInIdentityMarkup();
+  else if (signIn.step === 'member-id') inner = stationSignInMemberIdMarkup();
+  else if (signIn.step === 'confirm') inner = stationSignInConfirmMarkup(signIn);
+  else inner = stationSignInScanMarkup(signIn);
+  return `<div class="sign-in-step-host" data-step="${escapeHTML(signIn.step)}">${inner}</div>`;
 }

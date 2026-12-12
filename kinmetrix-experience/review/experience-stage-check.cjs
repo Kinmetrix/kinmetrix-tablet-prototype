@@ -25,11 +25,11 @@ if (!stageCss.includes('#app > main.welcome-landing')) {
   errors.push('experience-stage.css must size welcome kiosk as a flex child of #app');
 }
 if (!stageCss.includes('body.experience-presentation')) errors.push('experience-stage.css must style presentation mode');
-if (!stageCss.includes(':has(.member-sign-in.screen.day)')) {
-  errors.push('experience-stage.css must style light member sign-in station chrome');
+if (!stageCss.includes('#station-canvas:has(.member-sign-in)')) {
+  errors.push('experience-stage.css must use kiosk black canvas behind member sign-in');
 }
-if (stageCss.includes('#station-canvas:has(.member-sign-in),')) {
-  errors.push('member sign-in must not share kiosk black canvas with welcome');
+if (!stageCss.includes('#station-canvas:has(.staff-sign-in)')) {
+  errors.push('experience-stage.css must use kiosk black canvas behind staff sign-in');
 }
 if (stageJs.includes('experience-canvas')) errors.push('experience-stage.js must not mount a clipping canvas wrapper');
 

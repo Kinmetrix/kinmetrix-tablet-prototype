@@ -114,7 +114,47 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  box-sizing:border-box;
  grid-template-columns:unset;
 }
-.templates-layered-shell .station-header{
+.welcome-landing.kiosk-sign-in-chrome{
+ --station-header-height:44px;
+ --station-main-gutter:8px;
+ --station-inner-radius:8px;
+ --templates-pane-shadow:0 2px 4px rgba(0,0,0,.1),0 4px 16px rgba(0,0,0,.12);
+}
+:root[data-content-theme="dark"] .welcome-landing.kiosk-sign-in-chrome{
+ --templates-pane-shadow:0 2px 4px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.36);
+}
+/* Kiosk sign-in: mirror signed-in shell grid (header row + inset main pane, gap 0). */
+.welcome-landing.kiosk-sign-in-chrome .kiosk-stage{
+ display:grid;
+ grid-template-columns:var(--station-main-gutter) minmax(0,1fr) var(--station-main-gutter);
+ grid-template-rows:auto minmax(0,1fr);
+ gap:0;
+}
+.welcome-landing.kiosk-sign-in-chrome .kiosk-stage > .station-header{
+ grid-column:1 / -1;
+ grid-row:1;
+ flex-shrink:0;
+ margin:0;
+ background-color:transparent;
+ padding-top:0;
+ padding-bottom:0;
+ padding-left:var(--station-main-gutter);
+ padding-right:var(--station-main-gutter);
+ z-index:2;
+}
+.welcome-landing.kiosk-sign-in-chrome .kiosk-stage > .day-shell{
+ grid-column:2;
+ grid-row:2;
+ margin:0 0 var(--station-main-gutter);
+ padding:0;
+ min-height:0;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ box-sizing:border-box;
+}
+.templates-layered-shell .station-header,
+.welcome-landing.kiosk-sign-in-chrome .station-header{
  flex:0 0 auto;
  display:flex;
  align-items:center;
@@ -122,13 +162,14 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  gap:16px;
  min-height:var(--station-header-height);
  height:var(--station-header-height);
- padding:0 16px;
+ padding:0 var(--station-main-gutter,16px);
  box-sizing:border-box;
  background-color:var(--templates-shell-bg);
  border-bottom:0;
  color:var(--station-frame-ink, var(--templates-nav-ink));
 }
-.templates-layered-shell .station-brand{
+.templates-layered-shell .station-brand,
+.welcome-landing.kiosk-sign-in-chrome .station-brand{
  display:flex;
  flex-direction:row;
  align-items:center;
@@ -141,19 +182,22 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  letter-spacing:-0.02em;
  line-height:1.2;
 }
-.templates-layered-shell .station-brand .brand-text{
+.templates-layered-shell .station-brand .brand-text,
+.welcome-landing.kiosk-sign-in-chrome .station-brand .brand-text{
  display:block;
  min-width:0;
  overflow:visible;
  filter:var(--station-frame-label-filter);
 }
-.templates-layered-shell .station-brand .brand-text-inner{
+.templates-layered-shell .station-brand .brand-text-inner,
+.welcome-landing.kiosk-sign-in-chrome .station-brand .brand-text-inner{
  display:block;
  overflow:hidden;
  text-overflow:ellipsis;
  white-space:nowrap;
 }
-.templates-layered-shell .station-brand .brand-mark{
+.templates-layered-shell .station-brand .brand-mark,
+.welcome-landing.kiosk-sign-in-chrome .station-brand .brand-mark{
  width:28px;
  height:28px;
  flex:0 0 28px;
@@ -165,7 +209,9 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  filter:var(--station-frame-glyph-shadow);
 }
 .templates-layered-shell .station-header-trailing,
-.templates-layered-shell .station-clock{
+.templates-layered-shell .station-clock,
+.welcome-landing.kiosk-sign-in-chrome .station-header-trailing,
+.welcome-landing.kiosk-sign-in-chrome .station-clock{
  display:flex;
  align-items:center;
  gap:10px;
@@ -176,10 +222,12 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  font-variant-numeric:tabular-nums;
  color:var(--station-frame-ink, var(--templates-nav-ink));
 }
-.templates-layered-shell .station-clock-date{
+.templates-layered-shell .station-clock-date,
+.welcome-landing.kiosk-sign-in-chrome .station-clock-date{
  color:var(--station-frame-ink, var(--templates-nav-ink));
 }
-.templates-layered-shell .station-status-icons{
+.templates-layered-shell .station-status-icons,
+.welcome-landing.kiosk-sign-in-chrome .station-status-icons{
  display:flex;
  align-items:center;
  gap:12px;
@@ -190,11 +238,16 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 .templates-layered-shell .station-status-wifi,
 .templates-layered-shell .station-status-bluetooth,
 .templates-layered-shell .station-status-battery,
-.templates-layered-shell .station-status-unit-glyph{
+.templates-layered-shell .station-status-unit-glyph,
+.welcome-landing.kiosk-sign-in-chrome .station-status-wifi,
+.welcome-landing.kiosk-sign-in-chrome .station-status-bluetooth,
+.welcome-landing.kiosk-sign-in-chrome .station-status-battery,
+.welcome-landing.kiosk-sign-in-chrome .station-status-unit-glyph{
  display:block;
  flex-shrink:0;
 }
-.templates-layered-shell .station-status-unit{
+.templates-layered-shell .station-status-unit,
+.welcome-landing.kiosk-sign-in-chrome .station-status-unit{
  position:relative;
  display:inline-flex;
  align-items:center;
@@ -204,10 +257,12 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  margin-right:-3px;
  flex-shrink:0;
 }
-.templates-layered-shell .station-status-unit-glyph{
+.templates-layered-shell .station-status-unit-glyph,
+.welcome-landing.kiosk-sign-in-chrome .station-status-unit-glyph{
  margin-left:-1px;
 }
-.templates-layered-shell .station-status-unit-dot{
+.templates-layered-shell .station-status-unit-dot,
+.welcome-landing.kiosk-sign-in-chrome .station-status-unit-dot{
  position:absolute;
  right:2px;
  bottom:-1px;
@@ -216,7 +271,8 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  background:var(--status-online);
  box-shadow:0 0 0 1px var(--station-frame-chrome-bg, var(--templates-shell-bg));
 }
-.templates-layered-shell .station-status-unit-dot.offline{
+.templates-layered-shell .station-status-unit-dot.offline,
+.welcome-landing.kiosk-sign-in-chrome .station-status-unit-dot.offline{
  background:var(--destructive);
 }
 .templates-layered-shell .station-footer{
@@ -331,11 +387,15 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  box-sizing:border-box;
 }
 .templates-layered-shell .station-status-icons>.station-status-unit,
-.templates-layered-shell .station-status-icons>svg{
+.templates-layered-shell .station-status-icons>svg,
+.welcome-landing.kiosk-sign-in-chrome .station-status-icons>.station-status-unit,
+.welcome-landing.kiosk-sign-in-chrome .station-status-icons>svg{
  filter:var(--station-frame-glyph-shadow);
 }
 .templates-layered-shell .station-clock-date,
-.templates-layered-shell .station-clock-time{
+.templates-layered-shell .station-clock-time,
+.welcome-landing.kiosk-sign-in-chrome .station-clock-date,
+.welcome-landing.kiosk-sign-in-chrome .station-clock-time{
  text-shadow:var(--station-frame-label-shadow);
 }
 .templates-layered-shell .station-footer .nav-button.active .nav-glyph,

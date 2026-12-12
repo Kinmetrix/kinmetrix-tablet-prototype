@@ -115,6 +115,11 @@ assert.doesNotMatch(
 );
 assert.match(
   stylesCss,
+  /\.day-core\{[^}]*border-radius:var\(--station-inner-radius/,
+  'kiosk day-core uses station inner radius',
+);
+assert.match(
+  stylesCss,
   /\.member-sign-in \.cta,.identity \.cta\{[^}]*background:var\(--primary\)/,
   'kiosk sign-in CTA uses primary token',
 );
