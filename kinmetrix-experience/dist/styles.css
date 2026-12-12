@@ -504,6 +504,7 @@ small{font-size:13px}
 .welcome-landing.kiosk-route-anim .kiosk-stage:not(.kiosk-stage-monument){overflow:hidden}
 .welcome-landing-monument .kiosk-stage-monument{display:flex;flex-direction:column;min-height:0;height:100%}
 .welcome-landing.screen.day .day-shell{position:relative;display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;padding:10px;box-sizing:border-box}
+.welcome-landing.kiosk-sign-in-chrome.screen.day .kiosk-stage > .day-shell{height:auto;padding:0;flex:unset}
 .day-shell{height:100%;padding:10px}
 .day-core{position:relative;display:flex;flex:1 1 auto;flex-direction:column;min-height:0;padding:28px 48px 40px;border-radius:var(--station-inner-radius,8px);background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:var(--templates-pane-shadow,0 2px 4px rgba(0,0,0,.1),0 4px 16px rgba(0,0,0,.12));transform:translate3d(0,0,0);backface-visibility:hidden}
 .sign-in-pane-slide{position:relative;display:flex;flex:1 1 auto;flex-direction:column;min-height:0;width:100%}
@@ -534,16 +535,18 @@ small{font-size:13px}
 .kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-header{animation:kiosk-header-enter-top .44s cubic-bezier(.22,1,.36,1) forwards}
 .kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-header{animation:kiosk-header-exit-top .34s cubic-bezier(.32,0,.38,1) forwards;pointer-events:none}
 .kiosk-card-enter .day-core{animation:kiosk-card-enter-bottom .52s cubic-bezier(.22,1,.36,1) forwards}
-.kiosk-card-exit .day-core{animation:kiosk-card-exit-bottom .38s cubic-bezier(.32,0,.38,1) forwards}
+.kiosk-card-exit .day-core,.kiosk-shell-handoff-exit .day-core{animation:kiosk-card-exit-bottom .38s cubic-bezier(.32,0,.38,1) forwards}
+.kiosk-shell-handoff-exit .day-core{pointer-events:none}
 .templates-layered-shell.kiosk-shell-enter-pending .shell-main{transform:translate3d(0,100%,0)}
 .templates-layered-shell.kiosk-shell-enter .shell-main,.templates-layered-shell.kiosk-shell-exit .shell-main,.templates-layered-shell.kiosk-shell-enter-pending .shell-main{will-change:transform;backface-visibility:hidden}
 .templates-layered-shell.kiosk-shell-enter .shell-main{animation:kiosk-card-enter-bottom .52s cubic-bezier(.22,1,.36,1) forwards}
 .templates-layered-shell.kiosk-shell-exit .shell-main{animation:kiosk-card-exit-bottom .38s cubic-bezier(.32,0,.38,1) forwards;pointer-events:none}
+.templates-layered-shell.kiosk-shell-exit > .station-header{animation:kiosk-header-exit-top .34s cubic-bezier(.32,0,.38,1) forwards;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden}
 .sign-in-pane-slide.kiosk-step-exit-forward,.sign-in-step-host.kiosk-step-exit-forward{animation:kiosk-step-exit-forward .26s cubic-bezier(.32,0,.38,1) forwards}
 .sign-in-pane-slide.kiosk-step-enter-forward,.sign-in-step-host.kiosk-step-enter-forward{animation:kiosk-step-enter-forward .3s cubic-bezier(.22,1,.36,1) both}
 .sign-in-pane-slide.kiosk-step-exit-back,.sign-in-step-host.kiosk-step-exit-back{animation:kiosk-step-exit-back .26s cubic-bezier(.32,0,.38,1) forwards}
 .sign-in-pane-slide.kiosk-step-enter-back,.sign-in-step-host.kiosk-step-enter-back{animation:kiosk-step-enter-back .3s cubic-bezier(.22,1,.36,1) both}
-@media (prefers-reduced-motion:reduce){.kiosk-welcome-exit .welcome-monument,.kiosk-welcome-enter .welcome-monument,.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-header,.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-header,.kiosk-card-enter .day-core,.kiosk-card-exit .day-core,.templates-layered-shell.kiosk-shell-enter .shell-main,.templates-layered-shell.kiosk-shell-exit .shell-main,.sign-in-pane-slide[class*=kiosk-step-exit],.sign-in-pane-slide[class*=kiosk-step-enter],.sign-in-step-host[class*=kiosk-step-exit],.sign-in-step-host[class*=kiosk-step-enter]{animation-duration:.12s!important}}
+@media (prefers-reduced-motion:reduce){.kiosk-welcome-exit .welcome-monument,.kiosk-welcome-enter .welcome-monument,.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-header,.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-header,.kiosk-card-enter .day-core,.kiosk-card-exit .day-core,.kiosk-shell-handoff-exit .day-core,.templates-layered-shell.kiosk-shell-enter .shell-main,.templates-layered-shell.kiosk-shell-exit .shell-main,.templates-layered-shell.kiosk-shell-exit > .station-header,.sign-in-pane-slide[class*=kiosk-step-exit],.sign-in-pane-slide[class*=kiosk-step-enter],.sign-in-step-host[class*=kiosk-step-exit],.sign-in-step-host[class*=kiosk-step-enter]{animation-duration:.12s!important}}
 .day-head{display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;box-sizing:border-box}
 .day-head .sign-in-kicker{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .day-head .sign-in-kicker img{display:block;width:20px;height:20px;flex:none;border-radius:6px;object-fit:cover}

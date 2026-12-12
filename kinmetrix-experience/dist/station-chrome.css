@@ -129,6 +129,8 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  grid-template-columns:var(--station-main-gutter) minmax(0,1fr) var(--station-main-gutter);
  grid-template-rows:auto minmax(0,1fr);
  gap:0;
+ padding-bottom:var(--station-main-gutter);
+ box-sizing:border-box;
 }
 .welcome-landing.kiosk-sign-in-chrome .kiosk-stage > .station-header{
  grid-column:1 / -1;
@@ -145,10 +147,13 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 .welcome-landing.kiosk-sign-in-chrome .kiosk-stage > .day-shell{
  grid-column:2;
  grid-row:2;
- margin:0 0 var(--station-main-gutter);
+ margin:0;
  padding:0;
  min-height:0;
  min-width:0;
+ height:auto;
+ max-height:100%;
+ align-self:stretch;
  display:flex;
  flex-direction:column;
  box-sizing:border-box;

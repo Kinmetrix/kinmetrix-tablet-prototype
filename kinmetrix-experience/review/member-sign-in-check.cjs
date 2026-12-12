@@ -238,6 +238,6 @@ assert.match(
 );
 assert.match(
   stationChromeCss,
-  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage > \.day-shell\{[^}]*margin:0 0 var\(--station-main-gutter\)/,
-  'kiosk main pane spacing matches member shell-main',
+  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage\{[^}]*padding-bottom:var\(--station-main-gutter\)/,
+  'kiosk stage reserves bottom frame gutter',
 );
