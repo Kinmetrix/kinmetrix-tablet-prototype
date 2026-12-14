@@ -79,7 +79,7 @@ function modeIntro(type,purpose){
  if(type==='strength'&&purpose==='session')return {question:'Practice isometric holds.',why:modePurposeCopy.session.strength,how:'Build to the target. Choose timed seconds or Endurance in setup.'};
  return modeGuidance[type];
 }
-const initialState = () => ({nav:'pulse',tab:'overview',personId:null,clinicianId:'sam',actor:'coach',pendingSetup:null,search:'',helpArticle:false,memberOrigin:'pulse',deviceReady:true,stage:null,session:null,result:null,profiles:{},memberDetails:{alex:{memberId:'NS-1042'},maya:{memberId:'NS-2218'},daniel:{memberId:'NS-3301'}},memberWaivers:{},memberPhotos:{alex:'assets/profiles/alex-v1.png',maya:'assets/profiles/maya-v1.png',daniel:'assets/profiles/daniel-v1.png'},profileDrafts:{},history:[],pulseEvents:[],pulseEventsSeeded:false,overlay:null,stationSignIn:null,staffSignIn:null,waiverResume:null,showCompare:true,reportDetails:false,workingRangeOpen:false,setup:{purpose:'assessment',type:'strength',positions:4,reps:3,weight:12,accepted:true}});
+const initialState = () => ({nav:'pulse',tab:'overview',personId:null,clinicianId:'sam',actor:'coach',pendingSetup:null,search:'',helpArticle:false,memberOrigin:'pulse',deviceReady:true,deviceReturnNav:null,stage:null,session:null,result:null,profiles:{},memberDetails:{alex:{memberId:'NS-1042'},maya:{memberId:'NS-2218'},daniel:{memberId:'NS-3301'}},memberWaivers:{},memberPhotos:{alex:'assets/profiles/alex-v1.png',maya:'assets/profiles/maya-v1.png',daniel:'assets/profiles/daniel-v1.png'},profileDrafts:{},history:[],pulseEvents:[],pulseEventsSeeded:false,overlay:null,stationSignIn:null,staffSignIn:null,waiverResume:null,showCompare:true,reportDetails:false,workingRangeOpen:false,setup:{purpose:'assessment',type:'strength',positions:4,reps:3,weight:12,accepted:true}});
 let state=initialState(), timer=null, toastTimer=null, welcomeClockTimer=null, modalReturnFocus=null;
 if(typeof loadPersistedTeamIntoState==='function')loadPersistedTeamIntoState(state);
 if(typeof applyAppearanceFromTeam==='function')applyAppearanceFromTeam();
@@ -201,16 +201,22 @@ function stationClockParts(now=new Date()){
 }
 const stationStatusWifiSvg='<svg class="station-status-wifi" viewBox="0 0 16 12" width="15" height="11" focusable="false" aria-hidden="true"><path d="M1.2 4.2c3.8-3.6 9.8-3.6 13.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.6 6.6c2.5-2.3 6.3-2.3 8.8 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6.2 9c1-.9 2.6-.9 3.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const stationStatusBluetoothSvg='<svg class="station-status-bluetooth" viewBox="0 0 24 24" width="14" height="14" focusable="false" aria-hidden="true"><path d="M17.71 7.71L12 2H11V9.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22H12L17.71 16.29C18.1 15.9 18.29 15.38 18.29 14.87 18.29 14.36 18.1 13.84 17.71 13.45L13.41 12 17.71 8.87C18.1 8.48 18.29 7.96 18.29 7.45 18.29 6.94 18.1 6.42 17.71 6.03V7.71ZM13 10.83V7.83L15.19 10H13ZM13 17.17V14.17L15.19 16.34H13V17.17Z" fill="currentColor"/></svg>';
-const stationStatusUnitGlyphSvg='<svg class="station-status-unit-glyph" viewBox="0 0 11 14" width="11" height="14" focusable="false" aria-hidden="true"><text x="3.75" y="11" text-anchor="middle" fill="currentColor" font-family="Geist, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" font-style="italic">K</text></svg>';
+const stationUnitMarkMarkup='<span class="station-unit-mark" aria-hidden="true">ARC</span>';
 const stationStatusBatterySvg='<svg class="station-status-battery" viewBox="0 0 27 13" width="25" height="11" focusable="false" aria-hidden="true"><rect x="0.6" y="0.6" width="22" height="11.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2.2" y="2.2" width="16.4" height="8.6" rx="1.4" fill="currentColor"/><path d="M23.4 4.2c1.3.4 1.9 1.2 1.9 2.3s-.6 1.9-1.9 2.3z" fill="currentColor"/></svg>';
 function stationUnitStatusLabel(ready=state.deviceReady){return ready?'Kinmetrix unit, connected':'Kinmetrix unit, not connected';}
+function stationUnitStatusChipCopy(ready=state.deviceReady){return ready?'Connected':'Unavailable';}
+function stationUnitControlMarkup(){
+ const ready=state.deviceReady,label=stationUnitStatusLabel(ready),dotClass=ready?'':' offline',offlineClass=ready?'':' is-offline';
+ const chipTone=ready?'station-unit-chip--quiet':'station-unit-chip--alarm';
+ const core=`${stationUnitMarkMarkup}<span class="status-dot station-unit-dot${dotClass}" aria-hidden="true"></span><span class="station-unit-label">${stationUnitStatusChipCopy(ready)}</span>`;
+ return `<button type="button" class="station-unit-control${offlineClass}" id="station-status-unit" data-action="nav-device" aria-label="${label}"><span class="station-unit-chip ${chipTone}">${core}</span></button><span class="station-status-divider" aria-hidden="true"></span>`;
+}
 function stationStatusIconsMarkup(){
- const ready=state.deviceReady,dotClass=ready?'':' offline',label=stationUnitStatusLabel(ready);
- return `<span class="station-status-icons"><span class="station-status-unit" role="img" id="station-status-unit" aria-label="${label}">${stationStatusUnitGlyphSvg}<span class="status-dot station-status-unit-dot${dotClass}" aria-hidden="true"></span></span>${stationStatusBluetoothSvg}${stationStatusBatterySvg}${stationStatusWifiSvg}</span>`;
+ return `<span class="station-status-icons">${stationStatusBluetoothSvg}${stationStatusBatterySvg}${stationStatusWifiSvg}</span>`;
 }
 function stationHeaderTrailingMarkup(){
  const {dateShort,time,iso}=stationClockParts();
- return `<div class="station-clock station-header-trailing" aria-hidden="false">${stationStatusIconsMarkup()}<time class="station-clock-date" datetime="${iso}">${escapeHTML(dateShort)}</time><time class="station-clock-time" datetime="${iso}">${escapeHTML(time)}</time></div>`;
+ return `<div class="station-clock station-header-trailing" aria-hidden="false">${stationUnitControlMarkup()}${stationStatusIconsMarkup()}<time class="station-clock-date" datetime="${iso}">${escapeHTML(dateShort)}</time><time class="station-clock-time" datetime="${iso}">${escapeHTML(time)}</time></div>`;
 }
 function stationClockMarkup(){return stationHeaderTrailingMarkup();}
 function stationBrandMarkup(){
@@ -218,7 +224,7 @@ function stationBrandMarkup(){
  return `<div class="station-brand wordmark" role="img" aria-label="${name}"><img class="brand-mark" src="${mark}" alt="" width="32" height="32" decoding="async"><span class="brand-text"><span class="brand-text-inner">${name}</span></span></div>`;
 }
 function stationHeaderMarkup(){
- return `<header class="station-header">${stationBrandMarkup()}${stationHeaderTrailingMarkup()}</header>`;
+ return `<header class="station-header"><div class="station-header-lead">${stationBrandMarkup()}</div>${stationHeaderTrailingMarkup()}</header>`;
 }
 function stationFooterMarkup(active,settingsOpen,c){
  const mainNav=`<nav class="station-footer-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label" data-label="Settings"><span class="nav-label-text">Settings</span></span></button></nav>`;
@@ -256,11 +262,17 @@ function syncStationClocks(){
  syncStationStatus();
 }
 function syncStationStatus(){
- const unit=$('#station-status-unit'),dot=$('.station-status-unit-dot');
+ const unit=$('#station-status-unit');
  if(!unit)return;
  const ready=state.deviceReady,label=stationUnitStatusLabel(ready);
  unit.setAttribute('aria-label',label);
- if(dot){dot.classList.toggle('offline',!ready);}
+ unit.classList.toggle('is-offline',!ready);
+ const chip=unit.querySelector('.station-unit-chip');
+ if(chip){chip.classList.toggle('station-unit-chip--quiet',ready);chip.classList.toggle('station-unit-chip--alarm',!ready);}
+ const dot=unit.querySelector('.station-unit-dot');
+ if(dot)dot.classList.toggle('offline',!ready);
+ const chipLabel=unit.querySelector('.station-unit-label');
+ if(chipLabel)chipLabel.textContent=stationUnitStatusChipCopy(ready);
 }
 function stopWelcomeClock(){stopStationClock();}
 function startWelcomeClock(){
@@ -319,6 +331,7 @@ function sidebarWordmark(){
 }
 function brand(full=false){if(full)return fullBrand();return sidebarWordmark();}
 function appRootView(){
+ if(state.nav==='device')return shell();
  if(state.nav==='member-sign-in')return memberSignInView();
  if(state.nav==='staff-sign-in')return staffSignInView();
  if(state.nav==='welcome')return welcomeView();
@@ -415,7 +428,7 @@ function focusFindInput(){
  try{input.setSelectionRange(end,end);}catch{}
 }
 function staffNavActive(nav,origin){if(isTeamHubNav()||nav==='device')return 'settings';if(nav==='people')return origin==='team'||origin==='programs'||origin==='settings'?'find':origin||'find';if(nav==='find')return 'find';return nav;}
-function shellMainView(){if(isTeamHubNav()||state.nav==='device')return teamHubPage();if(state.nav==='pulse')return pulsePage();if(state.nav==='roster')return rosterPage();if(state.nav==='programs')return programsPage();if(state.nav==='find')return state.helpArticle?helpArticleView():globalFindView();return peopleView();}
+function shellMainView(){if(isTeamHubNav())return teamHubPage();if(state.nav==='device')return typeof devicePage==='function'?devicePage():peopleView();if(state.nav==='pulse')return pulsePage();if(state.nav==='roster')return rosterPage();if(state.nav==='programs')return programsPage();if(state.nav==='find')return state.helpArticle?helpArticleView():globalFindView();return peopleView();}
 function shell(){
  const c=clinician(),staff=state.actor==='coach',settingsOpen=staff&&(isTeamHubNav()||state.nav==='device'),active=staffNavActive(state.nav,state.memberOrigin);
  const header=stationHeaderMarkup(),main=`<div class="shell-main">${shellMainView()}</div>`;

@@ -1,14 +1,49 @@
-/* Connected Kinmetrix unit — staff device page. */
+/* Kinmetrix unit — connection, calibration, help (staff hub or standalone). */
+function deviceReturnSnapshot() {
+  return {
+    nav: state.nav,
+    tab: state.tab,
+    stationSignIn: state.stationSignIn ? structuredClone(state.stationSignIn) : null,
+    staffSignIn: state.staffSignIn ? structuredClone(state.staffSignIn) : null
+  };
+}
+
 function visitDevice() {
   if (state.stage === 'live') {
     toast('End the active session before opening device settings.');
     return;
   }
-  if (state.actor === 'coach') {
+  const teamHubDevice = state.actor === 'coach' && typeof kioskFrameHeaderRoutes === 'function' && !kioskFrameHeaderRoutes();
+  if (teamHubDevice) {
     visitTeamHub('device');
     return;
   }
+  state.deviceReturnNav = deviceReturnSnapshot();
   state.nav = 'device';
+  state.overlay = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function deviceUnavailableSetupHint() {
+  return state.actor === 'coach'
+    ? 'Device unavailable. Open Device in Settings and mark it ready before starting.'
+    : 'Device unavailable. Tap ARC in the header to review the connection before starting.';
+}
+
+function closeDevicePage() {
+  const back = state.deviceReturnNav;
+  state.deviceReturnNav = null;
+  if (back) {
+    state.nav = back.nav ?? (state.actor === 'member' ? 'people' : 'welcome');
+    if (back.tab != null) state.tab = back.tab;
+    state.stationSignIn = back.stationSignIn;
+    state.staffSignIn = back.staffSignIn;
+  } else if (state.actor === 'member') {
+    state.nav = 'people';
+  } else {
+    state.nav = 'welcome';
+  }
   state.overlay = null;
   render();
   window.scrollTo(0, 0);
@@ -66,10 +101,12 @@ function devicePageBody() {
 }
 
 function devicePage() {
+  const back = typeof backNavButton === 'function' ? backNavButton('Back', 'device-close') : '';
   return `<main class="device-workspace templates-hub staff-single-pane" aria-label="Device">
     <div class="settings-hub-pane device-page-pane">
       <header class="settings-pane-head">
         <div class="settings-pane-head-row">
+          ${back}
           <div class="settings-pane-head-text">
             <h1>Device</h1>
             <p class="settings-pane-desc">Status for the Kinmetrix unit paired with this shared iPad. Review connection, calibration, and troubleshooting before sessions.</p>
@@ -82,5 +119,6 @@ function devicePage() {
 }
 
 const deviceActions = {
-  'nav-device': () => visitDevice()
+  'nav-device': () => visitDevice(),
+  'device-close': () => closeDevicePage()
 };

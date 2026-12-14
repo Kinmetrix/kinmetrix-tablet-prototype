@@ -136,7 +136,8 @@ function isokineticSetupView(){
  const tiltKind=setupTiltKind();
  const tiltTab=tiltKind==='fixed'?'Positions':tiltKind==='limit'?'Limits':'Tilts';
  const invalidCopy=tiltKind==='fixed'?'Review the invalid position in Positions before starting.':tiltKind==='limit'?'Review the invalid limit in Limits before starting.':'Review the invalid range in Tilts before starting.';
- const readyCopy=team?`Team starting target. Assessed members use their own. ${bad?invalidCopy:'Save when you are done.'}`:!state.deviceReady?'Device unavailable. Mark it ready in Device before starting.':bad?invalidCopy:`${mode.name} ${purpose}`;
+ const deviceHint=typeof deviceUnavailableSetupHint==='function'?deviceUnavailableSetupHint():'Device unavailable. Tap ARC in the header to review the connection before starting.';
+ const readyCopy=team?`Team starting target. Assessed members use their own. ${bad?invalidCopy:'Save when you are done.'}`:!state.deviceReady?deviceHint:bad?invalidCopy:`${mode.name} ${purpose}`;
  const modeSelect=c.programLoad||c.type==='rom'?'':`<label class="setup-change"><span>Change mode</span><select id="setup-mode" aria-label="Change exercise mode">${standardExerciseModeKeys(c.purpose).map(key=>`<option value="${key}" ${c.type===key?'selected':''}>${sessionModes[key].name}</option>`).join('')}</select></label>`;
  const commit=c.type==='rom'?`<strong>${c.positions} directions · 1 movement each</strong>`:`<strong>${c.positions*c.reps} reps · ${c.positions} directions</strong>`;
  const footer=team?'':`<footer class="isok-start"><div class="isok-commit">${commit}<span>${readyCopy}</span></div>${button('Begin session','start-session','primary',`${!state.deviceReady||!setupIsValid()?'disabled':''} id="begin-session-button"`)}</footer>`;

@@ -173,6 +173,24 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  border-bottom:0;
  color:var(--station-frame-ink, var(--templates-nav-ink));
 }
+.templates-layered-shell .station-header-lead,
+.welcome-landing.kiosk-sign-in-chrome .station-header-lead{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ min-width:0;
+ flex:1 1 auto;
+}
+.templates-layered-shell .station-status-divider,
+.welcome-landing.kiosk-sign-in-chrome .station-status-divider{
+ flex-shrink:0;
+ width:1px;
+ height:18px;
+ margin:0 10px;
+ background:color-mix(in srgb, var(--station-frame-ink, var(--templates-nav-ink)) 32%, transparent);
+ box-shadow:0 0 0 0.5px color-mix(in srgb, #000 18%, transparent);
+ opacity:0.9;
+}
 .templates-layered-shell .station-brand,
 .welcome-landing.kiosk-sign-in-chrome .station-brand{
  display:flex;
@@ -186,6 +204,92 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  font-weight:600;
  letter-spacing:-0.02em;
  line-height:1.2;
+ flex-shrink:1;
+}
+.templates-layered-shell .station-unit-control,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-control{
+ flex-shrink:0;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ margin:0;
+ padding:8px 0;
+ border:0;
+ background:none;
+ color:var(--station-frame-ink, var(--templates-nav-ink));
+ font:500 12px/1.2 Geist,ui-sans-serif,system-ui,sans-serif;
+ cursor:pointer;
+ min-height:44px;
+ min-width:44px;
+ box-sizing:border-box;
+ border-radius:8px;
+ filter:var(--station-frame-label-filter);
+}
+.templates-layered-shell .station-unit-control.is-offline,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-control.is-offline{
+ padding:10px 0;
+}
+.templates-layered-shell .station-unit-chip,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-chip{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ line-height:1.15;
+}
+.templates-layered-shell .station-unit-chip--quiet,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-chip--quiet{
+ padding:0;
+ gap:5px;
+ border:0;
+ background:none;
+ backdrop-filter:none;
+}
+.templates-layered-shell .station-unit-chip--quiet .station-unit-label,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-chip--quiet .station-unit-label{
+ display:none;
+}
+.templates-layered-shell .station-unit-chip--alarm,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-chip--alarm{
+ padding:4px 10px 4px 7px;
+ gap:7px;
+ border-radius:6px;
+ border:1px solid color-mix(in srgb, var(--destructive) 55%, transparent);
+ background:color-mix(in srgb, var(--destructive) 22%, transparent);
+ color:#fff;
+ text-shadow:0 1px 2px rgb(0 0 0 / 0.45);
+}
+.templates-layered-shell .station-unit-chip--alarm .station-unit-label,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-chip--alarm .station-unit-label{
+ font-weight:600;
+}
+.templates-layered-shell .station-unit-label,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-label{
+ font-size:12px;
+ font-weight:500;
+ letter-spacing:-0.01em;
+}
+.templates-layered-shell .station-unit-dot,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-dot{
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ flex-shrink:0;
+ background:var(--status-online);
+ box-shadow:
+  0 0 0 1px var(--station-frame-ink, var(--templates-nav-ink)),
+  0 0 0 2px color-mix(in srgb, var(--station-frame-ink, var(--templates-nav-ink)) 25%, transparent);
+}
+.templates-layered-shell .station-unit-dot.offline,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-dot.offline{
+ background:var(--destructive);
+}
+.templates-layered-shell .station-unit-mark,
+.welcome-landing.kiosk-sign-in-chrome .station-unit-mark{
+ flex-shrink:0;
+ font:600 10px/1 Geist,ui-sans-serif,system-ui,sans-serif;
+ letter-spacing:0.04em;
+ text-transform:uppercase;
+ filter:var(--station-frame-glyph-shadow);
 }
 .templates-layered-shell .station-brand .brand-text,
 .welcome-landing.kiosk-sign-in-chrome .station-brand .brand-text{
@@ -219,7 +323,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 .welcome-landing.kiosk-sign-in-chrome .station-clock{
  display:flex;
  align-items:center;
- gap:10px;
+ gap:0;
  flex-shrink:0;
  min-width:0;
  font-size:13px;
@@ -229,6 +333,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 }
 .templates-layered-shell .station-clock-date,
 .welcome-landing.kiosk-sign-in-chrome .station-clock-date{
+ margin-left:10px;
  color:var(--station-frame-ink, var(--templates-nav-ink));
 }
 .templates-layered-shell .station-status-icons,
@@ -243,42 +348,11 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
 .templates-layered-shell .station-status-wifi,
 .templates-layered-shell .station-status-bluetooth,
 .templates-layered-shell .station-status-battery,
-.templates-layered-shell .station-status-unit-glyph,
 .welcome-landing.kiosk-sign-in-chrome .station-status-wifi,
 .welcome-landing.kiosk-sign-in-chrome .station-status-bluetooth,
-.welcome-landing.kiosk-sign-in-chrome .station-status-battery,
-.welcome-landing.kiosk-sign-in-chrome .station-status-unit-glyph{
+.welcome-landing.kiosk-sign-in-chrome .station-status-battery{
  display:block;
  flex-shrink:0;
-}
-.templates-layered-shell .station-status-unit,
-.welcome-landing.kiosk-sign-in-chrome .station-status-unit{
- position:relative;
- display:inline-flex;
- align-items:center;
- justify-content:flex-start;
- width:14px;
- height:14px;
- margin-right:-3px;
- flex-shrink:0;
-}
-.templates-layered-shell .station-status-unit-glyph,
-.welcome-landing.kiosk-sign-in-chrome .station-status-unit-glyph{
- margin-left:-1px;
-}
-.templates-layered-shell .station-status-unit-dot,
-.welcome-landing.kiosk-sign-in-chrome .station-status-unit-dot{
- position:absolute;
- right:2px;
- bottom:-1px;
- width:5px;
- height:5px;
- background:var(--status-online);
- box-shadow:0 0 0 1px var(--station-frame-chrome-bg, var(--templates-shell-bg));
-}
-.templates-layered-shell .station-status-unit-dot.offline,
-.welcome-landing.kiosk-sign-in-chrome .station-status-unit-dot.offline{
- background:var(--destructive);
 }
 .templates-layered-shell .station-footer{
  flex:0 0 auto;
@@ -391,9 +465,7 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  box-shadow:inset 0 0 0 0.5px color-mix(in srgb, var(--station-frame-ink, var(--templates-nav-ink)) 70%, transparent);
  box-sizing:border-box;
 }
-.templates-layered-shell .station-status-icons>.station-status-unit,
 .templates-layered-shell .station-status-icons>svg,
-.welcome-landing.kiosk-sign-in-chrome .station-status-icons>.station-status-unit,
 .welcome-landing.kiosk-sign-in-chrome .station-status-icons>svg{
  filter:var(--station-frame-glyph-shadow);
 }
