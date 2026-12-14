@@ -26,9 +26,7 @@ jobs:
           cp site/index.html _site/index.html
           touch _site/.nojekyll
           rsync -a \
-            --exclude 'assets/models' \
             --exclude 'motion-study*' \
-            --exclude 'vendor' \
             kinmetrix-experience/dist/ _site/experience/
           cp kinmetrix-web-prototype/index.html _site/web/index.html
           rsync -a \
@@ -43,6 +41,8 @@ jobs:
           test -f _site/experience/index.html
           test -f _site/web/index.html
           test -f _site/prototype/index.html
+          test -f _site/experience/vendor/three/three.module.min.js
+          test -f _site/experience/assets/models/kinmetrix-v3.glb
           ls -la _site
       - uses: actions/upload-pages-artifact@v3
         with:
