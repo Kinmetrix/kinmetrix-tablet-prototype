@@ -61,7 +61,9 @@ function stationSignInCtaArrow() {
 }
 
 function stationSignInMarkSrc() {
-  return typeof assetUrl === 'function' ? assetUrl('assets/kinmetrix-mark-black.svg') : 'assets/kinmetrix-mark-black.svg';
+  if (typeof appearanceKinmetrixMarkAsset === 'function') return appearanceKinmetrixMarkAsset();
+  const file = 'assets/kinmetrix-mark-black.svg';
+  return typeof assetUrl === 'function' ? assetUrl(file) : file;
 }
 
 function stationSignInWireDobInputs(root) {

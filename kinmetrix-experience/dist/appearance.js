@@ -255,6 +255,15 @@ function teamAppearance() {
   return normalizeAppearance(typeof teamSettings === 'function' ? teamSettings().appearance : null);
 }
 
+/** Kinmetrix logo mark for QR center overlay — follows main screen content theme. */
+function appearanceKinmetrixMarkAsset() {
+  const file =
+    teamAppearance().contentTheme === 'dark'
+      ? 'assets/kinmetrix-mark-white.svg'
+      : 'assets/kinmetrix-mark-black.svg';
+  return typeof assetUrl === 'function' ? assetUrl(file) : file;
+}
+
 function setTeamAppearance(patch) {
   const current = teamAppearance();
   let frameToneAuto = patch.frameToneAuto ?? current.frameToneAuto;
