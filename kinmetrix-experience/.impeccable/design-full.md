@@ -220,10 +220,11 @@ Landscape station canvas **1180×820** (`#station-canvas`, `experience-ipad-view
 Signed-in staff and member UIs use **`.app-shell.templates-layered-shell`** (`dist/templates-layered.css`). New staff/member routes belong in this shell unless the screen is full-bleed (welcome, sign-in, live session). **Pulse** is the reference for boards inside `shell-main`.
 
 - **Fill the tablet interior:** The shell is **100% width and height** of `#app`. No outer inset, no floating device card, no rounded wrapper on the main column.
-- **Column layout:** **`station-header`** (~44px) + **`shell-main`** + **`station-footer`** (~56px, staff only), **gap 0**. Styles live in `dist/station-chrome.css` with `dist/templates-layered.css` tokens.
-- **Status header (staff and member):** Full width, quiet gray (`--templates-shell-bg`). Leading: team logo + clinic name. Trailing: quiet status icons — unit readiness (italic **K** glyph only; screen readers use “Kinmetrix unit”), Bluetooth, battery, Wi‑Fi — then short date and time (compact menu-bar style, tabular). Bottom **1px `var(--border)`**. Team block is identity only — not a navigation control.
+- **Column layout:** **`station-header`** (~60px staff / ~44px member) + **`shell-main`** + **`station-footer`** (~44px, staff only), **gap 0**. Styles live in `dist/station-chrome.css` with `dist/templates-layered.css` tokens.
+- **Staff header:** Full width. Leading: clinician switcher (avatar + first name). Trailing: **Find**, **Pulse**, **Roster**, **Settings** (device status dot on Settings), **Lock**. Same glyph + label dests as before, right-aligned. Active item: **weight 700** and soft glyph background.
+- **Member / kiosk header:** Full width, quiet gray (`--templates-shell-bg`). Leading: team logo + clinic name. Trailing: quiet status icons — unit readiness, Bluetooth, battery, Wi‑Fi — then short date and time (compact menu-bar style, tabular). Team block is identity only — not a navigation control.
 - **Main column:** `--surface` / page white. **Staff:** one continuous **`--templates-shell-bg`** frame (header, footer, and **8px** side columns) wraps a white **`shell-main`** inner screen (**8px** corner radius, **1px** hairline on all four edges); header/footer content aligns to the inner screen column. **Member:** main stays full width under the header. Long screens scroll inside **`shell-main`**.
-- **Staff footer:** Full width, same gray band, top hairline. **Lock** leading; center **Find**, **Pulse**, **Roster**, **Settings** (device status dot on Settings); trailing clinician switcher. Icon above label (~48px+ targets). Active item: **weight 700** and soft glyph background — not a sliding pill, not the board Selected Edge.
+- **Staff footer (status bar):** Full width, same gray band. Leading: team logo + clinic name (identity only). Trailing: unit readiness, Bluetooth, battery, Wi‑Fi, short date and time.
 - **Member shell:** Same header; **no** footer nav.
 - **Pane wrappers:** `.settings-hub-pane`, `.pulse-scroll-clip` in this shell are **layout only** — transparent, **0 radius**, no outer border, no pane shadow. Hairline boards live inside, same language as Pulse.
 
@@ -309,7 +310,7 @@ Back is a ghost Button with a chevron-left, `--foreground` color, not `--signal`
 
 ### Navigation (station footer)
 
-Staff primary nav lives in **`station-footer`** (see Station app shell): **Lock** leading; center **Find**, **Pulse**, **Roster**, **Settings**; trailing clinician switcher. **Settings** is the hub for Team, Device, templates, and preferences — **Team** and **Device** are not separate top-level destinations. Header team block is identity only; it does not navigate.
+Staff primary nav lives in **`station-header`** (see Station app shell): clinician switcher leading; **Find**, **Pulse**, **Roster**, **Settings**, **Lock** trailing. **Settings** is the hub for Team, Device, templates, and preferences — **Team** and **Device** are not separate top-level destinations. Footer team block is identity only; it does not navigate.
 
 Station chrome is **`station-chrome.css`** + **`templates-layered.css`**. Do not restore the legacy **left icon rail**, shadcn Sidebar, or `172px` `--sidebar` column. `--sidebar-*` tokens remain only where old CSS still references them.
 

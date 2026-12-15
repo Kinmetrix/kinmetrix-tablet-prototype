@@ -184,8 +184,8 @@ function welcomeMonumentHeaderMarkup(teamMark,teamName,{animate=true}={}){
  const clockDelay=animate?'delay-2':'';
  return `<header class="welcome-monument-header"><div class="welcome-monument-brand">${welcomeMonumentWordmarkMarkup(teamMark,teamName,{animate})}</div>${welcomeClockMarkup(clockDelay,'welcome-monument-header-clock')}</header>`;
 }
-function kioskSignInFrameHeaderMarkup(){
- return stationHeaderMarkup();
+function kioskSignInFrameFooterMarkup(){
+ return stationFooterMarkup();
 }
 function kioskFrameHeaderRoutes(){return state.nav==='welcome'||state.nav==='member-sign-in'||state.nav==='staff-sign-in';}
 function welcomeMonumentStageMarkup(memberPath){
@@ -226,11 +226,15 @@ function stationBrandMarkup(){
 function stationHeaderMarkup(){
  return `<header class="station-header"><div class="station-header-lead">${stationBrandMarkup()}</div>${stationHeaderTrailingMarkup()}</header>`;
 }
-function stationFooterMarkup(active,settingsOpen,c){
- const mainNav=`<nav class="station-footer-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label" data-label="Settings"><span class="nav-label-text">Settings</span></span></button></nav>`;
- const lock=`<div class="station-footer-lead" role="group" aria-label="Station">${navItem('Lock','lock-station','lock',false,' aria-label="Lock station"')}</div>`;
- const session=`<div class="station-footer-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label" data-label="${c.name.split(' ')[0]}"><span class="nav-label-text">${c.name.split(' ')[0]}</span></span></button></div>`;
- return `<footer class="station-footer">${lock}${mainNav}${session}</footer>`;
+function stationStaffNavMarkup(active,settingsOpen){
+ return `<nav class="station-header-nav" aria-label="Main navigation">${['find','pulse','roster'].map(key=>navItem({pulse:'Pulse',find:'Find',roster:'Roster'}[key],`nav-${key}`,{pulse:'pulse',find:'search',roster:'people'}[key],active===key)).join('')}<button class="nav-button nav-station ${settingsOpen?'active':''}" data-action="nav-settings" ${settingsOpen?'aria-current="page"':''} aria-label="Settings · Device ${state.deviceReady?'ready':'unavailable'}" title="Settings"><span class="nav-glyph-wrap nav-station-icon">${navGlyph('settings',settingsOpen)}<span class="status-dot ${state.deviceReady?'':'offline'}"></span></span><span class="nav-label" data-label="Settings"><span class="nav-label-text">Settings</span></span></button>${navItem('Lock','lock-station','lock',false,' aria-label="Lock station"')}</nav>`;
+}
+function stationStaffHeaderMarkup(active,settingsOpen,c){
+ const session=`<div class="station-header-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label" data-label="${c.name.split(' ')[0]}"><span class="nav-label-text">${c.name.split(' ')[0]}</span></span></button></div>`;
+ return `<header class="station-header">${session}${stationStaffNavMarkup(active,settingsOpen)}</header>`;
+}
+function stationFooterMarkup(){
+ return `<footer class="station-footer"><div class="station-footer-lead">${stationBrandMarkup()}</div>${stationHeaderTrailingMarkup()}</footer>`;
 }
 function shellUsesStationChrome(){
  return !(state.nav==='member-sign-in'||state.nav==='staff-sign-in'||state.nav==='welcome'||(state.stage&&state.stage!=='team-assessment-edit'));
@@ -339,7 +343,7 @@ function appRootView(){
  return shell();
 }
 function signInBackdropMarkup(inner){return `<div class="sign-in-backdrop" aria-hidden="true">${inner}</div>`;}
-function signInKioskShell(classExtra,coreInner,dimFrame=false){return `<main class="${welcomeLandingMainClass(classExtra)} kiosk-sign-in-chrome screen day" ${welcomeLandingFrameAttrs()}>${signInBackdropMarkup(welcomeFramePhotoLayers(dimFrame))}<div class="kiosk-stage">${kioskSignInFrameHeaderMarkup()}<div class="day-shell"><div class="day-core">${coreInner}</div></div></div></main>`;}
+function signInKioskShell(classExtra,coreInner,dimFrame=false){return `<main class="${welcomeLandingMainClass(classExtra)} kiosk-sign-in-chrome screen day" ${welcomeLandingFrameAttrs()}>${signInBackdropMarkup(welcomeFramePhotoLayers(dimFrame))}<div class="kiosk-stage"><div class="day-shell"><div class="day-core">${coreInner}</div></div>${kioskSignInFrameFooterMarkup()}</div></main>`;}
 const signInMotionPrev={nav:'welcome',step:null,staffStep:null};
 const signInKioskNav=n=>'welcome'===n||'member-sign-in'===n||'staff-sign-in'===n;
 function currentSignInStep(){if(state.nav==='member-sign-in')return state.stationSignIn?.step??null;if(state.nav==='staff-sign-in')return state.staffSignIn?.step??null;return null;}
@@ -352,7 +356,7 @@ function signInMotionScope(dir){if(!dir)return null;if(signInKioskCrossNav(signI
 function syncSignInMotionPrev(){signInMotionPrev.nav=state.nav;signInMotionPrev.step=currentSignInStep();signInMotionPrev.staffStep=state.staffSignIn?.step??null;}
 function kioskAnimName(e,prefix){const names=typeof e?.animationName==='string'?e.animationName.split(',').map(s=>s.trim()):[];return names.some(n=>n.includes(prefix));}
 function kioskAnimOnce(node,prefix,ms,fn){if(!node){fn();return;}let settled=false;const finish=e=>{if(e&&e.target!==node)return;if(e&&!kioskAnimName(e,prefix))return;if(settled)return;settled=true;node.removeEventListener('animationend',finish);clearTimeout(timer);fn();};const timer=setTimeout(()=>finish(),ms);node.addEventListener('animationend',finish);}
-function kioskRouteEnterCleanup(nextMain,enterNode,enteringCard){nextMain?.classList.remove('kiosk-route-anim','kiosk-welcome-enter-pending','kiosk-card-enter-pending','kiosk-welcome-enter','kiosk-card-enter');if(enterNode){enterNode.style.transform='';enterNode.style.animation='';enterNode.style.willChange='';}if(enteringCard){const header=nextMain?.querySelector('.kiosk-stage > .station-header');if(header){header.style.transform='';header.style.animation='';header.style.willChange='';header.style.opacity='';}}}
+function kioskRouteEnterCleanup(nextMain,enterNode,enteringCard){nextMain?.classList.remove('kiosk-route-anim','kiosk-welcome-enter-pending','kiosk-card-enter-pending','kiosk-welcome-enter','kiosk-card-enter');if(enterNode){enterNode.style.transform='';enterNode.style.animation='';enterNode.style.willChange='';}if(enteringCard){const footer=nextMain?.querySelector('.kiosk-stage > .station-footer');if(footer){footer.style.transform='';footer.style.animation='';footer.style.willChange='';footer.style.opacity='';}}}
 function memberSignInHeadMarkup(s){const methods=walkUpMethods();const backAction=s.step==='waiting'?'member-signin-cancel-wait':s.step==='confirm'?'member-signin-reject-match':s.step==='scan'&&methods.nameDob?'member-signin-use-identity':s.step==='scan'&&methods.memberId?'member-signin-use-member-id':'member-signin-back-welcome';const showBack=s.step!=='success';const staffDoor=`<button type="button" class="staff-door" data-action="staff-entry">${icon('lock')}<span>Staff access</span></button>`;return `<header class="day-head">${showBack?`<button type="button" class="text-back" data-action="${backAction}">Back</button>`:'<span></span>'}${showBack?staffDoor:'<span></span>'}</header>`;}
 function memberSignInPaneMarkup(s){return `<div class="sign-in-pane-slide">${memberSignInHeadMarkup(s)}${stationSignInStepContent(s)}</div>`;}
 function memberSignInView(){const s=state.stationSignIn||{step:stationSignInDefaultStep(),pairToken:stationSignInPairToken()};if(!state.stationSignIn)state.stationSignIn=s;return signInKioskShell(' member-sign-in',memberSignInPaneMarkup(s));}
@@ -431,11 +435,11 @@ function staffNavActive(nav,origin){if(isTeamHubNav()||nav==='device')return 'se
 function shellMainView(){if(isTeamHubNav())return teamHubPage();if(state.nav==='device')return typeof devicePage==='function'?devicePage():peopleView();if(state.nav==='pulse')return pulsePage();if(state.nav==='roster')return rosterPage();if(state.nav==='programs')return programsPage();if(state.nav==='find')return state.helpArticle?helpArticleView():globalFindView();return peopleView();}
 function shell(){
  const c=clinician(),staff=state.actor==='coach',settingsOpen=staff&&(isTeamHubNav()||state.nav==='device'),active=staffNavActive(state.nav,state.memberOrigin);
- const header=stationHeaderMarkup(),main=`<div class="shell-main">${shellMainView()}</div>`;
+ const main=`<div class="shell-main">${shellMainView()}</div>`;
  const shellAttrs=typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="preset-studio"';
  const frameBackdrop=typeof appearanceShellBackdropMarkup==='function'?appearanceShellBackdropMarkup():'';
- if(!staff)return `<div class="app-shell member-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${header}${main}</div>`;
- return `<div class="app-shell staff-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${header}${main}${stationFooterMarkup(active,settingsOpen,c)}</div>`;
+ if(!staff)return `<div class="app-shell member-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${stationHeaderMarkup()}${main}</div>`;
+ return `<div class="app-shell staff-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${stationStaffHeaderMarkup(active,settingsOpen,c)}${main}${stationFooterMarkup()}</div>`;
 }
 function peopleView(){
  if(state.actor==='coach'&&!person())return globalFindView();

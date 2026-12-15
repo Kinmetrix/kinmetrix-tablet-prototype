@@ -75,7 +75,7 @@ state.stationSignIn = { step: 'identity', pairToken: '123456' };
 const identityHtml = memberSignInView();
 assert.match(identityHtml, /member-sign-in.*screen day/);
 assert.match(identityHtml, /kiosk-sign-in-chrome/);
-assert.match(identityHtml, /class="station-header"/);
+assert.match(identityHtml, /class="station-footer"/);
 assert.match(identityHtml, /class="station-brand wordmark"/);
 assert.match(identityHtml, /class="station-clock station-header-trailing"/);
 assert.match(identityHtml, /station-status-icons/);
@@ -240,11 +240,11 @@ const stationChromeCss = fs.readFileSync(
 );
 assert.match(
   stationChromeCss,
-  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage\{[^}]*grid-template-rows:auto minmax\(0,1fr\)/,
-  'kiosk sign-in uses signed-in shell grid rows',
+  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage\{[^}]*grid-template-rows:minmax\(0,1fr\) auto/,
+  'kiosk sign-in uses card then status footer rows',
 );
 assert.match(
   stationChromeCss,
-  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage\{[^}]*padding-bottom:var\(--station-main-gutter\)/,
-  'kiosk stage reserves bottom frame gutter',
+  /\.welcome-landing\.kiosk-sign-in-chrome \.kiosk-stage\{[^}]*padding-top:var\(--station-main-gutter\)/,
+  'kiosk stage reserves top frame gutter',
 );

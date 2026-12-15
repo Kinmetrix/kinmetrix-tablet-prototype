@@ -530,10 +530,10 @@ small{font-size:13px}
 .welcome-landing.welcome-settled .enter{animation:none!important;opacity:1;filter:none;transform:none}
 .welcome-landing.welcome-settled .welcome-monument-header-clock.enter{opacity:var(--welcome-monument-clock-opacity,.64)}
 .kiosk-welcome-enter-pending .welcome-monument{opacity:0;transform:translate3d(0,22px,0)}
-.kiosk-sign-in-chrome.kiosk-card-enter-pending .kiosk-stage > .station-header{transform:translate3d(0,-100%,0);opacity:0}
-.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-header,.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-header,.kiosk-sign-in-chrome.kiosk-card-enter-pending .kiosk-stage > .station-header{will-change:transform,opacity;backface-visibility:hidden}
-.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-header{animation:kiosk-header-enter-top .44s cubic-bezier(.22,1,.36,1) forwards}
-.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-header{animation:kiosk-header-exit-top .34s cubic-bezier(.32,0,.38,1) forwards;pointer-events:none}
+.kiosk-sign-in-chrome.kiosk-card-enter-pending .kiosk-stage > .station-footer{transform:translate3d(0,100%,0);opacity:0}
+.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-footer,.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-footer,.kiosk-sign-in-chrome.kiosk-card-enter-pending .kiosk-stage > .station-footer{will-change:transform,opacity;backface-visibility:hidden}
+.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-footer{animation:kiosk-card-enter-bottom .44s cubic-bezier(.22,1,.36,1) forwards}
+.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-footer{animation:kiosk-card-exit-bottom .34s cubic-bezier(.32,0,.38,1) forwards;pointer-events:none}
 .kiosk-card-enter .day-core{animation:kiosk-card-enter-bottom .52s cubic-bezier(.22,1,.36,1) forwards}
 .kiosk-card-exit .day-core,.kiosk-shell-handoff-exit .day-core{animation:kiosk-card-exit-bottom .38s cubic-bezier(.32,0,.38,1) forwards}
 .kiosk-shell-handoff-exit .day-core{pointer-events:none}
@@ -546,7 +546,7 @@ small{font-size:13px}
 .sign-in-pane-slide.kiosk-step-enter-forward,.sign-in-step-host.kiosk-step-enter-forward{animation:kiosk-step-enter-forward .3s cubic-bezier(.22,1,.36,1) both}
 .sign-in-pane-slide.kiosk-step-exit-back,.sign-in-step-host.kiosk-step-exit-back{animation:kiosk-step-exit-back .26s cubic-bezier(.32,0,.38,1) forwards}
 .sign-in-pane-slide.kiosk-step-enter-back,.sign-in-step-host.kiosk-step-enter-back{animation:kiosk-step-enter-back .3s cubic-bezier(.22,1,.36,1) both}
-@media (prefers-reduced-motion:reduce){.kiosk-welcome-exit .welcome-monument,.kiosk-welcome-enter .welcome-monument,.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-header,.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-header,.kiosk-card-enter .day-core,.kiosk-card-exit .day-core,.kiosk-shell-handoff-exit .day-core,.templates-layered-shell.kiosk-shell-enter .shell-main,.templates-layered-shell.kiosk-shell-exit .shell-main,.templates-layered-shell.kiosk-shell-exit > .station-header,.sign-in-pane-slide[class*=kiosk-step-exit],.sign-in-pane-slide[class*=kiosk-step-enter],.sign-in-step-host[class*=kiosk-step-exit],.sign-in-step-host[class*=kiosk-step-enter]{animation-duration:.12s!important}}
+@media (prefers-reduced-motion:reduce){.kiosk-welcome-exit .welcome-monument,.kiosk-welcome-enter .welcome-monument,.kiosk-sign-in-chrome.kiosk-card-enter .kiosk-stage > .station-footer,.kiosk-sign-in-chrome.kiosk-card-exit .kiosk-stage > .station-footer,.kiosk-card-enter .day-core,.kiosk-card-exit .day-core,.kiosk-shell-handoff-exit .day-core,.templates-layered-shell.kiosk-shell-enter .shell-main,.templates-layered-shell.kiosk-shell-exit .shell-main,.templates-layered-shell.kiosk-shell-exit > .station-header,.sign-in-pane-slide[class*=kiosk-step-exit],.sign-in-pane-slide[class*=kiosk-step-enter],.sign-in-step-host[class*=kiosk-step-exit],.sign-in-step-host[class*=kiosk-step-enter]{animation-duration:.12s!important}}
 .day-head{display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;box-sizing:border-box}
 .day-head .sign-in-kicker{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .day-head .sign-in-kicker img{display:block;width:20px;height:20px;flex:none;border-radius:6px;object-fit:cover}

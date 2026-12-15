@@ -130,7 +130,7 @@ state.nav = 'staff-sign-in';
 state.staffSignIn = { step: 'pick', pinBuffer: '', pendingClinicianId: null };
 const staffHtml = staffSignInView();
 assert.match(staffHtml, /kiosk-sign-in-chrome/);
-assert.match(staffHtml, /class="station-header"/);
+assert.match(staffHtml, /class="station-footer"/);
 assert.match(staffHtml, /class="station-clock station-header-trailing"/);
 assert.match(staffHtml, /station-status-icons/);
 assert.doesNotMatch(staffHtml, /welcome-monument-header/);
