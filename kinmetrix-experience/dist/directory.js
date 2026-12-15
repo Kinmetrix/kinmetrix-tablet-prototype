@@ -177,7 +177,7 @@ function rosterPassesFilter(row,ui){
 function rosterColumns(){const ui=rosterUI();ui.columns??=[...rosterDefaultColumns];const keys=new Set(ui.columns);if(walkUpMethods().memberId)keys.add('memberId');return rosterColumnDefinitions.filter(col=>keys.has(col.key)).map(col=>col.key==='memberId'?{...col,label:memberIdLabel()}:col);}
 function rosterHeadToolsMarkup(){
  const count=rosterCompareSelection().length;
- return `<div class="roster-head-tools" id="roster-head-tools">${count?button('Clear','comparison-clear','ghost small-button',`data-source="roster"`):''}${button(icon('compare','icon-sm')+' Compare'+(count?` (${count})`:''),'comparison-open','small-button','data-source="roster" aria-haspopup="dialog" '+(count<2?'disabled':''))}</div>`;
+ return `<div class="roster-head-tools" id="roster-head-tools">${count?button('Clear','comparison-clear','pane-control ghost',`data-source="roster"`):''}${button(icon('compare','icon-sm')+' Compare'+(count?` (${count})`:''),'comparison-open','pane-control','data-source="roster" aria-haspopup="dialog" '+(count<2?'disabled':''))}</div>`;
 }
 function rosterFilterFieldsMarkup(permitted){
  const ui=rosterUI(),valueOptions=rosterFilterValueOptions(ui.filterKind,permitted),showValue=ui.filterKind!=='all';
@@ -220,7 +220,7 @@ function rosterPage(){
  if(state.actor!=='coach')return peopleView();
  const permitted=visiblePeople();
  const canAdd=hasJob('add-members');
- const inner=`<header class="settings-pane-head pulse-head-compact"><div class="settings-pane-head-row"><div class="settings-pane-head-text"><h1>Roster</h1></div><div class="settings-pane-head-actions roster-head-actions">${rosterHeadToolsMarkup()}${canAdd?`${button('Import','roster-import-open','small-button')}${button(icon('plus','icon-sm')+' Add member','add-person','small-button primary','aria-haspopup="dialog" aria-label="Add member"')}`:''}</div></div></header>${rosterFilterToolbar(permitted)}<div id="roster-results">${rosterResults()}</div>`;
+ const inner=`<header class="settings-pane-head pulse-head-compact"><div class="settings-pane-head-row"><div class="settings-pane-head-text"><h1>Roster</h1></div><div class="settings-pane-head-actions roster-head-actions">${rosterHeadToolsMarkup()}${canAdd?`${button('Import','roster-import-open','pane-control')}${button(icon('plus','icon-sm')+' Add member','add-person','pane-control primary','aria-haspopup="dialog" aria-label="Add member"')}`:''}</div></div></header>${rosterFilterToolbar(permitted)}<div id="roster-results">${rosterResults()}</div>`;
  return `<main class="directory-page roster-workspace templates-hub staff-single-pane"><div class="settings-hub-pane pulse-layout" aria-label="Roster">${typeof boardPaneShell==='function'?boardPaneShell(inner):inner}</div></main>`;
 }
 function rosterCell(row,key){
@@ -408,7 +408,7 @@ function templatesPaneHead(active,library){
  const createAction=showCreate?button(icon('plus','icon-sm')+' New template',create.action,'pane-control primary',`aria-label="${create.ariaLabel}"`):'';
  const action=saveAssessment||saveSessionPlan||createAction;
  const desc=active.description?`<p class="settings-pane-desc">${escapeHTML(active.description)}</p>`:'';
- return `<header class="settings-pane-head">
+ return `<header class="settings-pane-head pulse-head-compact">
   <div class="settings-pane-head-row">
    <div class="settings-pane-head-text"><h1>${escapeHTML(active.label)}</h1>${desc}</div>
    ${action?`<div class="settings-pane-head-actions team-settings-head-actions">${action}</div>`:''}

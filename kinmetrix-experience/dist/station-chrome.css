@@ -336,6 +336,10 @@ html.experience-ipad-viewport .templates-layered-shell.staff-shell .shell-main{
  margin-left:10px;
  color:var(--station-frame-ink, var(--templates-nav-ink));
 }
+.templates-layered-shell .station-clock-time,
+.welcome-landing.kiosk-sign-in-chrome .station-clock-time{
+ margin-left:8px;
+}
 .templates-layered-shell .station-status-icons,
 .welcome-landing.kiosk-sign-in-chrome .station-status-icons{
  display:flex;

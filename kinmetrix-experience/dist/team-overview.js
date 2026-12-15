@@ -1838,20 +1838,31 @@ function pulseChartGrainMarkup(model) {
   </div>`;
 }
 
-function pulseChartRangeBar(model, {legend = ''} = {}) {
-  return `<div class="pulse-activity-chart-range">
-    <div class="pulse-range-header pulse-range-header--insight" aria-label="Date range for this stretch">
-      ${pulseRangeLabelMarkup(model)}
-      <div class="pulse-brush-presets segmented" role="group" aria-label="Reporting period presets">
-        ${pulseBrushPresetsMarkup(model)}
-      </div>
+function pulseRangeInsightHeader(model) {
+  return `<div class="pulse-range-header pulse-range-header--insight" aria-label="Date range for this stretch">
+    ${pulseRangeLabelMarkup(model)}
+    <div class="pulse-brush-presets segmented" role="group" aria-label="Reporting period presets">
+      ${pulseBrushPresetsMarkup(model)}
     </div>
-    <div class="pulse-activity-chart-range-end">${legend}${pulseChartGrainMarkup(model)}</div>
+  </div>`;
+}
+
+function pulseBoardRangeBar(model) {
+  return `<div class="pulse-activity-chart-range pulse-board-range">
+    ${pulseRangeInsightHeader(model)}
+    <div class="pulse-activity-chart-range-end">${pulseChartGrainMarkup(model)}</div>
+  </div>`;
+}
+
+function pulseChartRangeBar(model, {legend = ''} = {}) {
+  if (!legend) return '';
+  return `<div class="pulse-activity-chart-range pulse-activity-chart-range--chart">
+    <div class="pulse-activity-chart-range-end">${legend}</div>
   </div>`;
 }
 
 function pulseHeadActionsMarkup() {
-  return `<div class="settings-pane-head-actions pulse-head-actions">${button(icon('download', 'icon-sm') + ' Export', 'pulse-export', 'primary', 'type="button" aria-label="Export"')}</div>`;
+  return `<div class="settings-pane-head-actions pulse-head-actions">${button(icon('download', 'icon-sm') + ' Export', 'pulse-export', 'pane-control primary', 'type="button" aria-label="Export"')}</div>`;
 }
 
 function pulseHead(model) {
@@ -1942,7 +1953,8 @@ function pulseKpiStrip(kpis, ui, model) {
     const body = pulseKpiStripCardBody(kpi, model);
     const compact = body.includes('pulse-kpi-strip-compact');
     const tone = kpi.deltaLabel ? pulseKpiDeltaClass(kpi.deltaLabel) : '';
-    const cardClass = `team-overview-kpi pulse-kpi-strip-card pulse-kpi-strip-button${selected ? ' is-selected' : ''}${compact ? ' pulse-kpi-strip-button--compact' : ''}${tone ? ` ${tone}` : ''}`;
+    const membersTone = kpi.id === 'membersTotal' ? ' pulse-kpi-strip-card--members' : '';
+    const cardClass = `team-overview-kpi pulse-kpi-strip-card pulse-kpi-strip-button${selected ? ' is-selected' : ''}${compact ? ' pulse-kpi-strip-button--compact' : ''}${membersTone}${tone ? ` ${tone}` : ''}`;
     return `<button type="button" class="${cardClass}" data-action="pulse-kpi" data-value="${kpi.id}" aria-pressed="${selected}" aria-label="${escapeHTML(pulseKpiButtonAriaLabel(kpi))}">
       ${body}
     </button>`;
@@ -2447,6 +2459,7 @@ function pulsePage() {
             ${pulseHead(model)}
             <div class="pulse-board">
               ${pulseKpiStrip(model.kpis, model.ui, model)}
+              ${pulseBoardRangeBar(model)}
               <div class="pulse-stack">
                 ${pulseScreenBody(model)}
               </div>

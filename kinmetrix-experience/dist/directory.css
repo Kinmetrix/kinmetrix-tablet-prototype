@@ -101,28 +101,8 @@
 .roster-import-upload{cursor:pointer}
 .roster-import-preview-scroll{max-height:min(52vh,420px);margin:12px 0}
 
-.roster-workspace .pulse-head-compact .settings-pane-head-row{
- align-items:center;min-height:44px;margin-bottom:0;
-}
-.roster-workspace .pulse-head-compact .settings-pane-head-text{
- display:flex;align-items:center;min-height:44px;padding-left:16px;
-}
-.roster-workspace .pulse-head-compact .settings-pane-head-text h1{
- min-height:0;line-height:1.25;
-}
 .roster-workspace .settings-pane-head-actions.roster-head-actions{
- gap:8px;align-items:center;align-self:stretch;padding:0 6px 0 0;flex-shrink:0;
- min-height:44px;
-}
-.roster-workspace .roster-head-actions .button.small-button{
- min-height:32px;height:32px;padding:0 12px;font-size:13px;line-height:1;
- border-radius:0.5rem;white-space:nowrap;
-}
-.roster-workspace .roster-head-actions .button.small-button.primary{
- background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);
-}
-.roster-workspace .roster-head-actions .button.small-button:disabled{
- opacity:.45;cursor:not-allowed;pointer-events:none;
+ align-self:stretch;
 }
 .roster-workspace .roster-head-tools{
  display:flex;align-items:center;gap:8px;

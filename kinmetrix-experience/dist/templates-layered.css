@@ -188,7 +188,7 @@
  overflow:auto;
  min-width:0;
 }
-.templates-layered-shell main.templates-hub .settings-pane-head{margin-bottom:24px}
+.templates-layered-shell main.templates-hub .settings-pane-head:not(.pulse-head-compact){margin-bottom:24px}
 .templates-layered-shell main.templates-hub.staff-single-pane{
  flex:1;min-height:0;padding:0;max-width:none;margin:0;width:100%;
  display:flex;flex-direction:column;background:transparent;align-self:stretch;
@@ -260,7 +260,7 @@
  max-height:none;
  overflow:hidden;
  --staff-pane-head-block:44px;
- --staff-head-controls-gap:0;
+ --staff-head-controls-gap:8px;
 }
 .templates-layered-shell main.device-workspace.templates-hub{
  min-height:0;background:transparent;padding:0;overflow-x:visible;overflow-y:auto;
@@ -384,15 +384,9 @@
  display:flex;flex-direction:column;gap:8px;min-height:0;
 }
 .templates-layered-shell main.team-overview .settings-pane-head{margin-bottom:0}
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-row,
-.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head-row{
- margin-bottom:0;
- align-items:center;
- flex-wrap:nowrap;
-}
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{
  --staff-pane-head-block:44px;
- --staff-head-controls-gap:0;
+ --staff-head-controls-gap:8px;
 }
 .templates-layered-shell main.templates-hub.team-hub-layout .settings-hub-pane.team-hub-pane.pulse-layout{
  --staff-pane-head-block:44px;
@@ -408,18 +402,11 @@
  padding:0;
 }
 .templates-layered-shell main.directory-page.roster-workspace .settings-hub-pane{gap:0}
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head,
-.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head,
-.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-head,
-.templates-layered-shell main.templates-hub.team-hub-layout .settings-pane-head.team-hub-detail-head{
- min-height:var(--staff-pane-head-block);
+.templates-layered-shell .settings-pane-head.pulse-head-compact{
+ min-height:var(--staff-pane-head-block,44px);
  flex-shrink:0;
  margin-bottom:0;
 }
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head{
- margin-bottom:0;
-}
-.templates-layered-shell main.team-overview.pulse-proto .settings-pane-head{margin-bottom:0}
 .templates-layered-shell main.team-overview.pulse-proto .settings-hub-pane.pulse-layout{flex:1;min-height:0;min-width:0;gap:0}
 .templates-layered-shell main.team-overview.pulse-proto .pulse-operations{flex:0 0 auto;min-height:var(--pulse-table-min-h,0px);overflow:visible}
 .templates-layered-shell main.templates-hub.team-hub-layout{
@@ -451,11 +438,4 @@
 }
 .templates-layered-shell main.directory-page.roster-workspace .roster-toolbar .search-wrap.directory-search{margin:0}
 .templates-layered-shell main.directory-page.roster-workspace #roster-results{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head-actions.roster-head-actions{
- gap:8px;flex-wrap:nowrap;justify-content:flex-end;align-items:center;padding-top:0;
-}
-.templates-layered-shell main.directory-page.roster-workspace .pulse-head-compact h1,
-.templates-layered-shell main.directory-page.roster-workspace .settings-pane-head h1{
- font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.25;margin:0;
-}
 

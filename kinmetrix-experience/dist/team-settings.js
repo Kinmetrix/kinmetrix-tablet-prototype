@@ -794,7 +794,7 @@ function teamHubDetailHead(activeItem, cardId) {
   const crumbs=[{label:'Settings',action:'team-hub-back'}];
   if(assessmentEditor)crumbs.push({label:activeItem.label,action:'assessment-back-chooser'});
   crumbs.push({label:assessmentEditor?title:activeItem.label});
-  return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head">
+  return `${breadcrumbBar(crumbs)}<header class="settings-pane-head team-hub-detail-head pulse-head-compact">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text"><h1>${escapeHTML(title)}</h1>${desc}</div>
       ${headActions ? `<div class="settings-pane-head-actions team-settings-head-actions">${headActions}</div>` : ''}
@@ -849,7 +849,7 @@ function settingsTeamRail(activeSectionId) {
 function settingsPaneHead(activeItem, section) {
   const actions = section === 'station' ? button('Save', 'save-settings', 'pane-control primary') : '';
   const desc = activeItem.description ? `<p class="settings-pane-desc">${escapeHTML(activeItem.description)}</p>` : '';
-  return `<header class="settings-pane-head">
+  return `<header class="settings-pane-head pulse-head-compact">
     <div class="settings-pane-head-row">
       <div class="settings-pane-head-text">
         <h1>${escapeHTML(activeItem.label)}</h1>
