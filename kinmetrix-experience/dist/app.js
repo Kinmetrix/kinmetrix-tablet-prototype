@@ -185,7 +185,7 @@ function welcomeMonumentHeaderMarkup(teamMark,teamName,{animate=true}={}){
  return `<header class="welcome-monument-header"><div class="welcome-monument-brand">${welcomeMonumentWordmarkMarkup(teamMark,teamName,{animate})}</div>${welcomeClockMarkup(clockDelay,'welcome-monument-header-clock')}</header>`;
 }
 function kioskSignInFrameFooterMarkup(){
- return stationFooterMarkup();
+ return stationStatusBarMarkup('footer');
 }
 function kioskFrameHeaderRoutes(){return state.nav==='welcome'||state.nav==='member-sign-in'||state.nav==='staff-sign-in';}
 function welcomeMonumentStageMarkup(memberPath){
@@ -233,8 +233,8 @@ function stationStaffHeaderMarkup(active,settingsOpen,c){
  const session=`<div class="station-header-session" role="group" aria-label="Clinician"><button class="nav-button nav-clinician" data-action="switch-clinician" aria-label="Switch clinician · ${c.name} · ${c.role}" title="${c.name} · Switch clinician" aria-haspopup="dialog"><span class="nav-glyph-wrap nav-clinician-glyph">${avatar(c,'mini')}</span><span class="nav-label" data-label="${c.name.split(' ')[0]}"><span class="nav-label-text">${c.name.split(' ')[0]}</span></span></button></div>`;
  return `<header class="station-header">${session}${stationStaffNavMarkup(active,settingsOpen)}</header>`;
 }
-function stationFooterMarkup(){
- return `<footer class="station-footer"><div class="station-footer-lead">${stationBrandMarkup()}</div>${stationHeaderTrailingMarkup()}</footer>`;
+function stationStatusBarMarkup(tag='div'){
+ return `<${tag} class="station-footer"><div class="station-footer-lead">${stationBrandMarkup()}</div>${stationHeaderTrailingMarkup()}</${tag}>`;
 }
 function shellUsesStationChrome(){
  return !(state.nav==='member-sign-in'||state.nav==='staff-sign-in'||state.nav==='welcome'||(state.stage&&state.stage!=='team-assessment-edit'));
@@ -245,7 +245,7 @@ function navShowsAppShell(nav){
 function kioskShellHandoffMotionOn(){return !matchMedia('(prefers-reduced-motion: reduce)').matches;}
 function kioskShellEnterCleanup(shell,panel){shell?.classList.remove('kiosk-route-anim','kiosk-shell-enter-pending','kiosk-shell-enter');if(panel){panel.style.transform='';panel.style.animation='';panel.style.willChange='';}}
 function animateKioskSignInToShellHandoff(kioskMain,applyRender,done){const core=kioskMain?.querySelector('.day-core');if(!core){applyRender();done();return;}const finishExit=()=>{kioskMain.classList.remove('kiosk-route-anim','kiosk-shell-handoff-exit');applyRender();const shell=document.querySelector('#app .templates-layered-shell'),panel=shell?.querySelector('.shell-main');if(!shell||!panel){done();return;}shell.classList.add('kiosk-route-anim','kiosk-shell-enter-pending');requestAnimationFrame(()=>{shell.classList.remove('kiosk-shell-enter-pending');shell.classList.add('kiosk-shell-enter');kioskAnimOnce(panel,'kiosk-card-enter-bottom',560,()=>{kioskShellEnterCleanup(shell,panel);done();});});};kioskMain.classList.add('kiosk-route-anim','kiosk-shell-handoff-exit');kioskAnimOnce(core,'kiosk-card-exit-bottom',420,finishExit);}
-function animateAppShellToWelcomeHandoff(shell,applyRender,done){const panel=shell?.querySelector('.shell-main'),header=shell?.querySelector('.station-header');if(!panel){applyRender();done();return;}let waits=header?2:1;const finishExit=()=>{waits--;if(waits>0)return;shell.classList.remove('kiosk-route-anim','kiosk-shell-exit');panel.style.transform='';panel.style.animation='';panel.style.willChange='';if(header){header.style.transform='';header.style.animation='';header.style.willChange='';header.style.opacity='';}applyRender();const welcome=document.querySelector('#app main.welcome-landing');if(!welcome){done();return;}welcome.classList.add('welcome-settled');kioskRouteEnterStart(welcome,true,false,done);};shell.classList.add('kiosk-route-anim','kiosk-shell-exit');kioskAnimOnce(panel,'kiosk-card-exit-bottom',420,finishExit);if(header)kioskAnimOnce(header,'kiosk-header-exit-top',340,finishExit);}
+function animateAppShellToWelcomeHandoff(shell,applyRender,done){const panel=shell?.querySelector('.shell-main'),header=shell?.querySelector('.station-header');if(!panel){applyRender();done();return;}let waits=header?2:1;const finishExit=()=>{waits--;if(waits>0)return;shell.classList.remove('kiosk-route-anim','kiosk-shell-exit');panel.style.transform='';panel.style.animation='';panel.style.willChange='';if(header){header.style.transform='';header.style.animation='';header.style.willChange='';header.style.opacity='';}applyRender();const welcome=document.querySelector('#app main.welcome-landing');if(!welcome){done();return;}welcome.classList.add('welcome-settled');kioskRouteEnterStart(welcome,true,false,done);};shell.classList.add('kiosk-route-anim','kiosk-shell-exit');kioskAnimOnce(panel,'kiosk-card-exit-bottom',420,finishExit);if(header)kioskAnimOnce(header,shell.classList.contains('staff-shell')?'kiosk-card-exit-bottom':'kiosk-header-exit-top',340,finishExit);}
 function stopStationClock(){if(stationClockTimer){clearInterval(stationClockTimer);stationClockTimer=null;}}
 let stationClockTimer=null;
 function syncStationClocks(){
@@ -439,7 +439,7 @@ function shell(){
  const shellAttrs=typeof appearanceShellExtraAttrs==='function'?appearanceShellExtraAttrs():'data-frame-bg="preset-studio"';
  const frameBackdrop=typeof appearanceShellBackdropMarkup==='function'?appearanceShellBackdropMarkup():'';
  if(!staff)return `<div class="app-shell member-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${stationHeaderMarkup()}${main}</div>`;
- return `<div class="app-shell staff-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${stationStaffHeaderMarkup(active,settingsOpen,c)}${main}${stationFooterMarkup()}</div>`;
+ return `<div class="app-shell staff-shell templates-layered-shell" ${shellAttrs}>${frameBackdrop}${stationStatusBarMarkup()}${main}${stationStaffHeaderMarkup(active,settingsOpen,c)}</div>`;
 }
 function peopleView(){
  if(state.actor==='coach'&&!person())return globalFindView();

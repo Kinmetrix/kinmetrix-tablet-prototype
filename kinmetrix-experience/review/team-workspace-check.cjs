@@ -632,6 +632,7 @@ assert.match(staffShell,/team-northside\.png/);
 assert.doesNotMatch(staffShell,/kinmetrix\.svg/);
 assert.match(staffShell,/class="station-header"/);
 assert.match(staffShell,/class="station-footer"/);
+assert.match(staffShell,/class="station-footer".*?class="shell-main".*?class="station-header"/s);
 assert.match(staffShell,/class="station-clock station-header-trailing"/);
 assert.match(staffShell,/class="station-status-icons"/);
 assert.match(staffShell,/class="station-status-wifi"/);

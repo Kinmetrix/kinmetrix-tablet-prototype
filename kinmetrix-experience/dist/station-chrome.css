@@ -1,4 +1,4 @@
-/* Station shell: full-width header + footer (Concept 01), no left rail */
+/* Station shell: full-width chrome, no left rail */
 .templates-layered-shell{
  --station-header-height:44px;
  --station-footer-height:60px;
@@ -66,14 +66,14 @@ html.experience-ipad-viewport .templates-layered-shell.member-shell .shell-main{
 }
 .templates-layered-shell.staff-shell .station-header{
  grid-column:1 / -1;
- grid-row:1;
+ grid-row:3;
  padding-left:var(--station-main-gutter);
  padding-right:var(--station-main-gutter);
  border-bottom:0;
 }
 .templates-layered-shell.staff-shell .station-footer{
  grid-column:1 / -1;
- grid-row:3;
+ grid-row:1;
  padding:0 var(--station-main-gutter);
  border-top:0;
  position:relative;
